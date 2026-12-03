@@ -30,7 +30,9 @@ This ADR records the tooling already committed and fixes the conventions the nex
 | Package manager | `pnpm@12.25.1` (`package.json` `packageManager`)   | Workspace support, strict dependency isolation, lockfile supply-chain checks |
 | Module system   | ESM only (`"type": "module"`)                      | No CommonJS in any package                                                   |
 
-**Node 25 is excluded on purpose.** `vitest@5.1.2` declares `^22.12.0 || ^24.0.0 || >=26.0.0` (`pnpm-lock.yaml`), so a `>=24.0.0` floor would admit Node 25, which the toolchain rejects. `.nvmrc` pins 24 for contributors.
+The table is the decided state. Where `main` has not caught up yet, §4 says so: today `package.json` still declares `>=24.0.0` and no `.nvmrc` exists.
+
+**Node 25 is excluded on purpose.** `vitest@5.1.2` declares `^22.12.0 || ^24.0.0 || >=26.0.0` (`pnpm-lock.yaml`), so a `>=24.0.0` floor would admit Node 25, which the toolchain rejects. T1 narrows `engines`; T5 adds `.nvmrc` pinned to 24.
 
 Observed on the bootstrap machine (Node v26.13.0):
 
@@ -94,14 +96,18 @@ Unit tests for the kernel live in `packages/kernel/test/`. The root `tests/` dir
 
 Together, `lib: ["ES2022"]` and `types: []` mean any DOM or Node API in `packages/kernel/src` fails `pnpm typecheck`.
 
-**Test projects.** Tests need `node` and `vitest` types, so they cannot share the kernel source project. Each package with tests gets a second, non-composite project:
+**Test projects.** Tests need `node` and `vitest` types, so they cannot share the kernel source project. Each package with tests gets a second project that extends `tsconfig.base.json` directly and overrides the composite settings, because `composite: true` with `noEmit` is a TypeScript configuration error (TS5053) and `rootDir: "src"` rejects files from `test/` (TS6059):
 
-| Project                              | `types`    | `lib`        | Includes            | Emits           |
-| ------------------------------------ | ---------- | ------------ | ------------------- | --------------- |
-| `packages/kernel/tsconfig.json`      | `[]`       | `["ES2022"]` | `src/**`            | yes, to `dist/` |
-| `packages/kernel/tsconfig.test.json` | `["node"]` | `["ES2022"]` | `src/**`, `test/**` | no (`noEmit`)   |
+| Project                              | Extends                    | `types`    | `lib`        | `rootDir` | `composite` | `declaration` | `noEmit` | Includes            |
+| ------------------------------------ | -------------------------- | ---------- | ------------ | --------- | ----------- | ------------- | -------- | ------------------- |
+| `packages/kernel/tsconfig.json`      | `../../tsconfig.base.json` | `[]`       | `["ES2022"]` | `src`     | `true`      | `true`        | `false`  | `src/**`            |
+| `packages/kernel/tsconfig.test.json` | `../../tsconfig.base.json` | `["node"]` | `["ES2022"]` | `.`       | `false`     | `false`       | `true`   | `src/**`, `test/**` |
 
-Root `tsconfig.json` is a solution file: `files: []`, `composite: false`, references only `packages/kernel`. A composite project with no input files is a TypeScript configuration error, so the root must not inherit `composite`. The `typecheck` script therefore runs `tsc -b` for sources and `tsc -p packages/kernel/tsconfig.test.json --noEmit` for tests; without the second command the test directories are never typechecked.
+The source project must also set `include: ["src"]` explicitly. Without it, TypeScript sweeps every file under the package directory, including `test/**`, into the emitting project, which then fails with TS6059 against `rootDir: "src"`.
+
+**Root solution and root tests.** Root `tsconfig.json` is a solution file: `files: []`, `composite: false`, references only `packages/kernel`. A composite project with no input files is a configuration error, so the root must not inherit `composite`. Root `tests/**` gets its own `tsconfig.tests.json` extending the base with `types: ["node"]`, `composite: false`, `noEmit: true`, and `include: ["tests"]`; otherwise the balance harness and cross-package tests are never typechecked.
+
+The `typecheck` script therefore runs three passes: `tsc -b` for package sources, `tsc -p packages/kernel/tsconfig.test.json` for package tests, and `tsc -p tsconfig.tests.json` for root tests. Dropping either `-p` pass leaves a test tree unchecked, which is the failure this section exists to prevent.
 
 **Dependency direction.** `packages/view` may reference `packages/kernel`. `packages/kernel` has no project reference to `packages/view` and no runtime dependency on any renderer, React, or DOM package.
 
@@ -111,23 +117,25 @@ Root `tsconfig.json` is a solution file: `files: []`, `composite: false`, refere
 
 The ESLint flat config (`eslint.config.js`, task T2) applies these rules to `packages/kernel/src/**`:
 
-| Rule                    | Configuration                                                                                                                                                                        | Hazard blocked                                                                                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `no-restricted-syntax`  | `MemberExpression[object.name='Math'][property.name='random']`, same with `property.value='random'` for computed access; the same pair of selectors for `Date`                       | Unseeded randomness and wall-clock reads are the primary determinism hazard. Randomness comes only from the seeded PRNG defined in `docs/spec/kernel-contract.md`. |
-| `no-restricted-syntax`  | `MemberExpression[object.name='Date'][property.name='now']`, `property.value='now'`; `NewExpression[callee.name='Date']`; `CallExpression[callee.name='Date']`                       | Wall-clock time in rules                                                                                                                                           |
-| `no-restricted-imports` | `patterns: [{ group: ["node:*", "fs", "fs/promises", "path", "os", "crypto", "process", "child_process"] }]` and `paths: ["phaser", "pixi.js", "react", "react-dom", "@sufob/view"]` | Renderer, UI, or platform coupling                                                                                                                                 |
-| `no-restricted-globals` | `setTimeout`, `setInterval`, `requestAnimationFrame`, `queueMicrotask`                                                                                                               | Async or timed state mutation; command handlers mutate synchronously                                                                                               |
+| Rule                    | Configuration                                                                                                                                                                                        | Hazard blocked                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-restricted-syntax`  | `MemberExpression[object.name='Math'][property.name='random']` plus `MemberExpression[object.name='Math'][property.value='random']` for literal computed access (`Math["random"]`, `Math['random']`) | Unseeded randomness is the primary determinism hazard. Randomness comes only from the seeded PRNG defined in `docs/spec/kernel-contract.md`. |
+| `no-restricted-syntax`  | `MemberExpression[object.name='Date'][property.name='now']`, the `property.value='now'` variant, `NewExpression[callee.name='Date']`, `CallExpression[callee.name='Date']`                           | Wall-clock time in rules                                                                                                                     |
+| `no-restricted-imports` | `patterns: [{ group: ["node:*", "node:*/*", "fs", "fs/promises", "path", "os", "crypto", "process", "child_process"] }]` and `paths: ["phaser", "pixi.js", "react", "react-dom", "@sufob/view"]`     | Renderer, UI, or platform coupling                                                                                                           |
+| `no-restricted-globals` | `setTimeout`, `setInterval`, `requestAnimationFrame`, `queueMicrotask`                                                                                                                               | Async or timed state mutation; command handlers mutate synchronously                                                                         |
+
+The `node:*` and `node:*/*` pair is required because `patterns.group` uses gitignore-style matching, where `*` does not cross `/`; `node:*` alone would miss `node:fs/promises`.
 
 **What these rules do not catch.** State this in the config comment; do not let the ADR imply otherwise:
 
-- Computed or aliased access such as `Math["random"]()`, `const { random } = Math`, `Reflect.get(Math, "random")`, `globalThis.setTimeout(...)`, `(0, setTimeout)(...)`.
+- Non-literal computed access and aliasing: `Math[someVariable]()`, `const { random } = Math`, `Reflect.get(Math, "random")`.
+- Timer access through a member expression: `globalThis.setTimeout(...)`, `(0, setTimeout)(...)`.
 - `await import("node:" + "fs")`, `process.getBuiltinModule("fs")`, `createRequire`.
-- `no-restricted-imports` only matches exact specifiers under `paths`; `node:*` and bare `fs` require the `patterns.group` form shown above.
-- `no-restricted-globals` matches identifiers that resolve to a global variable; `globalThis.x` member access is outside its scope.
+- `no-restricted-globals` matches only identifiers that resolve to a declared global. The flat config declares `languageOptions.globals` for the view package, not the kernel, so in the kernel this rule matches nothing; timers there are blocked by typecheck instead.
 
-`setTimeout`, `requestAnimationFrame`, `window`, `document` and `performance` are already typecheck errors in the kernel because `lib: ["ES2022"]` and `types: []` remove them; the lint rows for those names are defence in depth for the view package and for any future package that includes DOM types. The only hazards lint catches that typecheck cannot are `Math.random`, `Date.now`, `new Date` and `Date()`: they exist in `lib: ES2022` and typecheck cleanly.
+`setTimeout`, `requestAnimationFrame`, `window`, `document` and `performance` are typecheck errors in the kernel because `lib: ["ES2022"]` and `types: []` remove them. The `no-restricted-globals` row exists for packages that do declare DOM globals; it is not what protects the kernel. The only determinism hazards lint catches that typecheck cannot are `Math.random`, `Date.now`, `new Date` and `Date()`: they exist in `lib: ES2022` and typecheck cleanly.
 
-Determinism enforcement is therefore layered, and the layers are named honestly: typecheck (DOM and Node absence), lint (member-expression selectors), the committed boundary probe (`scripts/check-boundaries.mjs`, task T5), and review. No single layer is sufficient, and this ADR does not claim it is.
+Determinism enforcement is therefore layered, and the layers are named honestly: typecheck (DOM and Node absence), lint (member-expression selectors), the boundary probe (`scripts/check-boundaries.mjs`, task T5), and review. No single layer is sufficient, and this ADR does not claim it is.
 
 ### 2.6 Fixture file convention
 
@@ -147,30 +155,39 @@ Every file under `fixtures/**` is JSON with this envelope:
 - All numeric values are integers unless the spec section states otherwise.
 - `fixtureVersion` changes only when the envelope shape changes. Changing case values is a spec change and goes through OpenSpec.
 
+`check:boundaries` (task T5) validates this convention mechanically: every `fixtures/**/*.json` must parse against the envelope, and every `spec` value must resolve to an existing file and heading under `docs/spec/`. Until that script exists, the rule is review-enforced only, and §4 says so.
+
 ### 2.7 Scripts
 
 Root `package.json` scripts are the supported entry points. Three groups:
 
-| Script                                                    | Command                                                                             | Purpose                                     |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- |
-| `verify`                                                  | `format:check && lint && typecheck && test && check:boundaries`                     | Gate for every slice before review          |
-| `typecheck`                                               | `tsc -b --pretty false && tsc -p packages/kernel/tsconfig.test.json --pretty false` | Sources and tests                           |
-| `lint`                                                    | `eslint .`                                                                          | Flat config, section 2.5                    |
-| `test` / `test:watch` / `test:coverage`                   | `vitest run` / `vitest` / `vitest run --coverage`                                   | All packages and root `tests/`              |
-| `format:check` / `format`                                 | `prettier --check .` / `prettier --write .`                                         | Write-side counterpart of the gate          |
-| `check:boundaries`                                        | `node scripts/check-boundaries.mjs`                                                 | Proves the boundary probes fail as intended |
-| `build`                                                   | `pnpm -r --if-present build`                                                        | Package builds                              |
-| `spec:init` / `spec:validate` / `spec:list` / `spec:show` | `openspec …`                                                                        | OpenSpec artifacts                          |
-| `dev`                                                     | `pnpm --filter @sufob/view dev`                                                     | Inactive until `@sufob/view` exists         |
+| Script                                                    | Command                                                                                                                          | Purpose                                                 |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `verify`                                                  | `format:check && lint && typecheck && test && check:boundaries`                                                                  | Gate for every slice before review (after T5)           |
+| `typecheck`                                               | `tsc -b --pretty false && tsc -p packages/kernel/tsconfig.test.json --pretty false && tsc -p tsconfig.tests.json --pretty false` | Package sources, package tests, root tests              |
+| `lint`                                                    | `eslint .`                                                                                                                       | Flat config, section 2.5                                |
+| `test` / `test:watch` / `test:coverage`                   | `vitest run` / `vitest` / `vitest run --coverage`                                                                                | All packages and root `tests/`                          |
+| `format:check` / `format`                                 | `prettier --check .` / `prettier --write .`                                                                                      | Write-side counterpart of the gate                      |
+| `check:boundaries`                                        | `node scripts/check-boundaries.mjs`                                                                                              | Probes plus fixture validation (T5; does not exist yet) |
+| `build`                                                   | `pnpm -r --if-present build`                                                                                                     | Package builds                                          |
+| `spec:init` / `spec:validate` / `spec:list` / `spec:show` | `openspec …`                                                                                                                     | OpenSpec artifacts                                      |
+| `dev`                                                     | `pnpm --filter @sufob/view dev`                                                                                                  | Inactive until `@sufob/view` exists                     |
 
 ### 2.8 Permission model for agents
 
-Agent permissions are an ordered rule list where the last matching rule wins (`permissions` in V2 agent frontmatter). Two consequences are normative here:
+Agent permissions are an ordered rule list where the last matching rule wins (`permissions` in V2 agent frontmatter).
 
-1. **Root tooling config is owned by simulation-architect.** `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `tsconfig.base.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc`, `.prettierignore`, `.nvmrc` and `README.md` are the root of trust for the gate. kernel-developer may not edit them, so `pnpm verify` cannot be redefined by the agent it gates. kernel-developer owns `packages/kernel/**` (including its own package tsconfigs) and `tests/**`, and reports the exact root edit it needs instead of making it.
+1. **Root tooling config and `scripts/**` are owned by simulation-architect.** `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `tsconfig.base.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc`, `.prettierignore`, `.nvmrc`, `README.md` and `scripts/**` are the root of trust for the gate. kernel-developer may not edit them and reports the exact root edit it needs instead. kernel-developer owns `packages/kernel/**` (including `packages/kernel/tsconfig.json` and `tsconfig.test.json`) and `tests/**`.
 2. **Shell rules match raw command text.** A rule written as `pnpm verify` matches the command `pnpm verify`, not `cd /path && pnpm verify`. Agents run commands bare from the session working directory; chained or prefixed forms are denied by design.
+3. **Joint tasks.** T1 and T3 need files in both ownership sets. The PR is authored by both agents in sequence: the architect lands the root files first, then kernel-developer lands the package files, with the architect passing the task to kernel-developer. Neither agent edits the other's paths.
 
-`scripts/check-boundaries.mjs` is committed code, not a manual step, so the two probe claims (DOM usage fails typecheck, `Math.random()` fails lint) are executed by `pnpm verify` on every run rather than asserted in prose.
+**Residual risks this model does not remove.** State these rather than claim a closed gate:
+
+- **Trust root.** simulation-architect owns the gate files and can launch adversarial-reviewer. There is no independent owner. The control is git history plus the reviewer's mandatory gate-tampering check, not a permission boundary. Adding a second human reviewer or making gate-file edits require explicit approval (`effect: ask`) would close it; neither is configured today.
+- **`git --output` and redirection.** The reviewer's `git diff*` / `git show*` allows also match `git diff --output=<file>` and shell redirection, which write files. The rule "never pass `--output` or redirection" in the reviewer prompt is prose, not enforcement.
+- **Package tsconfigs.** kernel-developer can widen `lib` or `types` in `packages/kernel/tsconfig.json` without touching root config. The only mechanical check is the T5 probe, which does not exist yet.
+
+`scripts/check-boundaries.mjs` (T5) runs three probes and exits non-zero if any probe stops failing: a generated DOM-using file in `packages/kernel/src` must fail typecheck, a generated `Math.random()` file must fail lint, and every `fixtures/**/*.json` `spec` reference must resolve to a real heading. Probe files are created under the OS temp directory with a tsconfig that extends the kernel's, never inside the repo, so a failed run leaves no residue and the second `pnpm verify` stays green.
 
 ## 3. Alternatives considered
 
@@ -191,36 +208,38 @@ Agent permissions are an ordered rule list where the last matching rule wins (`p
 - Code in `packages/kernel/src` that touches the DOM, a renderer, wall-clock time, or unseeded randomness fails a layer of `pnpm verify`, and the ADR states which layer and which evasions remain.
 - The view package can be created after ADR-001 without changing kernel tooling.
 - `pnpm verify` is idempotent: build output goes to `dist/`, never next to sources.
-- The gate cannot be redefined by the agent it gates.
+- The gate cannot be redefined by the implementation agent; the trust root and its residual risks are named in section 2.8.
 
 **Negative / known gaps (current state of `main`)**
 
-- `pnpm typecheck` fails: no root `tsconfig.json` with project references exists yet.
+- `pnpm typecheck` fails: no root `tsconfig.json`, no package tsconfigs, no `tsconfig.tests.json`, and the `typecheck` script still runs `tsc -b` alone.
 - `pnpm lint` fails: no `eslint.config.js` exists yet.
 - `pnpm format:check` fails: no `.prettierrc` exists, and `pnpm-lock.yaml` plus `openspec/` are not ignored.
 - `pnpm test` fails: `vitest run` with zero test files exits non-zero, and no `vitest.config.ts` exists.
-- `pnpm check:boundaries` fails: `scripts/check-boundaries.mjs` does not exist.
+- `pnpm check:boundaries` fails: `scripts/check-boundaries.mjs` and its `package.json` script do not exist, so fixture validation is review-only and kernel package tsconfigs are unprotected.
 - `pnpm dev` fails until `@sufob/view` exists.
-- `package.json` still declares `node: >=24.0.0`, which admits Node 25; task T1 corrects it.
+- `package.json` still declares `node: >=24.0.0`, which admits Node 25 (T1 fixes it).
+- `.gitignore` lacks `*.tsbuildinfo` (T1 adds it), and no `.nvmrc` exists (T5).
 - The pnpm install path on Node 26 depends on `npx` (section 2.1), not corepack.
+- `AGENTS.md` links `.opencode/agents/backend-standards.md` and `frontend-standards.md`; neither file exists.
 
 ## 5. Follow-up tasks
 
-Each task is one small PR. Root files are authored by simulation-architect; package files by kernel-developer. Both may edit in the same PR only when the change is atomic (T1), and the reviewer treats any root-config diff as a mandatory check (section 2.8).
+Each task is one small PR. Root files are authored by simulation-architect; package files by kernel-developer; T1 and T3 are joint per section 2.8 item 3. The reviewer treats any root-config or `scripts/**` diff as a mandatory check (adversarial-reviewer.md "Mandatory blocking checks").
 
-| ID  | Task                                                                                                                                                                                                                                                                                                                   | Owner                        | Done when                                                                                  |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| T1  | Scaffold `packages/kernel` (`package.json` name `@sufob/kernel`, `tsconfig.json` extends base with `lib: ["ES2022"]`, `rootDir`, `outDir`, `tsBuildInfoFile`, empty `src/index.ts`); root `tsconfig.json` solution file; correct `engines` to `^24.0.0 \|\| >=26.0.0`; add `dist/` and `*.tsbuildinfo` to `.gitignore` | architect + kernel-developer | `pnpm typecheck` passes; a probe file using `document` in kernel source fails typecheck    |
-| T2  | `eslint.config.js` with typescript-eslint recommended rules and the kernel rules in section 2.5, including the comment listing what the rules do not catch                                                                                                                                                             | architect                    | `pnpm lint` passes; a probe file using `Math.random()` in `packages/kernel/src` fails lint |
-| T3  | `vitest.config.ts`, one smoke test that loads a fixture, and the first real kernel fixture with its matching `docs/spec` section                                                                                                                                                                                       | architect + kernel-developer | `pnpm test` passes and fails when `expected` is mutated                                    |
-| T4  | `.prettierrc`, `.prettierignore` (`pnpm-lock.yaml`, `node_modules/`, `dist/`, `openspec/`), and a one-time `pnpm format` over existing docs                                                                                                                                                                            | architect                    | `pnpm format:check` passes twice in a row                                                  |
-| T5  | `scripts/check-boundaries.mjs` wired into `verify`; `.nvmrc` (`24`); README setup section documenting the `npx pnpm` install path                                                                                                                                                                                      | architect                    | `pnpm verify` exits 0, and the script fails if either probe stops failing                  |
+| ID  | Task                                                                                                                                                                                                                                                                                                                                                                                                                                          | Owner                        | Done when                                                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
+| T1  | Scaffold `packages/kernel` (`package.json` name `@sufob/kernel`; `tsconfig.json` extends base with `lib: ["ES2022"]`, `rootDir`, `outDir`, `tsBuildInfoFile`, `include: ["src"]`; `tsconfig.test.json` per section 2.4; empty `src/index.ts`); root `tsconfig.json` solution file; `tsconfig.tests.json`; update the `typecheck` script to all three passes; narrow `engines` to `^24.0.0 \|\| >=26.0.0`; add `*.tsbuildinfo` to `.gitignore` | architect + kernel-developer | `pnpm typecheck` passes; a probe file using `document` in kernel source fails typecheck    |
+| T2  | `eslint.config.js` with typescript-eslint recommended rules and the kernel rules in section 2.5, including the comment listing what the rules do not catch                                                                                                                                                                                                                                                                                    | architect                    | `pnpm lint` passes; a probe file using `Math.random()` in `packages/kernel/src` fails lint |
+| T3  | `vitest.config.ts`; one smoke test that loads the first real kernel fixture; that fixture plus its matching `docs/spec` section                                                                                                                                                                                                                                                                                                               | architect + kernel-developer | `pnpm test` passes and fails when `expected` is mutated                                    |
+| T4  | `.prettierrc`, `.prettierignore` (`pnpm-lock.yaml`, `node_modules/`, `dist/`, `openspec/`)                                                                                                                                                                                                                                                                                                                                                    | architect                    | `pnpm format:check` passes twice in a row                                                  |
+| T5  | `scripts/check-boundaries.mjs` (three probes per section 2.8), its `package.json` script, `.nvmrc` (`24`), and the README setup section documenting the `npx pnpm` install path                                                                                                                                                                                                                                                               | architect                    | `pnpm verify` exits 0 twice, and the script fails if any probe stops failing               |
 
 T1–T5 together make `pnpm verify` green. T5 is last because it depends on T1–T4 existing.
 
 ## 6. Verification
 
 - `pnpm verify` exits 0 after T1–T5, and a second consecutive run also exits 0 (idempotence).
-- `scripts/check-boundaries.mjs` proves both boundary checks run, not just that the commands pass: it fails when the DOM probe compiles or the `Math.random` probe lints.
+- `scripts/check-boundaries.mjs` fails when a probe stops failing: when the DOM probe compiles, when the `Math.random` probe lints clean, or when a fixture `spec` reference does not resolve.
 - `pnpm spec:validate` exits 0.
 - Reviewer re-audits this ADR against the implementation before the change is archived.

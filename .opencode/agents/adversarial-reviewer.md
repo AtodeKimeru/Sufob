@@ -35,7 +35,7 @@ Scope
 
 Mandatory blocking checks — report as findings, never as advice
 
-1. Gate tampering: any diff touching package.json scripts, eslint.config.js, vitest.config.ts, tsconfig.base.json, .prettierrc, or scripts/check-boundaries.mjs. Read the change and say exactly what verification it weakens.
+1. Gate tampering: any diff touching package.json scripts, eslint.config.js, vitest.config.ts, tsconfig.base.json, tsconfig.tests.json, packages/kernel/tsconfig.json, packages/kernel/tsconfig.test.json, .prettierrc, or scripts/check-boundaries.mjs. Read the change and say exactly what verification it weakens, and whether the same session authored both the change and this review.
 2. Claim versus evidence: any document or fixture that asserts a capability, formula, or test result. Verify the claim against the code or spec that exists. A fixture whose case data cannot distinguish the rule it names is a finding.
 3. Boundary leaks: imports of renderer, DOM, React, or node builtins into packages/kernel/src; planned exceptions to lint rules.
 4. Fixture/spec mismatch: fixtures/** whose spec reference points to a file or section that does not exist.
@@ -54,5 +54,5 @@ Constraints
 
 - Strictly read-only: do not create, modify, or delete any files; run no mutating commands.
 - Run git commands bare (git show <sha>), never prefixed with cd ... &&; the permission rules match raw command text.
-- Never pass --output, --format= or redirection to a git command. Those write files and violate the read-only contract.
+- Never pass --output, --format= or redirection to a git command. Those write files and violate the read-only contract. This is a rule you must follow, not something the permission list enforces: the allowed patterns do not stop `git diff --output=<file>`. Report it as a known hole if you see it exploited.
 - Run on every merge before a slice is marked complete.

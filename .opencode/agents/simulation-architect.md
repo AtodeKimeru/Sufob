@@ -19,6 +19,9 @@ permissions:
     resource: "openspec/**"
     effect: allow
   - action: edit
+    resource: "scripts/**"
+    effect: allow
+  - action: edit
     resource: "package.json"
     effect: allow
   - action: edit
