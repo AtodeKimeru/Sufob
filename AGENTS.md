@@ -14,14 +14,15 @@ alwaysApply: true
 - **Pattern Detection**: Detect and highlight repeated code patterns.
 
 ## 2. Language Standards
+
 - **English Only**: All technical artifacts must always use English, including:
-    - Code (variables, functions, classes, comments, error messages, log messages)
-    - Documentation (README, guides, API docs)
-    - Jira tickets (titles, descriptions, comments)
-    - Data schemas and database names
-    - Configuration files and scripts
-    - Git commit messages
-    - Test names and descriptions
+  - Code (variables, functions, classes, comments, error messages, log messages)
+  - Documentation (README, guides, API docs)
+  - Jira tickets (titles, descriptions, comments)
+  - Data schemas and database names
+  - Configuration files and scripts
+  - Git commit messages
+  - Test names and descriptions
 
 ## 3. Specific standards
 
@@ -43,6 +44,7 @@ For detailed standards and guidelines specific to different areas of the project
 Planning workflows must run on the high-reasoning tier of whichever provider the session uses. Model ids are never hardcoded in instructions or agent files.
 
 This requirement applies to:
+
 - `enrich-us`
 - `openspec-ff-change`
 - `openspec-continue-change`
@@ -88,13 +90,13 @@ Agents must use SUF as the Jira space for tracking work in this repo:
 
 ### SUF Issue Types
 
-| Name (Use in Tool) | Jira ID | Description |
-|--------------------|---------|-------------|
-| Epic | 10017 | Large feature groupings |
-| Historia | 10018 | User stories (Story) with acceptance criteria |
-| Error | 10019 | Bugs and defects (Bug) |
-| Tarea | 10020 | Tasks (Task) |
-| Subtask | 10016 | Sub-tasks |
+| Name (Use in Tool) | Jira ID | Description                                   |
+| ------------------ | ------- | --------------------------------------------- |
+| Epic               | 10017   | Large feature groupings                       |
+| Historia           | 10018   | User stories (Story) with acceptance criteria |
+| Error              | 10019   | Bugs and defects (Bug)                        |
+| Tarea              | 10020   | Tasks (Task)                                  |
+| Subtask            | 10016   | Sub-tasks                                     |
 
 ### SUF Project Status
 

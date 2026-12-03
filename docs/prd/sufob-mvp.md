@@ -12,16 +12,16 @@ This file contains only Sections 4 and 5. It specifies observable product behavi
 
 The following decisions were made during PRD finalization. They refine or supersede corresponding statements in `scope-mvp.md`. To keep the project documentation internally consistent, update that source file to reflect these decisions before treating the combined documents as the final locked baseline.
 
-| Area | PRD decision | Effect on the earlier scope text |
-|---|---|---|
-| Tech stack | Not yet locked. Candidates: browser-native TypeScript with Phaser 4 or PixiJS v8 + HTML/CSS/React HUD overlay; optional Tauri v2 desktop wrapper. | The earlier scope text does not commit to a renderer, framework, or packaging choice. All remain under technical discovery. |
-| Save / persistence | Not yet locked. Contract: local, single-player save files; mechanism (localStorage, IndexedDB, or wrapper file API) TBD. | The earlier scope text states the contract only; implementation is open. |
-| Combat grid geometry | Not yet locked. Candidates: orthogonal square, isometric diamond, hexagonal. | Grid geometry affects map tooling, pathfinding, and line-of-sight; must be chosen before map/art tooling is committed. |
-| Map transitions | Connected screen/zone maps with explicit exits/transitions (DOFUS-style). Seamless open-world movement is out of MVP scope. | The earlier scope text assumes zone-based transitions; UI details TBD. |
-| Character count | MVP supports exactly one playable character. No party system. | Reinforces the single-character core loop as a Must Have. |
-| Monetization | Zero in-app purchases, premium currency, gated content, battle passes, ads, or billing. | Confirms monetization as a Won't Have with rationale in `scope-mvp.md`. |
-| Multiplayer | Zero real-time or turn-based multiplayer, no accounts, no authentication, no server-authoritative state. | Confirms multiplayer as a Won't Have; SUFOB is strictly single-player and offline. |
-| Crafting / professions | Zero gathering, crafting recipes, profession levels, or crafting-based gear progression. | Confirms crafting/professions as a Won't Have with rationale in `scope-mvp.md`. |
+| Area                   | PRD decision                                                                                                                                      | Effect on the earlier scope text                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Tech stack             | Not yet locked. Candidates: browser-native TypeScript with Phaser 4 or PixiJS v8 + HTML/CSS/React HUD overlay; optional Tauri v2 desktop wrapper. | The earlier scope text does not commit to a renderer, framework, or packaging choice. All remain under technical discovery. |
+| Save / persistence     | Not yet locked. Contract: local, single-player save files; mechanism (localStorage, IndexedDB, or wrapper file API) TBD.                          | The earlier scope text states the contract only; implementation is open.                                                    |
+| Combat grid geometry   | Not yet locked. Candidates: orthogonal square, isometric diamond, hexagonal.                                                                      | Grid geometry affects map tooling, pathfinding, and line-of-sight; must be chosen before map/art tooling is committed.      |
+| Map transitions        | Connected screen/zone maps with explicit exits/transitions (DOFUS-style). Seamless open-world movement is out of MVP scope.                       | The earlier scope text assumes zone-based transitions; UI details TBD.                                                      |
+| Character count        | MVP supports exactly one playable character. No party system.                                                                                     | Reinforces the single-character core loop as a Must Have.                                                                   |
+| Monetization           | Zero in-app purchases, premium currency, gated content, battle passes, ads, or billing.                                                           | Confirms monetization as a Won't Have with rationale in `scope-mvp.md`.                                                     |
+| Multiplayer            | Zero real-time or turn-based multiplayer, no accounts, no authentication, no server-authoritative state.                                          | Confirms multiplayer as a Won't Have; SUFOB is strictly single-player and offline.                                          |
+| Crafting / professions | Zero gathering, crafting recipes, profession levels, or crafting-based gear progression.                                                          | Confirms crafting/professions as a Won't Have with rationale in `scope-mvp.md`.                                             |
 
 The MVP remains single-player and offline: no account, no network connection, no automatic synchronization, no live collection mutation, no mobile-only distribution, no crafting economy, and no monetization surface is introduced by these requirements.
 
@@ -234,55 +234,55 @@ These items are explicitly not part of the MVP. Each is challenged against scope
 
 **Priority:** Could Have — deferred
 
-*Pushback:* Adds party AI, formation, shared XP, multi-character equipment, and turn management for multiple combatants. Deviates from the single-character MVP focus. Deferred unless it can be layered on the single-character state machine with zero risk to the Must Have loop.
+_Pushback:_ Adds party AI, formation, shared XP, multi-character equipment, and turn management for multiple combatants. Deviates from the single-character MVP focus. Deferred unless it can be layered on the single-character state machine with zero risk to the Must Have loop.
 
 #### FR-20 — Equipment Rarity Tiers and Affixes
 
 **Priority:** Could Have — deferred
 
-*Pushback:* Introduces loot tables, affix generation, and balance tuning beyond the MVP's stat-allocation loop. Basic equippable items (weapon, armor, accessory) with flat stat bonuses are in scope; rarity/affix complexity is deferred.
+_Pushback:_ Introduces loot tables, affix generation, and balance tuning beyond the MVP's stat-allocation loop. Basic equippable items (weapon, armor, accessory) with flat stat bonuses are in scope; rarity/affix complexity is deferred.
 
 #### FR-21 — Spell Visual Effects and Animations
 
 **Priority:** Could Have — deferred
 
-*Pushback:* Animation state machines and visual asset pipelines add renderer coupling before combat math is validated headlessly. Spells function as AP-costed effects with text/log feedback first; polish is post-MVP.
+_Pushback:_ Animation state machines and visual asset pipelines add renderer coupling before combat math is validated headlessly. Spells function as AP-costed effects with text/log feedback first; polish is post-MVP.
 
 #### FR-22 — Multiple Zones Beyond a Starter Area
 
 **Priority:** Could Have — deferred
 
-*Pushback:* Each zone requires map art, monster placement, exit connections, and encounter balancing. MVP ships with one connected zone chain sufficient to demonstrate the exploration→combat→progression loop; additional zones are content expansion, not scope.
+_Pushback:_ Each zone requires map art, monster placement, exit connections, and encounter balancing. MVP ships with one connected zone chain sufficient to demonstrate the exploration→combat→progression loop; additional zones are content expansion, not scope.
 
 #### FR-23 — Multiple Save Slots
 
 **Priority:** Could Have — deferred
 
-*Pushback:* A single auto-save / single save slot satisfies the MVP persistence contract. Multiple slots add UI, conflict resolution, and migration risk. Deferred unless truly zero-cost.
+_Pushback:_ A single auto-save / single save slot satisfies the MVP persistence contract. Multiple slots add UI, conflict resolution, and migration risk. Deferred unless truly zero-cost.
 
 #### FR-24 — Multiplayer / Networking / Accounts
 
 **Priority:** Won't Have — explicitly out of scope
 
-No real-time or turn-based multiplayer, no user accounts, no authentication, no server-authoritative state, no netcode, no PvP or co-op. *Rationale:* Multiplayer demands server infrastructure, synchronization, latency handling, security, and data-loss guards that dwarf a solo MVP. Single-player offline play eliminates an entire category of architectural risk and keeps the simulation kernel local and headless-testable.
+No real-time or turn-based multiplayer, no user accounts, no authentication, no server-authoritative state, no netcode, no PvP or co-op. _Rationale:_ Multiplayer demands server infrastructure, synchronization, latency handling, security, and data-loss guards that dwarf a solo MVP. Single-player offline play eliminates an entire category of architectural risk and keeps the simulation kernel local and headless-testable.
 
 #### FR-25 — Crafting / Professions (Métiers)
 
 **Priority:** Won't Have — explicitly out of scope
 
-No gathering, crafting recipes, profession levels, material nodes, or crafting-based gear progression. *Rationale:* Crafting is an economy and grind layer that contradicts the "tactical depth without chores" design goal. Character power flows exclusively from leveling, stats, spells, and equipment. Removing crafting removes recipe databases, crafting UI, and material-economy balancing from MVP scope.
+No gathering, crafting recipes, profession levels, material nodes, or crafting-based gear progression. _Rationale:_ Crafting is an economy and grind layer that contradicts the "tactical depth without chores" design goal. Character power flows exclusively from leveling, stats, spells, and equipment. Removing crafting removes recipe databases, crafting UI, and material-economy balancing from MVP scope.
 
 #### FR-26 — Monetization, Paywalls, or Pay-to-Win Mechanics
 
 **Priority:** Won't Have — explicitly out of scope
 
-No in-app purchases, premium currency, gated content, battle passes, ads, or billing. *Rationale:* Monetization introduces payment providers, entitlement servers, purchase restoration, and refund handling—operational complexity with no bearing on proving the single-player tactical loop. Zero friction is a core product value; any payment surface violates it.
+No in-app purchases, premium currency, gated content, battle passes, ads, or billing. _Rationale:_ Monetization introduces payment providers, entitlement servers, purchase restoration, and refund handling—operational complexity with no bearing on proving the single-player tactical loop. Zero friction is a core product value; any payment surface violates it.
 
 #### FR-27 — Mobile-Only or Native Mobile Distribution
 
 **Priority:** Won't Have — explicitly out of scope
 
-No dedicated mobile app, touch-first UI, or app-store packaging. *Rationale:* Mobile adds separate platform UX, input handling, and distribution overhead. MVP targets a web-native build (optional desktop wrapper) where keyboard/mouse and browser DevTools serve a full-stack developer best.
+No dedicated mobile app, touch-first UI, or app-store packaging. _Rationale:_ Mobile adds separate platform UX, input handling, and distribution overhead. MVP targets a web-native build (optional desktop wrapper) where keyboard/mouse and browser DevTools serve a full-stack developer best.
 
 ---
 
@@ -311,25 +311,25 @@ Do not infer correctness solely from the fact that the game runs or renders; com
 
 ### 5.3 Success Measures
 
-| ID | Area | Pass Condition | Validation Method |
-|---|---|---|---|
-| **SM-01** | Character creation | The player can create exactly one character with name and base stats; character creation completes and allows entry to the overworld. | Create a character and confirm transition to exploration mode. |
-| **SM-02** | Character persistence | Character state (level, XP, stats, spells, equipment, position) persists and restores across save/load. | Save, restart, load; compare all recorded state fields. |
-| **SM-03** | Leveling via XP | Defeating a monster awards XP; reaching the threshold levels up the character and grants stat points. | Record pre-combat XP, defeat a monster, confirm XP gain; repeat until level-up, confirm stat-point grant. |
-| **SM-04** | Stat allocation | The player can allocate gained stat points to chosen statistics; allocated points persist and influence derived values. | Allocate points, confirm stats update; reload, confirm persistence. |
-| **SM-05** | Spell learning | Spells unlock at defined levels; the player can view known spells and AP costs outside combat. | Level up to a spell-unlock threshold, confirm spell appears in known list with AP cost. |
-| **SM-06** | Item equipping | The player can equip/unequip items in weapon, armor, and accessory slots; equipped items apply stat modifiers. | Equip an item, confirm stat change; unequip, confirm stat reverts. |
-| **SM-07** | Overworld navigation | The player character moves within a zone and crosses exits to connected zones; state persists across transitions. | Move character, cross an exit, confirm destination zone loads with character state intact. |
-| **SM-08** | Visible monster | Monsters are visible entities on the map before engagement. | Enter a zone with a monster; confirm the monster is visible on screen prior to combat. |
-| **SM-09** | Encounter trigger | Contact/proximity with a visible monster transitions exploration → combat with that monster as an enemy. | Approach a monster, confirm combat begins on a grid with the monster present. |
-| **SM-10** | Grid combat board | Combat occurs on a discrete grid; each combatant occupies one cell. | Enter combat, confirm a grid is present and combatants occupy cells. |
-| **SM-11** | AP spending | Each combatant has AP per turn; spells/attacks consume AP; insufficient AP blocks casting. | Cast a spell, confirm AP decreases; attempt a spell with insufficient AP, confirm it is blocked. |
-| **SM-12** | MP spending | Each combatant has MP per turn; movement consumes MP; movement range is visible before committing. | Move the character on the grid, confirm MP decreases and movement range is shown. |
-| **SM-13** | Combat resolution | Defeating all enemies ends combat, awards XP, and returns to the map at the encounter location. | Defeat all enemies, confirm combat ends, XP is awarded, and the player is back on the map. |
-| **SM-14** | Single save slot | Save and load work with exactly one save slot; no multi-slot UI is present. | Save, load, confirm no option to create additional slots exists in MVP. |
-| **SM-15** | No multiplayer surface | No accounts, authentication, network connection, multiplayer UI, or server-authoritative state exists. | Inspect the client build and running game for any multiplayer/networking affordances; none must be present. |
-| **SM-16** | No crafting surface | No gathering, crafting recipes, profession levels, material nodes, or crafting UI exists. | Inspect the client build and running game for any crafting affordances; none must be present. |
-| **SM-17** | No monetization surface | No in-app purchases, premium currency, gated content, battle passes, ads, or billing exists. | Inspect the client build and running game for any monetization affordances; none must be present. |
+| ID        | Area                    | Pass Condition                                                                                                                        | Validation Method                                                                                           |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **SM-01** | Character creation      | The player can create exactly one character with name and base stats; character creation completes and allows entry to the overworld. | Create a character and confirm transition to exploration mode.                                              |
+| **SM-02** | Character persistence   | Character state (level, XP, stats, spells, equipment, position) persists and restores across save/load.                               | Save, restart, load; compare all recorded state fields.                                                     |
+| **SM-03** | Leveling via XP         | Defeating a monster awards XP; reaching the threshold levels up the character and grants stat points.                                 | Record pre-combat XP, defeat a monster, confirm XP gain; repeat until level-up, confirm stat-point grant.   |
+| **SM-04** | Stat allocation         | The player can allocate gained stat points to chosen statistics; allocated points persist and influence derived values.               | Allocate points, confirm stats update; reload, confirm persistence.                                         |
+| **SM-05** | Spell learning          | Spells unlock at defined levels; the player can view known spells and AP costs outside combat.                                        | Level up to a spell-unlock threshold, confirm spell appears in known list with AP cost.                     |
+| **SM-06** | Item equipping          | The player can equip/unequip items in weapon, armor, and accessory slots; equipped items apply stat modifiers.                        | Equip an item, confirm stat change; unequip, confirm stat reverts.                                          |
+| **SM-07** | Overworld navigation    | The player character moves within a zone and crosses exits to connected zones; state persists across transitions.                     | Move character, cross an exit, confirm destination zone loads with character state intact.                  |
+| **SM-08** | Visible monster         | Monsters are visible entities on the map before engagement.                                                                           | Enter a zone with a monster; confirm the monster is visible on screen prior to combat.                      |
+| **SM-09** | Encounter trigger       | Contact/proximity with a visible monster transitions exploration → combat with that monster as an enemy.                              | Approach a monster, confirm combat begins on a grid with the monster present.                               |
+| **SM-10** | Grid combat board       | Combat occurs on a discrete grid; each combatant occupies one cell.                                                                   | Enter combat, confirm a grid is present and combatants occupy cells.                                        |
+| **SM-11** | AP spending             | Each combatant has AP per turn; spells/attacks consume AP; insufficient AP blocks casting.                                            | Cast a spell, confirm AP decreases; attempt a spell with insufficient AP, confirm it is blocked.            |
+| **SM-12** | MP spending             | Each combatant has MP per turn; movement consumes MP; movement range is visible before committing.                                    | Move the character on the grid, confirm MP decreases and movement range is shown.                           |
+| **SM-13** | Combat resolution       | Defeating all enemies ends combat, awards XP, and returns to the map at the encounter location.                                       | Defeat all enemies, confirm combat ends, XP is awarded, and the player is back on the map.                  |
+| **SM-14** | Single save slot        | Save and load work with exactly one save slot; no multi-slot UI is present.                                                           | Save, load, confirm no option to create additional slots exists in MVP.                                     |
+| **SM-15** | No multiplayer surface  | No accounts, authentication, network connection, multiplayer UI, or server-authoritative state exists.                                | Inspect the client build and running game for any multiplayer/networking affordances; none must be present. |
+| **SM-16** | No crafting surface     | No gathering, crafting recipes, profession levels, material nodes, or crafting UI exists.                                             | Inspect the client build and running game for any crafting affordances; none must be present.               |
+| **SM-17** | No monetization surface | No in-app purchases, premium currency, gated content, battle passes, ads, or billing exists.                                          | Inspect the client build and running game for any monetization affordances; none must be present.           |
 
 ### 5.4 Overall MVP Acceptance Gate
 
