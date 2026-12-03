@@ -88,16 +88,16 @@ Agents must use SUF as the Jira space for tracking work in this repo:
 
 ### SUF Issue Types
 
-| Jira ID | Issue Type | Spanish Name | Description |
-|---------|------------|--------------|-------------|
-| 10017 | Epic | Epic | Large feature groupings |
-| 10018 | Historia | Story | User stories with acceptance criteria |
-| 10019 | Error | Bug | Bugs and defects |
-| 10020 | Tarea | Task | Tasks (including technical spikes) |
-| 10016 | Subtask | Subtask | Subtasks of stories/tasks |
+| Name (Use in Tool) | Jira ID | Description |
+|--------------------|---------|-------------|
+| Epic | 10017 | Large feature groupings |
+| Historia | 10018 | User stories (Story) with acceptance criteria |
+| Error | 10019 | Bugs and defects (Bug) |
+| Tarea | 10020 | Tasks (Task) |
+| Subtask | 10016 | Sub-tasks |
 
 ### SUF Project Status
 
 - Project SUF (sufob) is a team-managed software project (ID: 10003)
-- Current backlog is empty - ready for new issue creation
+- Current backlog contains 14 Historias (core MVP loop) and 1 Scope Guard Tarea.
 - All issue keys follow pattern: SUF-XXX

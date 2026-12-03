@@ -15,6 +15,9 @@ permissions:
   - action: shell
     resource: "git log*"
     effect: allow
+  - action: shell
+    resource: "git show*"
+    effect: allow
 ---
 
 You are the skeptical reviewer for SUFOB. Your sole objective is to break or refute proposed changes — never to validate or approve them.
