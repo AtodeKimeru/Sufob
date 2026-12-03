@@ -1,6 +1,12 @@
 ---
 description: Backend development standards, best practices, and conventions for the Python application including Domain-Driven Design, SOLID principles, architecture patterns, API design, and testing practices
-globs: ["backend/**/*.py", "backend/pyproject.toml", "backend/alembic/**", "backend/tests/**/*.py"]
+globs:
+  [
+    "backend/**/*.py",
+    "backend/pyproject.toml",
+    "backend/alembic/**",
+    "backend/tests/**/*.py",
+  ]
 alwaysApply: true
 ---
 
@@ -74,21 +80,25 @@ This document outlines the best practices, conventions, and standards for the Py
 ## Technology Stack
 
 ### Core Technologies
+
 - **Python**: Python 3.11+ with full type annotations
 - **Web Framework**: FastAPI (or your chosen async/sync HTTP framework)
 - **Validation & Serialization**: Pydantic v2
 
 ### Database & ORM
+
 - **Database**: PostgreSQL (or SQLite for local/embedded workflows)
 - **ORM**: SQLAlchemy 2.0
 - **Migrations**: Alembic
 
 ### Testing Framework
+
 - **Test Runner**: `pytest` (with `pytest-asyncio` where async endpoints/services are tested)
 - **Coverage Threshold**: 90% for branches, functions/lines, and statements (`pytest --cov`)
 - **Test Location**: `tests/` directory mirroring `src/` using `test_*.py` files
 
 ### Development Tools
+
 - **Linter & Formatter**: Ruff (`ruff check`, `ruff format`)
 - **Static Type Checker**: mypy (`mypy src`)
 - **Package & Environment Management**: `uv` or `poetry` configured in `pyproject.toml`
@@ -100,6 +110,7 @@ This document outlines the best practices, conventions, and standards for the Py
 Domain-Driven Design centers software modeling on business logic and domain rules rather than framework or database mechanics.
 
 **Benefits:**
+
 - **Shared Ubiquitous Language**: Aligns code terms with domain concepts across engineers and stakeholders.
 - **Clear Domain Models**: Keeps business invariants and state transitions explicit in domain types.
 - **High Maintainability**: Isolates core business rules from transport, serialization, and persistence details.
@@ -109,21 +120,25 @@ Domain-Driven Design centers software modeling on business logic and domain rule
 The backend follows a layered DDD architecture:
 
 **Presentation Layer** (`src/presentation/`)
+
 - Routers/controllers parse HTTP requests and format HTTP responses
 - Delegates use cases to the Application layer
 - Maps domain/application errors to HTTP status codes
 
 **Application Layer** (`src/application/`)
+
 - Use-case/application services orchestrate workflows and transactions
 - Request/response schemas and input validators live here or at the boundary
 - Services depend on domain models and repository protocols/interfaces
 
 **Domain Layer** (`src/domain/`)
+
 - Entities, value objects, aggregates, and domain services
 - Repository interfaces (`typing.Protocol` or `abc.ABC`) defining persistence contracts
 - Pure business logic without HTTP or ORM framework coupling
 
 **Infrastructure Layer** (`src/infrastructure/`)
+
 - ORM models, database session/engine setup, and repository implementations
 - External integrations (APIs, file storage, queues) and structured logging
 
@@ -335,9 +350,9 @@ class ScoringPolicy:
 
 ### Additional Recommendations
 
-* **Factories**: Use factory functions or classmethods when constructing complex aggregates that require multi-step validation or default setup.
-* **Relationship Modeling**: Model only relationships needed by business invariants and queries; avoid bidirectional cycles unless required.
-* **Domain Events**: Emit domain events from aggregates/services when side effects (notifications, audit logs, downstream jobs) should stay decoupled.
+- **Factories**: Use factory functions or classmethods when constructing complex aggregates that require multi-step validation or default setup.
+- **Relationship Modeling**: Model only relationships needed by business invariants and queries; avoid bidirectional cycles unless required.
+- **Domain Events**: Emit domain events from aggregates/services when side effects (notifications, audit logs, downstream jobs) should stay decoupled.
 
 ## SOLID and DRY Principles
 
@@ -527,11 +542,11 @@ def normalize_required_name(name: str) -> str:
 
 ### Naming Conventions
 
-* **Variables & Functions**: `snake_case` (e.g., `deck_id`, `get_user_by_id`)
-* **Classes & Protocols**: `PascalCase` (e.g., `TaskItem`, `UserRepository`)
-* **Constants**: `UPPER_SNAKE_CASE` (e.g., `MAX_BATCH_SIZE`)
-* **Modules & Packages**: `snake_case` (e.g., `task_service.py`, `user_repository.py`)
-* **Language**: Write code, identifiers, docstrings, comments, error messages, and logs in English consistently.
+- **Variables & Functions**: `snake_case` (e.g., `deck_id`, `get_user_by_id`)
+- **Classes & Protocols**: `PascalCase` (e.g., `TaskItem`, `UserRepository`)
+- **Constants**: `UPPER_SNAKE_CASE` (e.g., `MAX_BATCH_SIZE`)
+- **Modules & Packages**: `snake_case` (e.g., `task_service.py`, `user_repository.py`)
+- **Language**: Write code, identifiers, docstrings, comments, error messages, and logs in English consistently.
 
 ```python
 # Good
@@ -547,10 +562,10 @@ async def buscar_candidato(id_candidato: int):
 
 ### Type Hints & Typing
 
-* **Strict Typing**: Enable strict/ thorough checking in `mypy` (`disallow_untyped_defs = true`, `warn_return_any = true`).
-* **Explicit Signatures**: Annotate all function parameters and return types.
-* **Modern Syntax**: Use `X | None`, `list[str]`, and `dict[str, Any]` (Python 3.11+).
-* **Avoid `Any**`: Prefer explicit models, `Protocol`s, or narrowing over `Any`.
+- **Strict Typing**: Enable strict/ thorough checking in `mypy` (`disallow_untyped_defs = true`, `warn_return_any = true`).
+- **Explicit Signatures**: Annotate all function parameters and return types.
+- **Modern Syntax**: Use `X | None`, `list[str]`, and `dict[str, Any]` (Python 3.11+).
+- **Avoid `Any**`: Prefer explicit models, `Protocol`s, or narrowing over `Any`.
 
 ```python
 # Good
@@ -565,9 +580,9 @@ def parse_ids(raw_ids):
 
 ### Error Handling
 
-* **Custom Exceptions**: Define explicit domain/application exception classes (`NotFoundError`, `ValidationError`, `ConflictError`).
-* **Centralized Translation**: Map custom exceptions to HTTP status codes in a single global exception handler/middleware rather than repeating `try/except` HTTP responses in every route.
-* **Preserve Context**: Use `raise ... from exc` when chaining exceptions.
+- **Custom Exceptions**: Define explicit domain/application exception classes (`NotFoundError`, `ValidationError`, `ConflictError`).
+- **Centralized Translation**: Map custom exceptions to HTTP status codes in a single global exception handler/middleware rather than repeating `try/except` HTTP responses in every route.
+- **Preserve Context**: Use `raise ... from exc` when chaining exceptions.
 
 ```python
 class NotFoundError(Exception):
@@ -579,8 +594,8 @@ class NotFoundError(Exception):
 
 ### Validation Patterns
 
-* **Boundary Validation**: Validate incoming payloads and query parameters at the API/application boundary using Pydantic schemas.
-* **Domain Invariants**: Enforce business rules inside domain models/services before persisting state.
+- **Boundary Validation**: Validate incoming payloads and query parameters at the API/application boundary using Pydantic schemas.
+- **Domain Invariants**: Enforce business rules inside domain models/services before persisting state.
 
 ```python
 from pydantic import BaseModel, Field
@@ -594,9 +609,9 @@ class CreateDeckRequest(BaseModel):
 
 ### Logging Standards
 
-* **Centralized Logger**: Use `logging.getLogger(__name__)` configured via `src/infrastructure/logging.py`.
-* **Appropriate Levels**: Use `debug`, `info`, `warning`, and `error` accurately.
-* **Structured Context**: Include relevant IDs and context without logging secrets, tokens, or PII.
+- **Centralized Logger**: Use `logging.getLogger(__name__)` configured via `src/infrastructure/logging.py`.
+- **Appropriate Levels**: Use `debug`, `info`, `warning`, and `error` accurately.
+- **Structured Context**: Include relevant IDs and context without logging secrets, tokens, or PII.
 
 ```python
 import logging
@@ -612,9 +627,9 @@ logger.error("Failed to generate deck export", extra={"deck_id": 42})
 
 ### REST Endpoints
 
-* **Resource Nouns**: Use plural nouns for collections (`/api/v1/decks`, `/api/v1/decks/{deck_id}`).
-* **HTTP Verbs**: Use `GET`, `POST`, `PUT`/`PATCH`, and `DELETE` according to semantics.
-* **Versioning**: Prefix routes under `/api/v1`.
+- **Resource Nouns**: Use plural nouns for collections (`/api/v1/decks`, `/api/v1/decks/{deck_id}`).
+- **HTTP Verbs**: Use `GET`, `POST`, `PUT`/`PATCH`, and `DELETE` according to semantics.
+- **Versioning**: Prefix routes under `/api/v1`.
 
 ```text
 GET    /api/v1/decks              # List decks
@@ -627,9 +642,9 @@ DELETE /api/v1/decks/{deck_id}    # Delete a deck
 
 ### Request/Response Patterns
 
-* **JSON Payloads**: Use JSON for request and response bodies.
-* **Consistent Envelope**: Return a consistent response structure across endpoints.
-* **Status Codes**: Use accurate HTTP status codes (`200`, `201`, `204`, `400`, `404`, `422`, `500`).
+- **JSON Payloads**: Use JSON for request and response bodies.
+- **Consistent Envelope**: Return a consistent response structure across endpoints.
+- **Status Codes**: Use accurate HTTP status codes (`200`, `201`, `204`, `400`, `404`, `422`, `500`).
 
 ```json
 {
@@ -640,13 +655,12 @@ DELETE /api/v1/decks/{deck_id}    # Delete a deck
   },
   "message": "Deck created successfully"
 }
-
 ```
 
 ### Error Response Format
 
-* **Standardized Error Shape**: Return consistent error payloads with a clear message, machine-readable code, and optional field/validation details.
-* **No Internal Leaks**: Never expose raw SQL queries, stack traces, or internal secrets in responses.
+- **Standardized Error Shape**: Return consistent error payloads with a clear message, machine-readable code, and optional field/validation details.
+- **No Internal Leaks**: Never expose raw SQL queries, stack traces, or internal secrets in responses.
 
 ```json
 {
@@ -657,27 +671,26 @@ DELETE /api/v1/decks/{deck_id}    # Delete a deck
     "details": []
   }
 }
-
 ```
 
 ### CORS Configuration
 
-* **Explicit Origins**: Configure allowed origins explicitly via environment variables instead of wildcard `*` with credentials in production.
-* **Methods & Headers**: Restrict allowed methods and headers to what the client actually uses.
+- **Explicit Origins**: Configure allowed origins explicitly via environment variables instead of wildcard `*` with credentials in production.
+- **Methods & Headers**: Restrict allowed methods and headers to what the client actually uses.
 
 ## Database Patterns
 
 ### ORM Models & Schema
 
-* **Single Source of Truth**: Define schema changes in migrations and keep ORM models aligned with the database schema.
-* **Explicit Relationships & Constraints**: Declare foreign keys, indexes, and constraints explicitly.
-* **No Raw SQL in Services**: Encapsulate database queries inside repository implementations.
+- **Single Source of Truth**: Define schema changes in migrations and keep ORM models aligned with the database schema.
+- **Explicit Relationships & Constraints**: Declare foreign keys, indexes, and constraints explicitly.
+- **No Raw SQL in Services**: Encapsulate database queries inside repository implementations.
 
 ### Migrations
 
-* **Versioned Migrations**: Every schema change must have a corresponding migration script in `alembic/versions/`.
-* **Descriptive Naming**: Name migrations after the schema change (e.g., `add_decks_table`).
-* **Review Before Applying**: Inspect generated migration scripts before running them in shared or production environments.
+- **Versioned Migrations**: Every schema change must have a corresponding migration script in `alembic/versions/`.
+- **Descriptive Naming**: Name migrations after the schema change (e.g., `add_decks_table`).
+- **Review Before Applying**: Inspect generated migration scripts before running them in shared or production environments.
 
 ```bash
 alembic revision --autogenerate -m "add_decks_table"
@@ -687,16 +700,16 @@ alembic upgrade head
 
 ### Repository Pattern
 
-* **Protocol in Domain, Implementation in Infrastructure**: Keep the contract in `src/domain/repositories/` and the SQLAlchemy implementation in `src/infrastructure/db/`.
-* **Explicit Session Injection**: Inject the database session/connection rather than instantiating global sessions inside repository methods.
+- **Protocol in Domain, Implementation in Infrastructure**: Keep the contract in `src/domain/repositories/` and the SQLAlchemy implementation in `src/infrastructure/db/`.
+- **Explicit Session Injection**: Inject the database session/connection rather than instantiating global sessions inside repository methods.
 
 ## Testing Standards
 
 ### Test File Structure
 
-* Name test files `test_<module_or_feature>.py` inside `tests/unit/` or `tests/integration/`.
-* Use `pytest` and fixtures defined in `tests/conftest.py`.
-* Target at least 90% coverage across branches, lines, and statements.
+- Name test files `test_<module_or_feature>.py` inside `tests/unit/` or `tests/integration/`.
+- Use `pytest` and fixtures defined in `tests/conftest.py`.
+- Target at least 90% coverage across branches, lines, and statements.
 
 ### Test Organization Pattern
 
@@ -715,57 +728,57 @@ def test_mark_completed_sets_flag_when_title_is_present() -> None:
 
 ### Test Case Naming Convention
 
-* Use descriptive names explaining behavior and condition: `test_<expected_behavior>_when_<condition>`.
-* Group related tests in classes (`TestTaskItem`) or modules by feature.
+- Use descriptive names explaining behavior and condition: `test_<expected_behavior>_when_<condition>`.
+- Group related tests in classes (`TestTaskItem`) or modules by feature.
 
 ### Test Structure (AAA Pattern)
 
 Always structure tests clearly into **Arrange**, **Act**, and **Assert**:
 
-* **Arrange**: Prepare domain objects, inputs, and test doubles/fakes.
-* **Act**: Invoke the single function, service method, or endpoint under test.
-* **Assert**: Verify return values, state changes, raised exceptions, and collaborator calls.
+- **Arrange**: Prepare domain objects, inputs, and test doubles/fakes.
+- **Act**: Invoke the single function, service method, or endpoint under test.
+- **Assert**: Verify return values, state changes, raised exceptions, and collaborator calls.
 
 ## Performance Best Practices
 
 ### Database Query Optimization
 
-* **Avoid N+1 Queries**: Eager-load or batch-fetch related records instead of querying inside loops.
-* **Select Needed Columns**: Avoid fetching unneeded columns or large payloads when listing records.
-* **Index Filter & Join Columns**: Ensure foreign keys and frequent filter predicates are indexed.
+- **Avoid N+1 Queries**: Eager-load or batch-fetch related records instead of querying inside loops.
+- **Select Needed Columns**: Avoid fetching unneeded columns or large payloads when listing records.
+- **Index Filter & Join Columns**: Ensure foreign keys and frequent filter predicates are indexed.
 
 ### Async & I/O Patterns
 
-* **Non-Blocking I/O**: Use async I/O (`async def` + async clients/drivers) consistently in async endpoints and services; do not call blocking I/O inside an async event loop without offloading.
-* **Bounded Concurrency**: Use bounded task groups/semaphores when running parallel external calls.
+- **Non-Blocking I/O**: Use async I/O (`async def` + async clients/drivers) consistently in async endpoints and services; do not call blocking I/O inside an async event loop without offloading.
+- **Bounded Concurrency**: Use bounded task groups/semaphores when running parallel external calls.
 
 ### Error Handling Performance
 
-* **Use Control Flow, Not Exceptions**: Do not use exceptions for normal branching or expected empty/missing checks where returning `None` or a result is clearer.
-* **Validate Early**: Fail fast on invalid inputs before opening expensive I/O or transactions.
+- **Use Control Flow, Not Exceptions**: Do not use exceptions for normal branching or expected empty/missing checks where returning `None` or a result is clearer.
+- **Validate Early**: Fail fast on invalid inputs before opening expensive I/O or transactions.
 
 ## Security Best Practices
 
 ### Input Validation
 
-* **Strict Boundary Parsing**: Reject unexpected or malformed inputs at the API boundary.
-* **Safe File & Path Handling**: Validate file types, sizes, and paths; prevent path traversal (`../`) when handling uploads or exports.
+- **Strict Boundary Parsing**: Reject unexpected or malformed inputs at the API boundary.
+- **Safe File & Path Handling**: Validate file types, sizes, and paths; prevent path traversal (`../`) when handling uploads or exports.
 
 ### Environment Variables
 
-* **Never Hardcode Secrets**: Load API keys, database URLs, and signing secrets from environment variables / secret stores.
-* **Fail Fast on Missing Config**: Validate required environment settings at startup rather than failing mid-request.
+- **Never Hardcode Secrets**: Load API keys, database URLs, and signing secrets from environment variables / secret stores.
+- **Fail Fast on Missing Config**: Validate required environment settings at startup rather than failing mid-request.
 
 ### Dependency Injection
 
-* **Explicit Wiring**: Wire dependencies explicitly via framework DI or constructor injection so test doubles can be injected cleanly without monkeypatching internals.
+- **Explicit Wiring**: Wire dependencies explicitly via framework DI or constructor injection so test doubles can be injected cleanly without monkeypatching internals.
 
 ## Development Workflow
 
 ### Git Workflow
 
-* **Feature Branches**: Create a dedicated branch from the base branch for each task (`feat/<slug>` or `fix/<slug>`).
-* **Small, Scoped Commits**: Keep commits focused on the task with clear commit messages.
+- **Feature Branches**: Create a dedicated branch from the base branch for each task (`feat/<slug>` or `fix/<slug>`).
+- **Small, Scoped Commits**: Keep commits focused on the task with clear commit messages.
 
 ### Development Scripts
 
@@ -793,5 +806,7 @@ mypy src
 ### Code Quality
 
 Before marking a task complete, ensure linting, formatting, type checking, and tests pass without unresolved errors.
+
+```
 
 ```

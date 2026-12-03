@@ -14,21 +14,22 @@ alwaysApply: true
 - **Pattern Detection**: Detect and highlight repeated code patterns.
 
 ## 2. Language Standards
+
 - **English Only**: All technical artifacts must always use English, including:
-    - Code (variables, functions, classes, comments, error messages, log messages)
-    - Documentation (README, guides, API docs)
-    - Jira tickets (titles, descriptions, comments)
-    - Data schemas and database names
-    - Configuration files and scripts
-    - Git commit messages
-    - Test names and descriptions
+  - Code (variables, functions, classes, comments, error messages, log messages)
+  - Documentation (README, guides, API docs)
+  - Jira tickets (titles, descriptions, comments)
+  - Data schemas and database names
+  - Configuration files and scripts
+  - Git commit messages
+  - Test names and descriptions
 
 ## 3. Specific standards
 
 For detailed standards and guidelines specific to different areas of the project, refer to:
 
-- [Backend Standards](.opencode/agents/backend-standards.md) - API development, database patterns, testing, security and backend best practices
-- [Frontend Standards](.opencode/agents/frontend-standards.md) - React components, UI/UX guidelines, and frontend architecture
+- [Backend Standards](./docs/backend-standards.md) - API development, database patterns, testing, security and backend best practices
+- Frontend Standards - not written yet. The view layer standards land with ADR-001 (renderer choice); until then documented in `docs/adr/` only.
 - [Documentation Standards](./docs/documentation-standards.md) - Technical documentation structure, formatting, and maintenance guidelines, including AI standards like this document
 - [OpenSpec Tasks Mandatory Steps](./docs/openspec-tasks-mandatory-steps.md) - Required checklist and execution rules when creating or updating OpenSpec `tasks.md` files
 
@@ -37,15 +38,17 @@ For detailed standards and guidelines specific to different areas of the project
 - Skills live in `.opencode/skills`.
 - When a request matches a skill, load and follow the corresponding `SKILL.md` automatically before continuing.
 - Also load any referenced files in the skill folder (for example, `references/*.md`) when the skill requires them.
+- Feature work starts in the `spec-driven-dev` agent, which owns the OpenSpec lifecycle and is the only agent that launches subagents during feature work. Agents are defined in `.opencode/agents`. `build` remains the default agent for ad-hoc work.
 
 ## 5. Planning Model Requirement
 
 Planning workflows must run on the high-reasoning tier of whichever provider the session uses. Model ids are never hardcoded in instructions or agent files.
 
 This requirement applies to:
+
 - `enrich-us`
-- `openspec-ff-change`
-- `openspec-continue-change`
+- `openspec-propose`
+- `openspec-update-change`
 
 Before starting one of these workflows, verify the session is on a model configured as high-reasoning for the active provider. If it is not, **self-correct** by selecting that model in the session (or setting `model` in `.opencode/opencode.jsonc`), then continue — do not stop and ask the user. Use the provider's standard tier for non-planning work.
 
@@ -88,16 +91,16 @@ Agents must use SUF as the Jira space for tracking work in this repo:
 
 ### SUF Issue Types
 
-| Jira ID | Issue Type | Spanish Name | Description |
-|---------|------------|--------------|-------------|
-| 10017 | Epic | Epic | Large feature groupings |
-| 10018 | Historia | Story | User stories with acceptance criteria |
-| 10019 | Error | Bug | Bugs and defects |
-| 10020 | Tarea | Task | Tasks (including technical spikes) |
-| 10016 | Subtask | Subtask | Subtasks of stories/tasks |
+| Name (Use in Tool) | Jira ID | Description                                   |
+| ------------------ | ------- | --------------------------------------------- |
+| Epic               | 10017   | Large feature groupings                       |
+| Historia           | 10018   | User stories (Story) with acceptance criteria |
+| Error              | 10019   | Bugs and defects (Bug)                        |
+| Tarea              | 10020   | Tasks (Task)                                  |
+| Subtask            | 10016   | Sub-tasks                                     |
 
 ### SUF Project Status
 
 - Project SUF (sufob) is a team-managed software project (ID: 10003)
-- Current backlog is empty - ready for new issue creation
+- Current backlog contains 14 Historias (core MVP loop) and 1 Scope Guard Tarea.
 - All issue keys follow pattern: SUF-XXX
