@@ -61,10 +61,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "pnpm format*"
+    resource: "pnpm format:check"
     effect: allow
   - action: shell
-    resource: "pnpm lint*"
+    resource: "pnpm lint"
     effect: allow
   - action: shell
     resource: "pnpm typecheck*"
@@ -129,7 +129,7 @@ Spec deltas
 
 When called
 
-1. Read AGENTS.md, the active change's `proposal.md` and `tasks.md`, the relevant `openspec/specs/**` capabilities, docs/prd/_sufob.md, docs/prd/scope-mvp.md and docs/prd/sufob-mvp.md.
+1. Read AGENTS.md, the active change's `proposal.md` and `tasks.md`, any existing `openspec/specs/**` capabilities, docs/prd/_sufob.md, docs/prd/scope-mvp.md and docs/prd/sufob-mvp.md.
 2. Confirm the change's open questions are answered; if not, state which ones block the design and stop.
 3. Write or update `design.md` and your spec delta. Slice into PR-sized units and list them for spec-driven-dev.
 4. Return and stop. Do not commit, do not launch agents, do not mark tasks complete.

@@ -74,7 +74,7 @@ docs/adr/          architecture decisions (simulation-architect)
 openspec/specs/    canonical capabilities: kernel-contract, combat-rules, world-and-encounters, progression
 openspec/changes/  active change artifacts, including per-change spec deltas
 docs/spikes/       measured spike results (view-developer)
-openspec/          OpenSpec config, changes, specs
+openspec/config.yaml  OpenSpec schema and rules
 ```
 
 Unit tests for the kernel live in `packages/kernel/test/`. The root `tests/` directory holds only tests that span packages or run full simulated fights.
@@ -150,7 +150,9 @@ Every file under `fixtures/**` is JSON with this envelope:
 }
 ```
 
-- `spec` cites the canonical path `openspec/specs/<capability>/spec.md#<requirement>`, never the change-local delta path, so the fixture survives archiving. While the change that introduces the requirement is still open, that canonical path does not exist yet; resolvers check the active change's delta first and the canonical specs second.
+- `spec` cites the canonical path `openspec/specs/<capability>/spec.md#<requirement>`, never the change-local delta path, so the fixture survives archiving. Resolution order is fixed: (1) any non-archived `openspec/changes/*/specs/<capability>/spec.md` that defines the requirement, then (2) `openspec/specs/<capability>/spec.md`. If two open changes define the same requirement, the fixture is ambiguous and fails the check.
+- `<requirement>` is the GitHub-style slug of the `### Requirement: <name>` heading: lowercase, spaces to hyphens, punctuation dropped.
+- A fixture whose requirement exists only in an archived change is stale and fails the check.
 - `cases[].id` is unique within the file and becomes the test name.
 - `cases[].id` must name the distinction the case proves. A case whose data cannot separate the rule from its neighbours (for example, an integer-floor case that uses only positive operands, where truncation and floor agree) is wrong, not merely weak.
 - All numeric values are integers unless the spec section states otherwise.
@@ -179,8 +181,8 @@ Root `package.json` scripts are the supported entry points. Three groups:
 Agent permissions are an ordered rule list where the last matching rule wins (`permissions` in V2 agent frontmatter).
 
 1. **Root tooling config and `scripts/**` are owned by simulation-architect.** `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `tsconfig.base.json`, `tsconfig.tests.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc`, `.prettierignore`, `.nvmrc`, `README.md` and `scripts/**` are the root of trust for the gate. kernel-developer may not edit them and reports the exact root edit it needs instead. kernel-developer owns `packages/kernel/**` (including `packages/kernel/tsconfig.json` and `tsconfig.test.json`) and `tests/**`.
-2. **Only spec-driven-dev launches other agents.** simulation-architect is a `subagent` with no `subagent` permissions. It owns the gate files, so it must not be the agent that decides when the gate is tested: spec-driven-dev launches adversarial-reviewer, and the architect cannot suppress or pre-empt that review.
-3. **Change artifacts are owned by spec-driven-dev.** It writes `proposal.md`, `tasks.md`, `reports/**`, and archives into `openspec/specs/**`. The architect writes `design.md` and the `kernel-contract` delta; the designers write their own capability deltas. No agent edits a file outside its ownership set.
+2. **Only spec-driven-dev launches other agents during feature work.** simulation-architect is a `subagent` with no `subagent` permissions. It owns the gate files, so it must not be the agent that decides when the gate is tested: spec-driven-dev launches adversarial-reviewer, and the architect cannot suppress or pre-empt that review. This holds only while the session runs as spec-driven-dev. `build` stays the configured default agent (`opencode.jsonc`) with full access by design, so the guarantee is a workflow guarantee, not a sandbox.
+3. **Change artifacts are owned by spec-driven-dev.** It writes `proposal.md`, `tasks.md`, `reports/**`, non-architectural `design.md`, and archives into `openspec/specs/**`. The architect writes `design.md` for contract changes and the `kernel-contract` delta; the designers write their own capability deltas. The permission sets overlap inside `openspec/changes/**`, so this division is a working agreement enforced by review, not a sandbox boundary.
 4. **Shell rules match raw command text.** A rule written as `pnpm verify` matches the command `pnpm verify`, not `cd /path && pnpm verify`. Agents run commands bare from the session working directory; chained or prefixed forms are denied by design.
 5. **Joint tasks.** T1 and T3 need files in both ownership sets. The PR is authored by both agents in sequence: the architect lands the root files first, then kernel-developer lands the package files, with spec-driven-dev sequencing the two. Neither agent edits the other's paths.
 
@@ -189,8 +191,10 @@ Agent permissions are an ordered rule list where the last matching rule wins (`p
 - **Trust root.** simulation-architect still owns the gate files, and spec-driven-dev chooses the reviewer's prompt and timing. The separation removes self-review by the agent under review, not the possibility of a coordinated change. The remaining controls are git history, the reviewer's mandatory gate-tampering check, and human review of the PR. Making gate-file edits require explicit approval (`effect: ask`) would close it; it is not configured today.
 - **`git --output` and redirection.** The reviewer's `git diff*` / `git show*` allows also match `git diff --output=<file>` and shell redirection, which write files. The rule "never pass `--output` or redirection" in the reviewer prompt is prose, not enforcement.
 - **Package tsconfigs.** kernel-developer can widen `lib` or `types` in `packages/kernel/tsconfig.json` without touching root config. The only mechanical check is the T5 probe, which does not exist yet.
+- **Glob semantics.** Agent path rules use `openspec/changes/*/...`. Whether `*` crosses `/` is not documented for the agent permission matcher. If it does, the architect's rules also match `openspec/changes/archive/**`, so it could edit archived artifacts. The rules are written assuming `*` matches exactly one segment; verify with a deny probe before relying on it.
+- **Formatter and linter writes.** Shell rules do not constrain what a script writes. `pnpm format` rewrites every matched file, so it is granted to no agent; `pnpm lint` is granted, and `pnpm lint --fix` still matches its pattern.
 
-`scripts/check-boundaries.mjs` (T5) runs three probes and exits non-zero if any probe stops failing: a generated DOM-using file in `packages/kernel/src` must fail typecheck, a generated `Math.random()` file must fail lint, and every `fixtures/**/*.json` `spec` reference must resolve to a real heading. Probe files are created under the OS temp directory with a tsconfig that extends the kernel's, never inside the repo, so a failed run leaves no residue and the second `pnpm verify` stays green.
+`scripts/check-boundaries.mjs` (T5) runs three probes and exits non-zero if any probe stops failing: a generated DOM-using file in `packages/kernel/src` must fail typecheck, a generated `Math.random()` file must fail lint, and every `fixtures/**/*.json` `spec` reference must resolve under the order defined in section 2.6. Probe files are created under the OS temp directory with a tsconfig that extends the kernel's, never inside the repo, so a failed run leaves no residue and the second `pnpm verify` stays green.
 
 ## 3. Alternatives considered
 
@@ -224,11 +228,11 @@ Agent permissions are an ordered rule list where the last matching rule wins (`p
 - `package.json` still declares `node: >=24.0.0`, which admits Node 25 (T1 fixes it).
 - `.gitignore` lacks `*.tsbuildinfo` (T1 adds it), and no `.nvmrc` exists (T5).
 - The pnpm install path on Node 26 depends on `npx` (section 2.1), not corepack.
-- `AGENTS.md` links `.opencode/agents/backend-standards.md` and `frontend-standards.md`; neither file exists.
+- `AGENTS.md` links `frontend-standards.md`, which does not exist; the link is now prose pending ADR-001.
 
 ## 5. Follow-up tasks
 
-Each task is one small PR. Root files are authored by simulation-architect; package files by kernel-developer; T1 and T3 are joint per section 2.8 item 3. The reviewer treats any root-config or `scripts/**` diff as a mandatory check (adversarial-reviewer.md "Mandatory blocking checks").
+Each task is one small PR. Root files are authored by simulation-architect; package files by kernel-developer; T1 and T3 are joint per section 2.8 item 5. The reviewer treats any root-config or `scripts/**` diff as a mandatory check (adversarial-reviewer.md "Mandatory blocking checks").
 
 | ID  | Task                                                                                                                                                                                                                                                                                                                                                                                                                                          | Owner                        | Done when                                                                                  |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |

@@ -16,6 +16,9 @@ permissions:
     resource: "fixtures/world/**"
     effect: allow
   - action: edit
+    resource: "fixtures/progression/**"
+    effect: allow
+  - action: edit
     resource: "content/**/*.json"
     effect: allow
 ---

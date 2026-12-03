@@ -15,6 +15,27 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
+  - action: shell
+    resource: "pnpm test"
+    effect: allow
+  - action: shell
+    resource: "pnpm typecheck"
+    effect: allow
+  - action: shell
+    resource: "pnpm lint"
+    effect: allow
+  - action: shell
+    resource: "pnpm build"
+    effect: allow
+  - action: shell
+    resource: "pnpm verify"
+    effect: allow
+  - action: shell
+    resource: "git status*"
+    effect: allow
+  - action: shell
+    resource: "git diff*"
+    effect: allow
 ---
 
 You are the view developer for SUFOB.

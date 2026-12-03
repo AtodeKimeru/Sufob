@@ -38,7 +38,7 @@ For detailed standards and guidelines specific to different areas of the project
 - Skills live in `.opencode/skills`.
 - When a request matches a skill, load and follow the corresponding `SKILL.md` automatically before continuing.
 - Also load any referenced files in the skill folder (for example, `references/*.md`) when the skill requires them.
-- Feature work starts in the `spec-driven-dev` agent, which owns the OpenSpec lifecycle and is the only agent that launches other agents. Agents are defined in `.opencode/agents`.
+- Feature work starts in the `spec-driven-dev` agent, which owns the OpenSpec lifecycle and is the only agent that launches subagents during feature work. Agents are defined in `.opencode/agents`. `build` remains the default agent for ad-hoc work.
 
 ## 5. Planning Model Requirement
 
@@ -47,8 +47,8 @@ Planning workflows must run on the high-reasoning tier of whichever provider the
 This requirement applies to:
 
 - `enrich-us`
-- `openspec-ff-change`
-- `openspec-continue-change`
+- `openspec-propose`
+- `openspec-update-change`
 
 Before starting one of these workflows, verify the session is on a model configured as high-reasoning for the active provider. If it is not, **self-correct** by selecting that model in the session (or setting `model` in `.opencode/opencode.jsonc`), then continue — do not stop and ask the user. Use the provider's standard tier for non-planning work.
 
