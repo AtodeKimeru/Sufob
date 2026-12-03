@@ -29,7 +29,7 @@ Every task list includes these steps, in this order. A step that genuinely does 
 ### Step 2: Failing tests before implementation (MANDATORY)
 
 - Convert the fixtures into tests that fail for the right reason.
-- Record the failing output in the report. "It would have failed" is not evidence.
+- Record the failing output in `reports/YYYY-MM-DD-failing-tests.md`. "It would have failed" is not evidence.
 - Never delegate this to the user. The agent writes and runs the failing tests.
 
 ### Step 3: Review and update existing tests (MANDATORY)
@@ -53,12 +53,12 @@ Every task list includes these steps, in this order. A step that genuinely does 
 ### Step 6: Adversarial review (MANDATORY)
 
 - `spec-driven-dev` launches `adversarial-reviewer` with the commit range and the change name.
-- Findings are blocking until they are fixed or explicitly accepted by the user, with the acceptance recorded in the report.
+- Findings are blocking until they are fixed or explicitly accepted by the user, with the acceptance recorded in `reports/YYYY-MM-DD-adversarial-review.md`.
 - The agent under review never reviews itself.
 
 ### Step 7: Manual playtest (MANDATORY when the change is playable)
 
-- A headless simulated fight or a scripted state transition run, executed by the agent, with the command and its output in the report.
+- A headless simulated fight or a scripted state transition run, executed by the agent, with the command and its output in `reports/YYYY-MM-DD-manual-playtest.md`.
 - Never delegate this to the user. If the change needs a human at the keyboard, that is a design defect reported in the same change.
 - Playwright E2E is mandatory only when `packages/view/**` changes, and only after that package exists.
 
@@ -80,6 +80,7 @@ Reports live in `openspec/changes/<change>/reports/`, not in `openspec/specs/`. 
 | 5    | `boundary-probes`    |
 | 6    | `adversarial-review` |
 | 7    | `manual-playtest`    |
+| 9    | `archive`            |
 
 ## 4. Marking tasks complete
 
