@@ -25,9 +25,6 @@ permissions:
     resource: "pnpm lint"
     effect: allow
   - action: shell
-    resource: "pnpm build"
-    effect: allow
-  - action: shell
     resource: "pnpm verify"
     effect: allow
   - action: shell
