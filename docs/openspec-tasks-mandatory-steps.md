@@ -30,15 +30,17 @@ Every task list includes these steps, in this order. A step that genuinely does 
 
 - Convert the fixtures into tests that fail for the right reason.
 - Record the failing output in the report. "It would have failed" is not evidence.
+- Never delegate this to the user. The agent writes and runs the failing tests.
 
 ### Step 3: Review and update existing tests (MANDATORY)
 
 - Identify tests whose behavior the change alters and update them in the same change.
-- Deleting a test requires a one-line justification in the report.
+- Deleting a test requires a one-line justification in `reports/YYYY-MM-DD-test-review.md`.
 
 ### Step 4: Run the gate twice and save the report (MANDATORY - AGENT MUST EXECUTE)
 
 - Run `pnpm verify` twice in a row. The second run must also pass; a failure on the second run means the gate is not idempotent and the change is not done.
+- `pnpm verify` currently composes `format:check`, `lint`, `typecheck` and `test`. `check:boundaries` joins the chain when T5 lands; until then Step 5 is a separate command.
 - Run `pnpm spec:validate`.
 - Save the output summary to `openspec/changes/<change>/reports/YYYY-MM-DD-verify.md`, including: commands, pass/fail counts, and any deviation.
 - Never ask the user to run the gate. The agent executes it and reports the output.
@@ -46,7 +48,7 @@ Every task list includes these steps, in this order. A step that genuinely does 
 ### Step 5: Boundary probes (MANDATORY once T5 lands)
 
 - `pnpm check:boundaries` must pass. It proves that a DOM API in kernel source still fails typecheck, that `Math.random()` still fails lint, and that every fixture `spec` reference resolves.
-- If the script does not exist yet, write "N/A: T5 pending" in the report. Do not invent an alternative check.
+- If the script does not exist yet, write "N/A: T5 pending" in `openspec/changes/<change>/reports/YYYY-MM-DD-boundary-probes.md`. Do not invent an alternative check.
 
 ### Step 6: Adversarial review (MANDATORY)
 
@@ -57,11 +59,13 @@ Every task list includes these steps, in this order. A step that genuinely does 
 ### Step 7: Manual playtest (MANDATORY when the change is playable)
 
 - A headless simulated fight or a scripted state transition run, executed by the agent, with the command and its output in the report.
+- Never delegate this to the user. If the change needs a human at the keyboard, that is a design defect reported in the same change.
 - Playwright E2E is mandatory only when `packages/view/**` changes, and only after that package exists.
 
 ### Step 8: Update technical documentation (MANDATORY)
 
-- Update the docs the change invalidates: ADRs, the affected `openspec/specs/**` capability, `README` setup steps, and `AGENTS.md` only if a rule changed.
+- Update the docs the change invalidates: ADRs, `README` setup steps, and `AGENTS.md` only if a rule changed.
+- Do not edit `openspec/specs/**` here. Canonical specs are produced from the change's deltas at archive time; editing them during implementation invites the later sync to overwrite or duplicate them.
 - Add an ADR when the change makes a decision that constrains future work. ADR format: `docs/adr/ADR-NNN-<slug>.md`, status, context, decision, alternatives, consequences, follow-up tasks.
 
 ## 3. Report location and naming
@@ -71,7 +75,9 @@ Reports live in `openspec/changes/<change>/reports/`, not in `openspec/specs/`. 
 | Step | Report slug          |
 | ---- | -------------------- |
 | 2    | `failing-tests`      |
+| 3    | `test-review`        |
 | 4    | `verify`             |
+| 5    | `boundary-probes`    |
 | 6    | `adversarial-review` |
 | 7    | `manual-playtest`    |
 

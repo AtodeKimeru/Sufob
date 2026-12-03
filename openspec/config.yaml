@@ -16,10 +16,11 @@ context: |
   - All artifacts, commits, branches and Jira text are in English.
 
   Tooling: pnpm workspace, TypeScript 6.0.x, vitest, ESLint flat config, Prettier,
-  OpenSpec CLI. The gate is `pnpm verify` (format:check, lint, typecheck, test,
-  check:boundaries) and it must pass twice in a row before a change is reviewed.
-  See docs/adr/ADR-000-tooling-bootstrap.md for the tooling contract and its
-  residual risks.
+  OpenSpec CLI. The gate is `pnpm verify`, which today runs format:check, lint,
+  typecheck and test; `check:boundaries` joins the chain when T5 lands. The gate
+  must pass twice in a row before a change is reviewed, with the output saved under
+  openspec/changes/<change>/reports/. See docs/adr/ADR-000-tooling-bootstrap.md for
+  the tooling contract and its residual risks.
 
   Work tracking: one Jira Tarea in project SUF per unit of work; reference the key
   (SUF-XXX) in branch names, commits and pull requests.
