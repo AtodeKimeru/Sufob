@@ -76,7 +76,13 @@ permissions:
     resource: "pnpm verify*"
     effect: allow
   - action: shell
-    resource: "pnpm spec:*"
+    resource: "pnpm spec:validate"
+    effect: allow
+  - action: shell
+    resource: "pnpm spec:list"
+    effect: allow
+  - action: shell
+    resource: "pnpm spec:show"
     effect: allow
   - action: shell
     resource: "git status*"

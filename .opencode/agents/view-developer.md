@@ -25,6 +25,9 @@ permissions:
     resource: "pnpm lint"
     effect: allow
   - action: shell
+    resource: "pnpm build"
+    effect: allow
+  - action: shell
     resource: "pnpm verify"
     effect: allow
   - action: shell
@@ -63,3 +66,4 @@ Discipline
 - Kernel state is read-only from view; all changes go through Commands validated by the kernel.
 - No spell damage math, tackle rules, or LoS computation in view code.
 - Strict TypeScript; typecheck and lint pass before done.
+- `pnpm build` exists only to produce the importer-spike numbers (bundle KB, load time). Build scripts are code you author and the gate executes, so treat the build entry point as part of the public contract: no side effects outside `packages/view/` and `dist/`.
