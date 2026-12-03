@@ -1,32 +1,57 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+# Project context. Only constraints an agent cannot infer from the code.
+context: |
+  SUFOB is a single-player, DOFUS-inspired tactical RPG built as a pure-TypeScript
+  simulation kernel behind a command/event boundary, with a replaceable view layer.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Non-negotiable constraints:
+  - Single-player only: no netcode, no server, no accounts, no database.
+  - No crafting, no professions, no monetization, no multiplayer state.
+  - The kernel has zero DOM, renderer, React and Node dependencies at compile time.
+  - Determinism: seeded PRNG only; no Math.random, Date.now, new Date or timers in rules.
+  - Grid logic is integer-only. Projection is a single reversible transform owned by the view.
+  - Supercover line-of-sight, not Bresenham.
+  - OpenSpec artifacts are the source of truth; code follows specs, not the reverse.
+  - All artifacts, commits, branches and Jira text are in English.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Tooling: pnpm workspace, TypeScript 6.0.x, vitest, ESLint flat config, Prettier,
+  OpenSpec CLI. The gate is `pnpm verify` (format:check, lint, typecheck, test,
+  check:boundaries) and it must pass twice in a row before a change is reviewed.
+  See docs/adr/ADR-000-tooling-bootstrap.md for the tooling contract and its
+  residual risks.
+
+  Work tracking: one Jira Tarea in project SUF per unit of work; reference the key
+  (SUF-XXX) in branch names, commits and pull requests.
+
+# Per-artifact rules.
+rules:
+  proposal:
+    - State what is out of scope and why.
+    - Every requirement must be testable without a human playtest.
+    - No requirement may introduce a server, a database, or a network call.
+  tasks:
+    - Follow docs/openspec-tasks-mandatory-steps.md; record every deviation with a reason.
+    - Step 0 is the feature branch `feature/SUF-XXX-<slug>`.
+    - Fixtures come before implementation; each rule with numeric behavior needs a fixture case.
+    - The gate step requires two consecutive `pnpm verify` runs and a report under
+      openspec/changes/<change>/reports/.
+    - Keep tasks small enough for one PR.
+  design:
+    - Record integer arithmetic, ordering and tie-breaking explicitly; unspecified ordering is a defect.
+    - Name the events and commands a rule emits or consumes.
+    - No implementation code in the design.
+  specs:
+    - Each requirement has at least one scenario in Given/When/Then form.
+    - Numeric formulas state where rounding happens at each stage.
+
+# Advisory guidance for apply and archive.
+operations:
+  apply:
+    guidance:
+      - Run `pnpm verify` before and after the slice; report both results.
+      - Never mark a task complete without its report file.
+  archive:
+    guidance:
+      - Confirm every capability delta has a matching archived requirement.
+      - Summarize the change and the commit list in the Jira card before archiving.
