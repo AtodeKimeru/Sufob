@@ -1,2 +1,2 @@
-export { floorDivide } from "./floor-divide";
-export type { FloorDivisionResult } from "./floor-divide";
+export { floorDivide } from './floor-divide';
+export type { FloorDivisionResult } from './floor-divide';

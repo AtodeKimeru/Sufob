@@ -5,9 +5,7 @@
  * `{ ok: true, quotient: n }` where `quotient` is a safe integer. On rejection
  * the branch is `{ ok: false }` with no `quotient` key.
  */
-export type FloorDivisionResult =
-  | { ok: true; quotient: number }
-  | { ok: false };
+export type FloorDivisionResult = { ok: true; quotient: number } | { ok: false };
 
 /**
  * Integer floor division.

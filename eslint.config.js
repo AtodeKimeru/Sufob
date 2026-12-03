@@ -18,60 +18,60 @@
 // Typecheck (lib: ["ES2022"], types: []) catches DOM/Node globals that lint
 // cannot; lint catches Math.random, Date.now, new Date and Date(). Layered.
 
-import tseslint from "typescript-eslint";
+import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: [".opencode/**", "node_modules/**", "dist/**", "openspec/**"],
+    ignores: ['.opencode/**', 'node_modules/**', 'dist/**', 'openspec/**'],
   },
   ...tseslint.configs.recommended,
 
   {
-    files: ["packages/kernel/src/**"],
+    files: ['packages/kernel/src/**'],
     plugins: {},
     rules: {
-      "no-restricted-syntax": [
-        "error",
+      'no-restricted-syntax': [
+        'error',
         {
           selector:
-            "MemberExpression[object.name='Math'][property.name='random'],\n"
-            + "MemberExpression[object.name='Math'][property.value='random'],\n"
-            + "MemberExpression[object.name='Date'][property.name='now'],\n"
-            + "MemberExpression[object.name='Date'][property.value='now'],\n"
-            + "NewExpression[callee.name='Date'],\n"
-            + "CallExpression[callee.name='Date']",
+            "MemberExpression[object.name='Math'][property.name='random'],\n" +
+            "MemberExpression[object.name='Math'][property.value='random'],\n" +
+            "MemberExpression[object.name='Date'][property.name='now'],\n" +
+            "MemberExpression[object.name='Date'][property.value='now'],\n" +
+            "NewExpression[callee.name='Date'],\n" +
+            "CallExpression[callee.name='Date']",
           message:
-            "Use the seeded PRNG from the kernel-contract capability instead of Math.random, "
-            + "and avoid Date.now / new Date / Date() in rules.",
+            'Use the seeded PRNG from the kernel-contract capability instead of Math.random, ' +
+            'and avoid Date.now / new Date / Date() in rules.',
         },
       ],
-      "no-restricted-imports": [
-        "error",
+      'no-restricted-imports': [
+        'error',
         {
           patterns: [
             {
               group: [
-                "node:*",
-                "node:*/*",
-                "fs",
-                "fs/promises",
-                "path",
-                "os",
-                "crypto",
-                "process",
-                "child_process",
+                'node:*',
+                'node:*/*',
+                'fs',
+                'fs/promises',
+                'path',
+                'os',
+                'crypto',
+                'process',
+                'child_process',
               ],
             },
           ],
-          paths: ["phaser", "pixi.js", "react", "react-dom", "@sufob/view"],
+          paths: ['phaser', 'pixi.js', 'react', 'react-dom', '@sufob/view'],
         },
       ],
-      "no-restricted-globals": [
-        "error",
-        "setTimeout",
-        "setInterval",
-        "requestAnimationFrame",
-        "queueMicrotask",
+      'no-restricted-globals': [
+        'error',
+        'setTimeout',
+        'setInterval',
+        'requestAnimationFrame',
+        'queueMicrotask',
       ],
     },
   }
