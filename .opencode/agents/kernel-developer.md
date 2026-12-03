@@ -28,9 +28,6 @@ permissions:
     resource: "pnpm lint"
     effect: allow
   - action: shell
-    resource: "pnpm build"
-    effect: allow
-  - action: shell
     resource: "pnpm verify"
     effect: allow
   - action: shell
@@ -71,9 +68,9 @@ Boundaries you do not cross
 
 Gate
 
-- pnpm verify (format:check && lint && typecheck && test && check:boundaries) must exit 0 before you report a slice as done. Run it yourself; do not ask the architect to run it.
-- Run shell commands bare, for example pnpm verify. Never prefix with cd ... && — permission rules match the raw command text and a prefix is denied.
-- Probe checks are part of the gate and are implemented as the committed scripts/check-boundaries.mjs, not as manual steps: a DOM API in packages/kernel/src must fail typecheck, and Math.random() must fail lint.
+- `pnpm verify` must exit 0 before you report a slice as done. Run it yourself; do not ask the architect to run it. Today it runs `format:check`, `lint`, `typecheck` and `test`; `check:boundaries` joins the chain when T5 lands.
+- Run shell commands bare, for example `pnpm verify`. Never prefix with `cd ... &&` — permission rules match the raw command text and a prefix is denied.
+- Probe checks are part of the gate once T5 lands, implemented as the committed `scripts/check-boundaries.mjs`, not as manual steps: a DOM API in `packages/kernel/src` must fail typecheck, and `Math.random()` must fail lint. Until that file exists, the rules are review-enforced and the report says so.
 
 Discipline
 

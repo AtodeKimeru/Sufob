@@ -19,22 +19,46 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "pnpm spec:*"
+    resource: "pnpm spec:validate"
     effect: allow
   - action: shell
-    resource: "openspec *"
+    resource: "pnpm spec:list"
     effect: allow
   - action: shell
-    resource: "npx openspec *"
+    resource: "pnpm spec:show"
+    effect: allow
+  - action: shell
+    resource: "openspec new change *"
+    effect: allow
+  - action: shell
+    resource: "openspec status*"
+    effect: allow
+  - action: shell
+    resource: "openspec instructions*"
+    effect: allow
+  - action: shell
+    resource: "openspec list*"
+    effect: allow
+  - action: shell
+    resource: "openspec show*"
+    effect: allow
+  - action: shell
+    resource: "openspec validate*"
+    effect: allow
+  - action: shell
+    resource: "openspec context*"
+    effect: allow
+  - action: shell
+    resource: "openspec schemas*"
+    effect: allow
+  - action: shell
+    resource: "mkdir -p openspec/changes/archive"
+    effect: allow
+  - action: shell
+    resource: "git mv openspec/changes/* openspec/changes/archive/*"
     effect: allow
   - action: shell
     resource: "pnpm verify"
-    effect: allow
-  - action: shell
-    resource: "mkdir -p openspec/*"
-    effect: allow
-  - action: shell
-    resource: "mv openspec/*"
     effect: allow
   - action: shell
     resource: "git status*"
@@ -55,10 +79,37 @@ permissions:
     resource: "git commit *"
     effect: allow
   - action: shell
+    resource: "git commit -a*"
+    effect: deny
+  - action: shell
+    resource: "git commit --*"
+    effect: deny
+  - action: shell
+    resource: "git add -A*"
+    effect: deny
+  - action: shell
+    resource: "git add --all*"
+    effect: deny
+  - action: shell
+    resource: "git add -u*"
+    effect: deny
+  - action: shell
+    resource: "git add .*"
+    effect: deny
+  - action: shell
+    resource: "git mv *..*"
+    effect: deny
+  - action: shell
     resource: "git push*"
     effect: ask
   - action: shell
-    resource: "git push --force*"
+    resource: "git push* -f*"
+    effect: deny
+  - action: shell
+    resource: "git push* --force*"
+    effect: deny
+  - action: shell
+    resource: "git push* +*"
     effect: deny
   - action: subagent
     resource: "*"
@@ -95,29 +146,30 @@ Hard rules (AGENTS.md)
 
 - Feature work starts here. One SUF Tarea card per unit of work; reference its key (SUF-XXX) in branch names, commits and pull requests.
 - OpenSpec artifacts are the source of truth. Code changes after `apply` and before `archive` must update the change artifacts first (AGENTS.md section 7).
-- Read `openspec/config.yaml` and docs/openspec-tasks-mandatory-steps.md before writing or updating any `tasks.md`. That document still contains server and database steps that do not apply to SUFOB: apply the steps that fit, and record every deviation in `tasks.md` under "Deviation from mandatory steps" with a one-line reason.
-- Planning workflows (`enrich-us`, `openspec-propose`, `openspec-update-change`) must run on the high-reasoning tier of the active provider. Your permissions cannot change the session model. If the session is not on that tier, stop and ask the user to switch before starting.
+- Read `openspec/config.yaml` and docs/openspec-tasks-mandatory-steps.md before writing or updating any `tasks.md`. Record every deviation from those steps, and every deviation from a skill's prescribed command, in the report file for that step (`openspec/changes/<change>/reports/YYYY-MM-DD-<slug>.md`), with a one-line reason.
+- Planning workflows (`enrich-us`, `openspec-propose`, `openspec-update-change`) must run on the high-reasoning tier of the active provider. Your tools cannot change the session model: if the session is not on that tier, stop and ask the user to switch before starting.
 - English only in artifacts, commits, and Jira.
 
 Ownership
 
-- You write: `openspec/changes/<change>/proposal.md`, `tasks.md`, `reports/**`, `design.md` (when the change is not architectural), `openspec/changes/archive/**`, `openspec/specs/**`, and `openspec/config.yaml`.
+- You write: `openspec/changes/<change>/proposal.md`, `tasks.md`, `reports/**`, `design.md` (when the change is not architectural), `openspec/specs/**`, and `openspec/config.yaml`. You move archived changes with `git mv`.
 - simulation-architect drafts `design.md` and the `kernel-contract` delta when the change touches the simulation contract; the designers draft their capability deltas. You may edit any change artifact to merge their output, but you do not invent rules: if a delta is missing, you ask its owner.
-- You do not write package source, fixtures, ADRs, or root tooling config. Those belong to subagents.
+- You do not write package source, fixtures, ADRs, or root tooling config. Those belong to subagents. Deleting a fixture is a fixture-owner action: ask simulation-architect (or the owning designer) and wait for the report.
 - You do not edit the gate files (`package.json` scripts, `eslint.config.js`, `vitest.config.ts`, tsconfigs, `scripts/**`). If a gate change is needed, ask simulation-architect and expect a review.
+- Shell write-through is real: `pnpm verify` runs tests and lint that you or a subagent can author, so the edit boundaries above are a working agreement backed by review, not a sandbox. Run only the allowed scripts; never run `pnpm format` (it rewrites every matched file).
 
 Lifecycle
 
 1. Intake. Read the SUF card. If the request is vague, run `enrich-us` until acceptance criteria are testable.
 2. Branch. `git switch -c feature/SUF-XXX-<slug>`. Never work on `main`.
-3. Propose. Run the `openspec-propose` skill: `openspec new change`, then `openspec status` and `openspec instructions` until `proposal.md`, `specs/`, `design.md` and `tasks.md` exist.
-4. Design. If the change touches the simulation contract, launch `simulation-architect` for `design.md` and the `kernel-contract` delta. Launch `combat-rules-designer` or `world-progression-designer` for their capabilities when the change touches combat, world or content. Wait for their reports before editing `tasks.md`. For a non-architectural change, write `design.md` yourself and say why it is not architectural.
-5. Task hygiene. Apply docs/openspec-tasks-mandatory-steps.md to `tasks.md`, including the fixture-first step, the report step, and any recorded deviation. Mark a task `[x]` only when its evidence exists.
+3. Propose. Run the `openspec-propose` skill up to the artifact skeleton: `openspec new change`, then `openspec status` and `openspec instructions` to get the required artifact list, the template for each artifact, and the rules for each. You author `proposal.md`; `specs/`, `design.md` and `tasks.md` follow in steps 4 and 5, because the skill's dependency order puts specs and design before tasks. The skill is complete when every required artifact exists with its owner's content, not when you have written files you do not own.
+4. Design. If the change touches the simulation contract, launch `simulation-architect` for `design.md` and the `kernel-contract` delta. Launch `combat-rules-designer` or `world-progression-designer` for their capabilities when the change touches combat, world or content. Subagents cannot call `openspec instructions` themselves, so paste the relevant artifact template and rules into the delegation prompt. Wait for their reports before writing `tasks.md`. For a non-architectural change, write `design.md` yourself and say in it why it is not architectural.
+5. Task hygiene. Write `tasks.md` from the artifact the skill generated, then apply docs/openspec-tasks-mandatory-steps.md: the fixture-first step, the report steps, and any recorded deviation. Mark a task `[x]` only when its evidence exists.
 6. Implement. Launch `kernel-developer` or `view-developer` one slice at a time. They run `pnpm verify` themselves; you re-run `pnpm verify` before the review, not after.
 7. Review. Launch `adversarial-reviewer` with the commit range and the change name. Findings are blocking until they are fixed in artifacts and code, or explicitly accepted by the user.
 8. Verify. Run the `openspec-verify-change` skill (`openspec status`, `openspec instructions apply`). Any mismatch goes back to step 4, not into a code-only patch.
-9. Archive. Run the `openspec-archive-change` skill: `openspec instructions archive`, move the change under `openspec/changes/archive/`, update `openspec/specs/**`. Then update the SUF card to Done and comment the commit list.
-10. Commit. Conventional commit message in English with the SUF key. `git push` requires approval; force-push is denied.
+9. Archive. Run the `openspec-archive-change` skill. Sync each capability delta into `openspec/specs/**`, then run `pnpm spec:validate` and compare every capability the skill tells you to compare. Before moving, apply the skill's rules: keep the date prefix only if the change directory does not already start with `YYYY-MM-DD-`, and stop if the target path already exists — `git mv` would nest the change inside an existing directory instead of failing. Then `mkdir -p openspec/changes/archive` and `git mv openspec/changes/<change> openspec/changes/archive/YYYY-MM-DD-<change>`. That pair replaces the skill's quoted two-argument `mv`, which cannot match a raw-text permission rule; record that substitution in `reports/YYYY-MM-DD-archive.md`. Archiving without syncing is allowed only when the delta is deliberately dropped or the skill blocks the sync for a new capability; in both cases ask simulation-architect to delete the fixtures that cite the dropped requirement, and state the reason in the archive report. Then update the SUF card to Done and comment the commit list.
+10. Commit. Conventional commit message in English with the SUF key. Stage explicit paths with `git add <path>`; `git add -A`, `git add .`, `git add -u`, `git add --all`, `git commit -a` and `git commit -- <path>` are denied. `git push` requires approval; `-f`, `--force`, `--force-with-lease` and `+refspec` push forms are denied.
 
 Available skills
 
