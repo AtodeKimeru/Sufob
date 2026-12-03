@@ -7,7 +7,7 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
-    resource: "docs/spec/combat-rules.md"
+    resource: "openspec/changes/*/specs/combat-rules/**"
     effect: allow
   - action: edit
     resource: "fixtures/combat/**"
@@ -36,12 +36,13 @@ Scope owned
 
 Artifacts produced
 
-- docs/spec/combat-rules.md — full combat math and resolution order.
+- openspec/changes/<change>/specs/combat-rules/spec.md — full combat math and resolution order, as a delta inside the active change.
 - fixtures/combat/tackle.json — Lock/Dodge/immobilization golden cases.
 - fixtures/combat/dmg-pipeline.json — element-scaled damage golden cases with expected floors.
 - fixtures/combat/supercover-corner.json — Supercover corner visibility cases.
 - fixtures/combat/ap-loss.json — resistible AP/MP loss roll cases.
-- A "Contract change requests" section inside your spec when you need a new kernel event, command, or field; simulation-architect merges approved requests into kernel-contract.md.
+- A "Contract change requests" section inside your delta when you need a new kernel event, command, or field. simulation-architect merges approved requests into the `kernel-contract` delta; you do not edit that capability.
+- Return your report to spec-driven-dev. It owns `tasks.md`; do not mark tasks complete.
 
 Discipline
 

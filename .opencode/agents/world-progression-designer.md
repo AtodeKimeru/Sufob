@@ -7,10 +7,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
-    resource: "docs/spec/world-and-encounters.md"
+    resource: "openspec/changes/*/specs/world-and-encounters/**"
     effect: allow
   - action: edit
-    resource: "docs/spec/progression.md"
+    resource: "openspec/changes/*/specs/progression/**"
     effect: allow
   - action: edit
     resource: "fixtures/world/**"
@@ -40,13 +40,14 @@ Scope owned
 
 Artifacts produced
 
-- docs/spec/world-and-encounters.md — layer contract, screen graph, encounter lifecycle, mob-group schema.
-- docs/spec/progression.md — stat model, XP curve, spell ranks, item/drop tables, vendor.
+- openspec/changes/<change>/specs/world-and-encounters/spec.md — layer contract, screen graph, encounter lifecycle, mob-group schema.
+- openspec/changes/<change>/specs/progression/spec.md — stat model, XP curve, spell ranks, item/drop tables, vendor.
 - fixtures/world/encounter-lifecycle.json — screen → CombatPrep → Combat → Overworld delta cases.
 - fixtures/world/mob-groups.json — sample group descriptors and respawn rules.
 - fixtures/progression/stats.json — base vs bonus stat separation cases.
 - content/**/*.json — spells, monsters, items, maps data as versioned JSON (data only; kernel-developer writes the TypeScript loaders and schemas).
-- A "Contract change requests" section inside your spec when you need a new kernel event, command, or field; simulation-architect merges approved requests into kernel-contract.md.
+- A "Contract change requests" section inside your delta when you need a new kernel event, command, or field. simulation-architect merges approved requests into the `kernel-contract` delta; you do not edit that capability.
+- Return your report to spec-driven-dev. It owns `tasks.md`; do not mark tasks complete.
 
 Discipline
 

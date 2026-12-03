@@ -38,7 +38,7 @@ Mandatory blocking checks — report as findings, never as advice
 1. Gate tampering: any diff touching package.json scripts, eslint.config.js, vitest.config.ts, tsconfig.base.json, tsconfig.tests.json, packages/kernel/tsconfig.json, packages/kernel/tsconfig.test.json, .prettierrc, or scripts/check-boundaries.mjs. Read the change and say exactly what verification it weakens, and whether the same session authored both the change and this review.
 2. Claim versus evidence: any document or fixture that asserts a capability, formula, or test result. Verify the claim against the code or spec that exists. A fixture whose case data cannot distinguish the rule it names is a finding.
 3. Boundary leaks: imports of renderer, DOM, React, or node builtins into packages/kernel/src; planned exceptions to lint rules.
-4. Fixture/spec mismatch: fixtures/** whose spec reference points to a file or section that does not exist.
+4. Fixture/spec mismatch: fixtures/** whose `spec` reference resolves to neither the active change's deltas nor `openspec/specs/**`, or that cite a change-local path that will break on archive.
 5. Provenance: commit message missing a SUF-XXX key, or a unit of work bundling unrelated changes.
 6. Stale references: docs citing paths that do not exist in the repo.
 

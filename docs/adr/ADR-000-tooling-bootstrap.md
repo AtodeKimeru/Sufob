@@ -18,7 +18,7 @@ SUFOB isolates a deterministic, pure-TypeScript simulation kernel behind a comma
 
 This ADR records the tooling already committed and fixes the conventions the next slices depend on. It does not decide renderer, projection, grid geometry, or persistence.
 
-**Dependency on future specs.** `docs/spec/kernel-contract.md`, `docs/spec/combat-rules.md`, `docs/spec/world-and-encounters.md` and `docs/spec/progression.md` do not exist yet; kernel-contract v0.1 creates the first of them. This ADR fixes interfaces those specs will fill in, so any rule below that cites them is a forward reference, not a claim that they exist today.
+**Dependency on future specs.** The `kernel-contract`, `combat-rules`, `world-and-encounters` and `progression` capabilities do not exist yet; the first OpenSpec change creates them as deltas under `openspec/changes/<change>/specs/`, and archiving moves them to `openspec/specs/<capability>/spec.md`. This ADR fixes interfaces those specs will fill in, so any rule below that cites them is a forward reference, not a claim that they exist today.
 
 ## 2. Decision
 
@@ -71,7 +71,8 @@ fixtures/          numeric golden cases: kernel/, combat/, world/, progression/
 scripts/           repository tooling, e.g. check-boundaries.mjs
 tests/             cross-package tests: determinism, headless balance harness
 docs/adr/          architecture decisions (simulation-architect)
-docs/spec/         kernel-contract, combat-rules, world-and-encounters, progression
+openspec/specs/    canonical capabilities: kernel-contract, combat-rules, world-and-encounters, progression
+openspec/changes/  active change artifacts, including per-change spec deltas
 docs/spikes/       measured spike results (view-developer)
 openspec/          OpenSpec config, changes, specs
 ```
@@ -117,12 +118,12 @@ The `typecheck` script therefore runs three passes: `tsc -b` for package sources
 
 The ESLint flat config (`eslint.config.js`, task T2) applies these rules to `packages/kernel/src/**`:
 
-| Rule                    | Configuration                                                                                                                                                                                        | Hazard blocked                                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `no-restricted-syntax`  | `MemberExpression[object.name='Math'][property.name='random']` plus `MemberExpression[object.name='Math'][property.value='random']` for literal computed access (`Math["random"]`, `Math['random']`) | Unseeded randomness is the primary determinism hazard. Randomness comes only from the seeded PRNG defined in `docs/spec/kernel-contract.md`. |
-| `no-restricted-syntax`  | `MemberExpression[object.name='Date'][property.name='now']`, the `property.value='now'` variant, `NewExpression[callee.name='Date']`, `CallExpression[callee.name='Date']`                           | Wall-clock time in rules                                                                                                                     |
-| `no-restricted-imports` | `patterns: [{ group: ["node:*", "node:*/*", "fs", "fs/promises", "path", "os", "crypto", "process", "child_process"] }]` and `paths: ["phaser", "pixi.js", "react", "react-dom", "@sufob/view"]`     | Renderer, UI, or platform coupling                                                                                                           |
-| `no-restricted-globals` | `setTimeout`, `setInterval`, `requestAnimationFrame`, `queueMicrotask`                                                                                                                               | Async or timed state mutation; command handlers mutate synchronously                                                                         |
+| Rule                    | Configuration                                                                                                                                                                                        | Hazard blocked                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-restricted-syntax`  | `MemberExpression[object.name='Math'][property.name='random']` plus `MemberExpression[object.name='Math'][property.value='random']` for literal computed access (`Math["random"]`, `Math['random']`) | Unseeded randomness is the primary determinism hazard. Randomness comes only from the seeded PRNG defined in the `kernel-contract` capability. |
+| `no-restricted-syntax`  | `MemberExpression[object.name='Date'][property.name='now']`, the `property.value='now'` variant, `NewExpression[callee.name='Date']`, `CallExpression[callee.name='Date']`                           | Wall-clock time in rules                                                                                                                       |
+| `no-restricted-imports` | `patterns: [{ group: ["node:*", "node:*/*", "fs", "fs/promises", "path", "os", "crypto", "process", "child_process"] }]` and `paths: ["phaser", "pixi.js", "react", "react-dom", "@sufob/view"]`     | Renderer, UI, or platform coupling                                                                                                             |
+| `no-restricted-globals` | `setTimeout`, `setInterval`, `requestAnimationFrame`, `queueMicrotask`                                                                                                                               | Async or timed state mutation; command handlers mutate synchronously                                                                           |
 
 The `node:*` and `node:*/*` pair is required because `patterns.group` uses gitignore-style matching, where `*` does not cross `/`; `node:*` alone would miss `node:fs/promises`.
 
@@ -144,18 +145,18 @@ Every file under `fixtures/**` is JSON with this envelope:
 ```json
 {
   "fixtureVersion": 1,
-  "spec": "docs/spec/combat-rules.md#tackle-and-dodge",
+  "spec": "openspec/specs/combat-rules/spec.md#tackle-and-dodge",
   "cases": [{ "id": "short-kebab-id", "input": {}, "expected": {} }]
 }
 ```
 
-- `spec` must point to a heading that exists in a file under `docs/spec/`. A fixture committed before its spec section exists is invalid; fixtures land in the same change as the spec section they encode.
+- `spec` cites the canonical path `openspec/specs/<capability>/spec.md#<requirement>`, never the change-local delta path, so the fixture survives archiving. While the change that introduces the requirement is still open, that canonical path does not exist yet; resolvers check the active change's delta first and the canonical specs second.
 - `cases[].id` is unique within the file and becomes the test name.
 - `cases[].id` must name the distinction the case proves. A case whose data cannot separate the rule from its neighbours (for example, an integer-floor case that uses only positive operands, where truncation and floor agree) is wrong, not merely weak.
 - All numeric values are integers unless the spec section states otherwise.
 - `fixtureVersion` changes only when the envelope shape changes. Changing case values is a spec change and goes through OpenSpec.
 
-`check:boundaries` (task T5) validates this convention mechanically: every `fixtures/**/*.json` must parse against the envelope, and every `spec` value must resolve to an existing file and heading under `docs/spec/`. Until that script exists, the rule is review-enforced only, and §4 says so.
+`check:boundaries` (task T5) validates this convention mechanically: every `fixtures/**/*.json` must parse against the envelope, and every `spec` value must resolve to an existing file and heading, first under the active change's deltas and then under `openspec/specs/`. Until that script exists, the rule is review-enforced only, and §4 says so.
 
 ### 2.7 Scripts
 
@@ -177,13 +178,15 @@ Root `package.json` scripts are the supported entry points. Three groups:
 
 Agent permissions are an ordered rule list where the last matching rule wins (`permissions` in V2 agent frontmatter).
 
-1. **Root tooling config and `scripts/**` are owned by simulation-architect.** `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `tsconfig.base.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc`, `.prettierignore`, `.nvmrc`, `README.md` and `scripts/**` are the root of trust for the gate. kernel-developer may not edit them and reports the exact root edit it needs instead. kernel-developer owns `packages/kernel/**` (including `packages/kernel/tsconfig.json` and `tsconfig.test.json`) and `tests/**`.
-2. **Shell rules match raw command text.** A rule written as `pnpm verify` matches the command `pnpm verify`, not `cd /path && pnpm verify`. Agents run commands bare from the session working directory; chained or prefixed forms are denied by design.
-3. **Joint tasks.** T1 and T3 need files in both ownership sets. The PR is authored by both agents in sequence: the architect lands the root files first, then kernel-developer lands the package files, with the architect passing the task to kernel-developer. Neither agent edits the other's paths.
+1. **Root tooling config and `scripts/**` are owned by simulation-architect.** `package.json`, `pnpm-workspace.yaml`, `tsconfig.json`, `tsconfig.base.json`, `tsconfig.tests.json`, `eslint.config.js`, `vitest.config.ts`, `.prettierrc`, `.prettierignore`, `.nvmrc`, `README.md` and `scripts/**` are the root of trust for the gate. kernel-developer may not edit them and reports the exact root edit it needs instead. kernel-developer owns `packages/kernel/**` (including `packages/kernel/tsconfig.json` and `tsconfig.test.json`) and `tests/**`.
+2. **Only spec-driven-dev launches other agents.** simulation-architect is a `subagent` with no `subagent` permissions. It owns the gate files, so it must not be the agent that decides when the gate is tested: spec-driven-dev launches adversarial-reviewer, and the architect cannot suppress or pre-empt that review.
+3. **Change artifacts are owned by spec-driven-dev.** It writes `proposal.md`, `tasks.md`, `reports/**`, and archives into `openspec/specs/**`. The architect writes `design.md` and the `kernel-contract` delta; the designers write their own capability deltas. No agent edits a file outside its ownership set.
+4. **Shell rules match raw command text.** A rule written as `pnpm verify` matches the command `pnpm verify`, not `cd /path && pnpm verify`. Agents run commands bare from the session working directory; chained or prefixed forms are denied by design.
+5. **Joint tasks.** T1 and T3 need files in both ownership sets. The PR is authored by both agents in sequence: the architect lands the root files first, then kernel-developer lands the package files, with spec-driven-dev sequencing the two. Neither agent edits the other's paths.
 
 **Residual risks this model does not remove.** State these rather than claim a closed gate:
 
-- **Trust root.** simulation-architect owns the gate files and can launch adversarial-reviewer. There is no independent owner. The control is git history plus the reviewer's mandatory gate-tampering check, not a permission boundary. Adding a second human reviewer or making gate-file edits require explicit approval (`effect: ask`) would close it; neither is configured today.
+- **Trust root.** simulation-architect still owns the gate files, and spec-driven-dev chooses the reviewer's prompt and timing. The separation removes self-review by the agent under review, not the possibility of a coordinated change. The remaining controls are git history, the reviewer's mandatory gate-tampering check, and human review of the PR. Making gate-file edits require explicit approval (`effect: ask`) would close it; it is not configured today.
 - **`git --output` and redirection.** The reviewer's `git diff*` / `git show*` allows also match `git diff --output=<file>` and shell redirection, which write files. The rule "never pass `--output` or redirection" in the reviewer prompt is prose, not enforcement.
 - **Package tsconfigs.** kernel-developer can widen `lib` or `types` in `packages/kernel/tsconfig.json` without touching root config. The only mechanical check is the T5 probe, which does not exist yet.
 
@@ -231,7 +234,7 @@ Each task is one small PR. Root files are authored by simulation-architect; pack
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
 | T1  | Scaffold `packages/kernel` (`package.json` name `@sufob/kernel`; `tsconfig.json` extends base with `lib: ["ES2022"]`, `rootDir`, `outDir`, `tsBuildInfoFile`, `include: ["src"]`; `tsconfig.test.json` per section 2.4; empty `src/index.ts`); root `tsconfig.json` solution file; `tsconfig.tests.json`; update the `typecheck` script to all three passes; narrow `engines` to `^24.0.0 \|\| >=26.0.0`; add `*.tsbuildinfo` to `.gitignore` | architect + kernel-developer | `pnpm typecheck` passes; a probe file using `document` in kernel source fails typecheck    |
 | T2  | `eslint.config.js` with typescript-eslint recommended rules and the kernel rules in section 2.5, including the comment listing what the rules do not catch                                                                                                                                                                                                                                                                                    | architect                    | `pnpm lint` passes; a probe file using `Math.random()` in `packages/kernel/src` fails lint |
-| T3  | `vitest.config.ts`; one smoke test that loads the first real kernel fixture; that fixture plus its matching `docs/spec` section                                                                                                                                                                                                                                                                                                               | architect + kernel-developer | `pnpm test` passes and fails when `expected` is mutated                                    |
+| T3  | `vitest.config.ts`; one smoke test that loads the first real kernel fixture; that fixture plus its matching capability delta under `openspec/changes/<change>/specs/`                                                                                                                                                                                                                                                                         | architect + kernel-developer | `pnpm test` passes and fails when `expected` is mutated                                    |
 | T4  | `.prettierrc`, `.prettierignore` (`pnpm-lock.yaml`, `node_modules/`, `dist/`, `openspec/`)                                                                                                                                                                                                                                                                                                                                                    | architect                    | `pnpm format:check` passes twice in a row                                                  |
 | T5  | `scripts/check-boundaries.mjs` (three probes per section 2.8), its `package.json` script, `.nvmrc` (`24`), and the README setup section documenting the `npx pnpm` install path                                                                                                                                                                                                                                                               | architect                    | `pnpm verify` exits 0 twice, and the script fails if any probe stops failing               |
 

@@ -38,6 +38,7 @@ For detailed standards and guidelines specific to different areas of the project
 - Skills live in `.opencode/skills`.
 - When a request matches a skill, load and follow the corresponding `SKILL.md` automatically before continuing.
 - Also load any referenced files in the skill folder (for example, `references/*.md`) when the skill requires them.
+- Feature work starts in the `spec-driven-dev` agent, which owns the OpenSpec lifecycle and is the only agent that launches other agents. Agents are defined in `.opencode/agents`.
 
 ## 5. Planning Model Requirement
 

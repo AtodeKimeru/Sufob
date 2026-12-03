@@ -53,9 +53,8 @@ Purpose
 
 Inputs consumed
 
-- docs/spec/kernel-contract.md — phases, Command union, Event union, determinism rules, save envelope.
-- docs/spec/combat-rules.md — combat math, LoS, spell schema, AoE masks, status timing.
-- docs/spec/world-and-encounters.md and docs/spec/progression.md — content loader schemas and data contracts.
+- `openspec/specs/kernel-contract/spec.md` or, while a change is open, its delta at `openspec/changes/<change>/specs/kernel-contract/spec.md` — phases, Command union, Event union, determinism rules, save envelope.
+- The `combat-rules`, `world-and-encounters` and `progression` capabilities, same canonical-or-delta rule — combat math, LoS, spell schema, AoE masks, status timing, content loader schemas.
 - fixtures/combat/** and fixtures/world/** — golden cases converted into unit tests (TDD).
 
 Deliverables
