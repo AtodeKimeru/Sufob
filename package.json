@@ -1,0 +1,35 @@
+{
+  "name": "sufob",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "spec:init": "openspec init",
+    "spec:validate": "openspec validate --all",
+    "spec:list": "openspec list",
+    "spec:show": "openspec show",
+    "dev": "pnpm --filter @sufob/view dev",
+    "build": "pnpm -r --if-present build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -b --pretty false",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "^2.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

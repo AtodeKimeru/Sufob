@@ -34,20 +34,20 @@ For detailed standards and guidelines specific to different areas of the project
 
 ## 4. Project Skills
 
-- Skills live in `ai-specs/skills`.
+- Skills live in `.opencode/skills`.
 - When a request matches a skill, load and follow the corresponding `SKILL.md` automatically before continuing.
 - Also load any referenced files in the skill folder (for example, `references/*.md`) when the skill requires them.
 
 ## 5. Planning Model Requirement
 
-Planning workflows must run with Opus high reasoning.
+Planning workflows must run on the high-reasoning tier of whichever provider the session uses. Model ids are never hardcoded in instructions or agent files.
 
 This requirement applies to:
 - `enrich-us`
 - `openspec-ff-change`
 - `openspec-continue-change`
 
-Before starting any of these workflows, verify the session is using Opus high reasoning. If it is not, **self-correct** by adding `"model": "claude-opus-4-7"` to `.opencode/opencode.json` (use the `update-config` skill or edit directly), then continue — do not stop and ask the user. Do the same to come back to sonnet medium for any other step.
+Before starting one of these workflows, verify the session is on a model configured as high-reasoning for the active provider. If it is not, **self-correct** by selecting that model in the session (or setting `model` in `.opencode/opencode.jsonc`), then continue — do not stop and ask the user. Use the provider's standard tier for non-planning work.
 
 ## 6. Symlink Integrity and Multi-Agent Portability
 
@@ -70,18 +70,34 @@ Required order:
 
 Do not apply direct code-only fixes in this window without updating OpenSpec artifacts.
 
-## 8. Jira Space Convention (AUTK)
+## 8. Jira Space Convention (SUF)
 
-- **Project**: AUTK — autokards
+- **Project**: SUF — sufob
 - **Site**: https://atodekimeru.atlassian.net
-- **Project board**: https://atodekimeru.atlassian.net/projects/AUTK
-- **Test card**: AUTK-1 ("hello test") — validates the create flow
+- **Cloud ID**: 83c9d4d3-62eb-4877-a0e3-58ef16a25e7f
+- **Project board**: https://atodekimeru.atlassian.net/projects/SUF
 - **Default issue type**: Tarea (Task)
 
-Agents must use AUTK as the Jira space for tracking work in this repo:
+Agents must use SUF as the Jira space for tracking work in this repo:
 
 1. Create one task card (issue type "Tarea") per unit of work (feature / fix / chore).
 2. Move cards through board statuses (To Do / In Progress / Done) as work progresses.
-3. Link commits and branches from the autokards repo to AUTK card keys (e.g., AUTK-123) so Jira surfaces development info on the card.
-4. Reference AUTK card keys in pull requests and commit messages to trace repo changes back to Jira work.
+3. Link commits and branches from the sufob repo to SUF card keys (e.g., SUF-123) so Jira surfaces development info on the card.
+4. Reference SUF card keys in pull requests and commit messages to trace repo changes back to Jira work.
 5. Close/resolve the card in Jira when the repo change is merged and verified.
+
+### SUF Issue Types
+
+| Jira ID | Issue Type | Spanish Name | Description |
+|---------|------------|--------------|-------------|
+| 10017 | Epic | Epic | Large feature groupings |
+| 10018 | Historia | Story | User stories with acceptance criteria |
+| 10019 | Error | Bug | Bugs and defects |
+| 10020 | Tarea | Task | Tasks (including technical spikes) |
+| 10016 | Subtask | Subtask | Subtasks of stories/tasks |
+
+### SUF Project Status
+
+- Project SUF (sufob) is a team-managed software project (ID: 10003)
+- Current backlog is empty - ready for new issue creation
+- All issue keys follow pattern: SUF-XXX
