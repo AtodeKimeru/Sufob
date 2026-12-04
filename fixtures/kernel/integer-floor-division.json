@@ -1,0 +1,71 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#integer-floor-division",
+  "cases": [
+    {
+      "id": "exact-positive-division",
+      "input": { "dividend": 6, "divisor": 3 },
+      "expected": { "quotient": 2 }
+    },
+    {
+      "id": "positive-inexact-rounds-down",
+      "input": { "dividend": 7, "divisor": 2 },
+      "expected": { "quotient": 3 }
+    },
+    {
+      "id": "negative-dividend-floors-toward-negative-infinity",
+      "input": { "dividend": -7, "divisor": 2 },
+      "expected": { "quotient": -4 }
+    },
+    {
+      "id": "negative-divisor-floors-toward-negative-infinity",
+      "input": { "dividend": 7, "divisor": -2 },
+      "expected": { "quotient": -4 }
+    },
+    {
+      "id": "both-negative-positive-quotient-rounds-down",
+      "input": { "dividend": -7, "divisor": -2 },
+      "expected": { "quotient": 3 }
+    },
+    {
+      "id": "exact-negative-not-shifted-down",
+      "input": { "dividend": -6, "divisor": 3 },
+      "expected": { "quotient": -2 }
+    },
+    {
+      "id": "small-negative-quotient-floors-to-minus-one",
+      "input": { "dividend": -1, "divisor": 5 },
+      "expected": { "quotient": -1 }
+    },
+    {
+      "id": "zero-dividend-with-negative-divisor-is-plain-zero",
+      "input": { "dividend": 0, "divisor": -5 },
+      "expected": { "quotient": 0 }
+    },
+    {
+      "id": "largest-safe-positive-dividend-keeps-precision",
+      "input": { "dividend": 9007199254740991, "divisor": 2 },
+      "expected": { "quotient": 4503599627370495 }
+    },
+    {
+      "id": "largest-safe-negative-dividend-keeps-precision-and-floors",
+      "input": { "dividend": -9007199254740991, "divisor": 2 },
+      "expected": { "quotient": -4503599627370496 }
+    },
+    {
+      "id": "zero-divisor-rejected",
+      "input": { "dividend": 7, "divisor": 0 },
+      "expected": { "rejected": true }
+    },
+    {
+      "id": "non-integer-operand-rejected",
+      "input": { "dividend": 7.5, "divisor": 2 },
+      "expected": { "rejected": true }
+    },
+    {
+      "id": "operand-outside-safe-integer-range-rejected",
+      "input": { "dividend": 9007199254740992, "divisor": 1 },
+      "expected": { "rejected": true }
+    }
+  ]
+}

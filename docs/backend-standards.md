@@ -1,12 +1,6 @@
 ---
 description: Backend development standards, best practices, and conventions for the Python application including Domain-Driven Design, SOLID principles, architecture patterns, API design, and testing practices
-globs:
-  [
-    "backend/**/*.py",
-    "backend/pyproject.toml",
-    "backend/alembic/**",
-    "backend/tests/**/*.py",
-  ]
+globs: ['backend/**/*.py', 'backend/pyproject.toml', 'backend/alembic/**', 'backend/tests/**/*.py']
 alwaysApply: true
 ---
 

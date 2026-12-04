@@ -16,8 +16,8 @@ context: |
   - All artifacts, commits, branches and Jira text are in English.
 
   Tooling: pnpm workspace, TypeScript 6.0.x, vitest, ESLint flat config, Prettier,
-  OpenSpec CLI. The gate is `pnpm verify`, which today runs format:check, lint,
-  typecheck and test; `check:boundaries` joins the chain when T5 lands. The gate
+  OpenSpec CLI. The gate is `pnpm verify`, which runs format:check, lint,
+  typecheck, test and check:boundaries, in that order. The gate
   must pass twice in a row before a change is reviewed, with the output saved under
   openspec/changes/<change>/reports/. See docs/adr/ADR-000-tooling-bootstrap.md for
   the tooling contract and its residual risks.

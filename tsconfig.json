@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "compilerOptions": {
+    "composite": false
+  },
+  "references": [
+    {
+      "path": "./packages/kernel"
+    }
+  ]
+}

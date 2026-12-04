@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2022"],
+    "rootDir": ".",
+    "composite": false,
+    "declaration": false,
+    "noEmit": true
+  },
+  "include": ["src", "test"]
+}
