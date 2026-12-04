@@ -1,6 +1,6 @@
 # ADR-001: Renderer and HUD Overlay
 
-- **Status:** Proposed (pending adversarial-reviewer)
+- **Status:** Proposed (review findings addressed; pending user acceptance)
 - **Date:** 2026-12-04
 - **Owner:** simulation-architect
 - **Jira:** SUF-19
@@ -54,10 +54,10 @@ Every argument below is qualitative. None rests on a SUFOB measurement.
 
 The renderer never decides projection. A single pure module in `packages/view`, `projection`, exports the only coordinate transform: `gridToScreen(x, y)` and `screenToGrid(px, py)`, which return integer cells or "no cell". Draw order (depth sorting) is part of the same module. It is plain TypeScript with no PixiJS import, so it can be unit-tested headlessly.
 
-- **Orthogonal:** `gridToScreen` is a scale and offset; depth order is row order.
-- **Diamond isometric:** `gridToScreen` is the standard 2:1 diamond transform; `screenToGrid` inverts it and floors to the containing diamond; depth order is `x + y`, then `x`.
+- **Orthogonal:** `gridToScreen` is a scale and offset. `depthKey(x, y) = y * gridWidth + x`; draw order is row-major.
+- **Diamond isometric:** `gridToScreen` is the standard 2:1 diamond transform; `screenToGrid` inverts it and floors to the containing diamond. `depthKey(x, y) = (x + y) * gridWidth + x`; `x + y` is the row, `x` breaks ties within it.
 
-PixiJS positions sprites at whatever screen coordinates the module returns and sorts children by the depth key it supplies (`zIndex` with `sortableChildren`). Switching projection changes this module and the tile art, not the renderer. Staggered isometric indices and hexagonal grids are out of scope for ADR-001 and must not leak into the kernel either way (ADR-002 owns that decision).
+`depthKey` is a single integer, unique per cell in both projections, so draw order is a total order that does not depend on insertion history, `Array.prototype.sort` stability, or save/load timing. PixiJS positions sprites at whatever screen coordinates `gridToScreen` returns and orders them by `depthKey`: the view writes `zIndex = depthKey(x, y)` once, when an entity's cell changes, not every frame. `sortableChildren` re-sorts a container only when it is marked dirty by a `zIndex` write or a child add, so there is no per-frame sort by design; `RenderLayer` with a custom `sortFunction` is the fallback if a single numeric key ever proves insufficient. Switching projection changes this module and the tile art, not the renderer. Staggered isometric indices and hexagonal grids are out of scope for ADR-001 and must not leak into the kernel either way (ADR-002 owns that decision).
 
 ### 2.4 Kernel boundary and view structure
 
@@ -80,10 +80,10 @@ PixiJS and React run in any modern browser and in a WebView. A Tauri v2 or Elect
 The decision goes back to simulation-architect for review if the validation spike (§5, F1) or later view work shows any condition below. "Reopen" means review, not automatic reversal: the review may keep PixiJS, switch to Phaser 4, or pick another option from §3.
 
 - **R1, picking error.** `screenToGrid` returns a wrong cell for any tested point on the spike map (every cell centre, plus points 1 px inside each cell edge), and the cause is PixiJS rather than the projection module. _Basis:_ correctness, not a judgment call. The target is 0 errors.
-- **R2, tile drawing.** Tile layers from the Tiled export cannot be drawn in the correct position and depth order for both orthogonal and diamond isometric without re-sorting every display object each frame. _Basis:_ capability check, pass or fail.
+- **R2, depth order.** For the spike map, the draw order PixiJS renders does not match the order `depthKey` (§2.3) produces, for orthogonal or for diamond isometric, with 0 inversions allowed against the expected ordering. _Basis:_ correctness, not a judgment call. _Attribution:_ a mismatch is caused by the projection module or the view's key assignment, not PixiJS, because PixiJS sorts children by whatever numeric key it is given.
 - **R3, stateless playback.** Kernel events cannot be played back in order without storing game state on display objects. The view must be rebuildable from the latest kernel snapshot at any point. _Basis:_ capability check against §2.4 item 5, pass or fail.
 - **R4, bundle size.** The production build of the spike entry (PixiJS, React and spike code, no game art) exceeds 500 KB gzip. _Basis:_ judgment call. It is a generous ceiling for a 2D web game with no MVP target (`sufob-mvp.md` §5.5), and it is not derived from any published figure.
-- **R5, frame time.** Median frame time exceeds 16.7 ms on the development machine, idle on a 20 × 20 grid with 30 animated sprites and the debug overlay on. _Basis:_ 16.7 ms is one frame at 60 Hz. The grid and sprite counts are a judgment call, sized above a DOFUS-style combat map.
+- **R5, frame time.** Median frame time exceeds 16.7 ms on the development machine, idle on a 20 × 20 grid with 30 animated sprites, depth sorting active (R2) and the debug overlay on. _Basis:_ 16.7 ms is one frame at 60 Hz. The grid and sprite counts are a judgment call, sized above a DOFUS-style combat map. Any cost from `sortChildren` is measured here, not asserted separately.
 - **R6, cold load.** Cold load of the spike page from `vite preview` on the development machine takes more than 2 s to the first rendered frame. _Basis:_ judgment call. A local load slower than this points to a packaging or asset problem worth reviewing before content grows.
 - **R7, glue size.** Hand-written renderer glue (playback, easing helper, tile drawer, camera), excluding tests and the projection module, exceeds 800 lines of TypeScript before the first combat slice ships. _Basis:_ judgment call. It approximates the point where Phaser's built-ins would have saved more than they cost in framework discipline.
 - **R8, wrapper support.** PixiJS fails to initialise WebGL inside the desktop wrapper ADR-003 chooses, on any target platform. _Basis:_ capability check, pass or fail.
