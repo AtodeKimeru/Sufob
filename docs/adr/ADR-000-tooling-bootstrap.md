@@ -1,9 +1,9 @@
 # ADR-000: Tooling Bootstrap
 
-- **Status:** Proposed (revised after review of `c5ff78f`; pending adversarial-reviewer)
+- **Status:** Accepted (re-audited by adversarial-reviewer against `813ae31..0a3270c` on 2026-12-04, ADR text through `c53a0f8`; no open blocking findings)
 - **Date:** 2026-12-03
 - **Owner:** simulation-architect
-- **Records commits:** `7dc37fb` (workspace bootstrap), `3c191a6` (install, OpenSpec init)
+- **Records commits:** `7dc37fb` (workspace bootstrap), `3c191a6` (install, OpenSpec init), `21e3565` (kernel scaffold, typecheck), `b851e35` (ESLint), `231fecb` (Vitest, first fixture), `0d8c440` (Prettier), `0a3270c` (boundary probes, `.nvmrc`, README), `ab21199..0fb5339` (re-audit text fixes)
 - **Supersedes:** none
 - **Related:** ADR-001 renderer (accepted, PixiJS v8), ADR-002 grid projection (open), ADR-003 persistence and desktop packaging (open)
 
