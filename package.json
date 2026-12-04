@@ -17,11 +17,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
     "typecheck": "tsc -b --pretty false && tsc -p packages/kernel/tsconfig.test.json --pretty false && tsc -p tsconfig.tests.json --pretty false",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm check:boundaries"
   },
   "devDependencies": {
     "@fission-ai/openspec": "^2.3.0",
