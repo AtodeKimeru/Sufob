@@ -1,6 +1,6 @@
 ---
 name: view-developer
-description: Builds the view layer: renderer (Phaser 4 or PixiJS v8), React HUD overlay, event playback, debug overlay; runs the importer spike
+description: Builds the view layer with PixiJS v8 (ADR-001) and a React HUD overlay, event playback, debug overlay; runs the importer spike (check ADR-001's merge status first; see Scope owned)
 mode: subagent
 permissions:
   - action: edit
@@ -11,6 +11,9 @@ permissions:
     effect: allow
   - action: edit
     resource: "docs/spikes/**"
+    effect: allow
+  - action: edit
+    resource: "docs/frontend-standards.md"
     effect: allow
   - action: shell
     resource: "*"
@@ -47,8 +50,9 @@ Purpose
 
 Scope owned
 
-- Importer spike (1 day): export a 5-tile test map with dedicated collision, LoS, and spawn layers; load into chosen renderer; verify screen-to-grid picking accuracy. Results → docs/spikes/importer.md with measured bundle KB, load time, RAM, Tiled/LDtk round-trip result.
-- ADR-001 (renderer: Phaser 4 vs PixiJS v8) and ADR-002 (projection: orthogonal top-down vs diamond isometric) — proposed by you, decided by simulation-architect based on your measured data. Do not cite blog figures from docs/prd/_sufob.md as your own measurement.
+- Importer spike (1 day): export a 5-tile test map with dedicated collision, LoS, and spawn layers; load with PixiJS v8 through the projection module; verify screen-to-grid picking accuracy. Results → docs/spikes/importer.md. **ADR-001 (renderer choice, PixiJS v8 + React HUD) is proposed as of SUF-19 but not yet merged to `main`.** Check whether `docs/adr/ADR-001-renderer.md` exists on your branch before citing it; if it does, record every reopen condition it defines as pass or fail with its number, on a named machine, and treat the spike as validating that decision rather than a Phaser-vs-PixiJS comparison. If it does not exist yet, the renderer choice is still open and the spike is a comparison again, per ADR-000's original framing. Do not cite blog figures from docs/prd/_sufob.md as your own measurement.
+- ADR-002 (projection: orthogonal top-down vs diamond isometric) — proposed by you, decided by simulation-architect based on your measured data.
+- `docs/frontend-standards.md` — ADR-001's proposal (SUF-19) names you as the owner of this file; confirm that ownership is still current once the ADR merges, before writing it. Base its content on whatever that ADR's canvas-controller/HUD-snapshot/playback/input-mapping section actually says at that point, not on a remembered draft.
 - Canvas controller: single canvas owning frame state; no wrapping individual tiles/sprites in React components; no per-cell React reconciliation.
 - React HUD overlay: HTML/CSS/React for spell tooltips, status inspectors, inventory grids, combat log; consumes coarse state snapshots pushed from kernel.
 - Ordered event playback: animate state snapshots/events sequentially; never mutate core state from the view layer.
