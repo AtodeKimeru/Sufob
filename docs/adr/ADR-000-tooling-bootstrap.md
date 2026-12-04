@@ -38,7 +38,7 @@ Observed on the bootstrap machine (Node v26.13.0):
 
 - `corepack` is not on `PATH`, so `corepack prepare` cannot be used.
 - The pnpm self-installer requests `@pnpm/linux-x64`, which is not a published package name; the real optional dependency is `@pnpm/exe.linux-x64@12.25.1`. The self-install therefore fails.
-- Supported setup: the `pnpm` that resolves first on `PATH` is 12.25.1, the version in `packageManager`, so pnpm never runs its self-installer (`bootstrap-toolchain` design D1). Fallback for a human doing first-time setup only: `npx pnpm@12.24.0 install`, which honors `packageManager` and runs as pnpm 12.25.1. Agents never run `npx`.
+- Supported setup: the `pnpm` that resolves first on `PATH` is 12.25.1, the version in `packageManager`, so pnpm never runs its self-installer (`bootstrap-toolchain` design D1). Fallback for a human doing first-time setup only: `npx pnpm@12.24.0 install`, which honors `packageManager` and runs as pnpm 12.25.1. Agents never run `npx pnpm`; the only `npx` call in the gate is the lint probe's `npx eslint` (section 4).
 
 ### 2.2 Pinned dev dependencies
 
@@ -71,7 +71,7 @@ fixtures/          numeric golden cases: kernel/, combat/, world/, progression/
 scripts/           repository tooling, e.g. check-boundaries.mjs
 tests/             cross-package tests: determinism, headless balance harness
 docs/adr/          architecture decisions (simulation-architect)
-openspec/specs/    canonical capabilities: kernel-contract, combat-rules, world-and-encounters, progression
+openspec/specs/    canonical capabilities: character-creation, kernel-contract (synced when bootstrap-toolchain is archived); combat-rules, world-and-encounters, progression planned
 openspec/changes/  active change artifacts, including per-change spec deltas
 docs/spikes/       measured spike results (view-developer)
 openspec/config.yaml  OpenSpec schema and rules
@@ -190,14 +190,14 @@ Agent permissions are an ordered rule list where the last matching rule wins (`p
 
 - **Trust root.** simulation-architect still owns the gate files, and spec-driven-dev chooses the reviewer's prompt and timing. The separation removes self-review by the agent under review, not the possibility of a coordinated change. The remaining controls are git history, the reviewer's mandatory gate-tampering check, and human review of the PR. Making gate-file edits require explicit approval (`effect: ask`) would close it; it is not configured today.
 - **`git --output` and redirection.** The reviewer's `git diff*` / `git show*` allows also match `git diff --output=<file>` and shell redirection, which write files. The rule "never pass `--output` or redirection" in the reviewer prompt is prose, not enforcement.
-- **Package tsconfigs.** kernel-developer can widen `lib` or `types` in `packages/kernel/tsconfig.json` without touching root config. The only mechanical check is the DOM probe in `scripts/check-boundaries.mjs`, which extends `packages/kernel/tsconfig.json` and fails the gate if `document` becomes visible. It does not detect a widened `types` that admits Node globals.
+- **Package tsconfigs.** kernel-developer can widen `lib` or `types` in `packages/kernel/tsconfig.json` without touching root config. The only mechanical check is the DOM probe in `scripts/check-boundaries.mjs`, which extends `packages/kernel/tsconfig.json` and fails the gate if `document` becomes visible. It does not detect a widened `lib` that adds a non-DOM library such as `WebWorker` (which declares `setTimeout` but not `document`), or a widened `types` that admits Node globals.
 - **Glob semantics.** Agent path rules use `openspec/changes/*/...` and `openspec/changes/**`. Whether `*` crosses `/` is not documented for the agent permission matcher, and the two forms are used with that ambiguity in mind: `*` is written where a single change-name segment is meant, `**` where a recursive match is meant. If `*` does cross `/`, the architect's rules also match `openspec/changes/archive/**`, so it could edit archived artifacts. Untested until T6 adds the deny probe.
 - **Formatter, linter and test-runner writes.** Shell rules do not constrain what a permitted command writes. Four vectors survive this model: `pnpm verify` / `pnpm test` / `pnpm lint` execute test and lint files that an agent can author, so a test file can write anywhere the process can; `pnpm lint --fix` is denied only because the granted rule is the exact string `pnpm lint`, which depends on the exact-match reading in item 4; `pnpm format` rewrites every matched file and is granted to no agent; `pnpm build` is agent-authored build-script execution and is granted only to view-developer, whose importer spike cannot be measured without it. These are recorded, not closed; the reviewer treats a diff that touches gate files as a mandatory finding regardless of which agent authored it.
 - **Wrapper scripts widen the grant.** `pnpm spec:init` runs `openspec init`, so granting a `pnpm spec:*` wildcard would restore the scaffolding writes the per-subcommand rules exclude. Only `pnpm spec:validate`, `spec:list` and `spec:show` are granted. The same trap applies to any future `spec:*` alias: it is reachable without a new rule only if the wildcard is used, which is why it is not.
 - **Staging and commit breadth.** spec-driven-dev may stage explicit paths but is denied `git add -A`, `git add .`, `git add -u`, `git add --all`, `git commit -a` and `git commit -- <path>`; the last two commit working-tree content without staging and would bypass the `git add` denies. It can still stage a gate-file edit authored by simulation-architect by naming that path. Authorship of a commit is therefore not evidence of authorship of its contents; the diff is.
 - **Prefix matching chains.** If a trailing `*` is a raw prefix match, a chained command such as `git status; git add -A` matches `git status*` and never reaches the later `git add` rule. Whether the harness splits on `;`, `&&` and `|` before matching is unverified. Until it is, every `*` rule is a potential arbitrary-command vector, including the reviewer's `git diff*`.
 
-`scripts/check-boundaries.mjs` (T5) runs three probes and exits non-zero if any probe stops failing: a generated DOM-using file in `packages/kernel/src` must fail typecheck, a generated `Math.random()` file must fail lint, and every `fixtures/**/*.json` `spec` reference must resolve under the order defined in section 2.6. Probe files are created under the OS temp directory with a tsconfig that extends the kernel's, never inside the repo, so a failed run leaves no residue and the second `pnpm verify` stays green.
+`scripts/check-boundaries.mjs` (T5) runs three probes and exits non-zero if any probe stops failing: a generated DOM-using file checked against the kernel tsconfig must fail typecheck, a generated `Math.random()` file must fail lint, and every `fixtures/**/*.json` `spec` reference must resolve under the order defined in section 2.6. Probe files are created under the OS temp directory with a tsconfig that extends the kernel's, never inside the repo, so a failed run leaves no residue and the second `pnpm verify` stays green.
 
 ## 3. Alternatives considered
 
@@ -224,16 +224,18 @@ Agent permissions are an ordered rule list where the last matching rule wins (`p
 
 - `pnpm dev` fails until `@sufob/view` exists (ADR-001 F3).
 - The pnpm install path on Node 26 is pnpm 12.25.1 installed first on `PATH` (section 2.1), not corepack; `npx` is a human-only fallback.
-- Agent use of the gate depends on a manual machine setup step: a human installs the pinned pnpm first on `PATH` and confirms it from an agent shell (`bootstrap-toolchain` design D1, README setup section). Nothing in the repository checks this, and every `packageManager` bump repeats the step.
+- Agent use of the gate depends on a manual machine setup step: a human installs the pinned pnpm first on `PATH` (`bootstrap-toolchain` design D1). The README setup section documents the install and a version check only. It does not document D1 steps 2 to 4 (a version check run outside the repository, a bare `pnpm verify` run from an agent shell, and repeating the install on every `packageManager` bump), and it does not mention the `npx pnpm@12.24.0 install` fallback. Nothing in the repository checks the setup.
+- The `check:boundaries` lint probe runs `npx eslint`. It resolves the workspace's local `eslint` binary; if that binary is missing, `npx` installs `eslint` from the registry without prompting, because the probe pipes its source through stdin and `npm exec` assumes `--yes` when stdin is not a TTY (npm CLI docs, `npm exec`).
+- `.prettierignore` and the ESLint flat config also ignore `.opencode/**`, so agent definition files are outside `format:check` and `lint`. `bootstrap-toolchain` design D5 item 2 assumed the ignore list held only `pnpm-lock.yaml`, `node_modules/`, `dist/` and `openspec/`.
 - The shell-matcher reading in section 2.8 item 4 and the glob semantics risk stay unverified until T6 adds the deny probe.
 - The test-runner write-through in section 2.8 stays open until T6 decides it.
-- `AGENTS.md` references frontend standards as unwritten prose; there is no link and no file until ADR-001 F4 writes it.
+- `AGENTS.md` references frontend standards as unwritten prose; there is no link and no file until ADR-001 F4 writes it. view-developer holds edit permission on `docs/frontend-standards.md`; ADR-001 §7 still lists the owner as open.
 
 T1 to T5 closed every other bootstrap gap: root and package tsconfigs, the three-pass `typecheck`, ESLint, Prettier, Vitest with the first fixture, `check:boundaries`, the `engines` range, `.nvmrc` and the `*.tsbuildinfo` ignore. `pnpm verify` exits 0 on `main`.
 
 ## 5. Follow-up tasks
 
-Each task is one small PR. Root files are authored by simulation-architect; package files by kernel-developer; T1 and T3 are joint per section 2.8 item 5. The reviewer treats any root-config or `scripts/**` diff as a mandatory check (adversarial-reviewer.md "Mandatory blocking checks").
+T1 to T5 landed together in PR #3, one commit per task, rather than one PR each. T6 and any later task is one small PR. Root files are authored by simulation-architect; package files by kernel-developer; T1 and T3 are joint per section 2.8 item 5. The reviewer treats any root-config or `scripts/**` diff as a mandatory check (adversarial-reviewer.md "Mandatory blocking checks").
 
 | ID  | Task                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Owner                        | Done when                                                                                                                                                            |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -256,7 +258,7 @@ T1–T5 together make `pnpm verify` green. T5 is last because it depends on T1�
 | T4  | `0d8c440` |
 | T5  | `0a3270c` |
 
-T6 is open and has no Jira card yet.
+T5 landed without the README's `npx` fallback and without `bootstrap-toolchain` design D1 steps 2 to 4; section 4 records the gap. T6 is open and has no Jira card yet.
 
 ## 6. Verification
 
