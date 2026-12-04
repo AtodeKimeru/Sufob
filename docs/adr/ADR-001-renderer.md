@@ -1,6 +1,6 @@
 # ADR-001: Renderer and HUD Overlay
 
-- **Status:** Proposed (adversarial-reviewer findings closed; pending user acceptance)
+- **Status:** Accepted
 - **Date:** 2026-12-04
 - **Owner:** simulation-architect
 - **Jira:** SUF-19

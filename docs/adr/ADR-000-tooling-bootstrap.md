@@ -5,7 +5,7 @@
 - **Owner:** simulation-architect
 - **Records commits:** `7dc37fb` (workspace bootstrap), `3c191a6` (install, OpenSpec init)
 - **Supersedes:** none
-- **Related:** ADR-001 renderer (open), ADR-002 grid projection (open), ADR-003 persistence and desktop packaging (open)
+- **Related:** ADR-001 renderer (accepted, PixiJS v8), ADR-002 grid projection (open), ADR-003 persistence and desktop packaging (open)
 
 ## 1. Context
 
