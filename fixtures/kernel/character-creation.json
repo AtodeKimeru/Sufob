@@ -1,0 +1,87 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/character-creation/spec.md#character-creation-succeeds-for-a-valid-name",
+  "cases": [
+    {
+      "id": "valid-name-returns-ok-result",
+      "input": {
+        "name": "Aeliana"
+      },
+      "expected": {
+        "ok": true,
+        "name": "Aeliana",
+        "id": "char-0001"
+      }
+    },
+    {
+      "id": "whitespace-trimmed-before-validation",
+      "input": {
+        "name": "  Aeliana  "
+      },
+      "expected": {
+        "ok": true,
+        "name": "Aeliana"
+      }
+    },
+    {
+      "id": "empty-name-rejected",
+      "input": {
+        "name": ""
+      },
+      "expected": {
+        "ok": false,
+        "error": "Name cannot be empty"
+      }
+    },
+    {
+      "id": "whitespace-only-name-rejected",
+      "input": {
+        "name": "   "
+      },
+      "expected": {
+        "ok": false,
+        "error": "Name cannot be empty"
+      }
+    },
+    {
+      "id": "name-longer-than-50-rejected",
+      "input": {
+        "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "expected": {
+        "ok": false,
+        "error": "Name must be 50 characters or less"
+      }
+    },
+    {
+      "id": "exactly-50-chars-accepted",
+      "input": {
+        "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "expected": {
+        "ok": true,
+        "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    },
+    {
+      "id": "non-alphanumeric-name-rejected",
+      "input": {
+        "name": "Aeliana!"
+      },
+      "expected": {
+        "ok": false,
+        "error": "Name can only contain letters and numbers"
+      }
+    },
+    {
+      "id": "accented-character-name-rejected",
+      "input": {
+        "name": "Éliana"
+      },
+      "expected": {
+        "ok": false,
+        "error": "Name can only contain letters and numbers"
+      }
+    }
+  ]
+}
