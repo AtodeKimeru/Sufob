@@ -71,7 +71,7 @@ fixtures/          numeric golden cases: kernel/, combat/, world/, progression/
 scripts/           repository tooling, e.g. check-boundaries.mjs
 tests/             cross-package tests: determinism, headless balance harness
 docs/adr/          architecture decisions (simulation-architect)
-openspec/specs/    canonical capabilities: character-creation (present); kernel-contract (synced when bootstrap-toolchain is archived); combat-rules, world-and-encounters, progression (planned)
+openspec/specs/    canonical capabilities: character-creation (present); kernel-contract (present, synced from bootstrap-toolchain); combat-rules, world-and-encounters, progression (planned)
 openspec/changes/  active change artifacts, including per-change spec deltas
 docs/spikes/       measured spike results (view-developer)
 openspec/config.yaml  OpenSpec schema and rules
