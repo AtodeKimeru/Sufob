@@ -1,0 +1,84 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#level-cap-at-10-stops-progression",
+  "cases": [
+    {
+      "id": "xp-at-level-10-accumulates-no-levelup",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 10,
+          "experience": 450,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 100
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 10,
+          "experience": 550,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "level-9-approaching-cap-with-large-award",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 9,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 2000
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 10,
+          "experience": 1100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    }
+  ]
+}
