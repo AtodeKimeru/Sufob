@@ -1,13 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  GridBounds,
-  cellInBounds,
-  cellIndex,
-  neighbors,
-  astar,
-  reachable,
-  type GridRules,
-} from '@sufob/kernel';
+import { cellInBounds, cellIndex, neighbors, astar, reachable } from '@sufob/kernel';
+import type { GridBounds, GridRules } from '@sufob/kernel';
 
 describe('grid/cell', () => {
   describe('cellInBounds', () => {
@@ -165,7 +158,7 @@ describe('grid/astar', () => {
       );
       const result = astar({ x: -1, y: 0 }, { x: 2, y: 2 }, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('start cell is out of bounds');
+      expect(result.error).toBe('Start cell is out of bounds');
     });
 
     it('rejects goal out of bounds', () => {
@@ -302,7 +295,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: -1, y: 0 }, 10, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('start cell is out of bounds');
+      expect(result.error).toBe('Start cell is out of bounds');
     });
 
     it('rejects negative budget', () => {
@@ -313,7 +306,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: 0, y: 0 }, -1, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('budget must be positive');
+      expect(result.error).toBe('MP budget must be positive');
     });
 
     it('rejects zero budget', () => {
@@ -324,7 +317,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: 0, y: 0 }, 0, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('budget must be positive');
+      expect(result.error).toBe('MP budget must be positive');
     });
 
     it('rejects non-integer budget', () => {
@@ -335,7 +328,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: 0, y: 0 }, 3.5, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('budget must be an integer');
+      expect(result.error).toBe('MP budget must be an integer');
     });
 
     it('rejects unsafe integer budget', () => {
@@ -346,7 +339,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: 0, y: 0 }, Number.MAX_SAFE_INTEGER + 1, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('budget must be a safe integer');
+      expect(result.error).toBe('MP budget must be a safe integer');
     });
 
     it('rejects infinite budget', () => {
@@ -357,7 +350,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: 0, y: 0 }, Infinity, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('budget must be finite');
+      expect(result.error).toBe('MP budget must be a finite integer');
     });
 
     it('rejects NaN budget', () => {
@@ -368,7 +361,7 @@ describe('grid/reachable', () => {
       );
       const result = reachable({ x: 0, y: 0 }, NaN, rules);
       expect(result.ok).toBe(false);
-      expect(result.error).toBe('budget must be an integer');
+      expect(result.error).toBe('MP budget must be a finite integer');
     });
   });
 

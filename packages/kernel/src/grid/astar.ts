@@ -12,7 +12,8 @@
  * - Bounds: at most width * height non-stale expansions (defensive)
  */
 
-import { Cell, GridBounds, cellInBounds, cellIndex, neighbors } from './cell';
+import { cellInBounds, cellIndex, neighbors } from './cell';
+import type { Cell, GridBounds } from './cell';
 
 export interface GridRules {
   readonly bounds: GridBounds;
@@ -59,8 +60,11 @@ class PriorityQueue {
   private bubbleUp(index: number): void {
     while (index > 0) {
       const parentIdx = Math.floor((index - 1) / 2);
-      if (this.compare(this.heap[index], this.heap[parentIdx]) < 0) {
-        [this.heap[index], this.heap[parentIdx]] = [this.heap[parentIdx], this.heap[index]];
+      const current = this.heap[index];
+      const parent = this.heap[parentIdx];
+      if (current && parent && this.compare(current, parent) < 0) {
+        this.heap[index] = parent;
+        this.heap[parentIdx] = current;
         index = parentIdx;
       } else {
         break;
@@ -74,14 +78,30 @@ class PriorityQueue {
       const left = 2 * index + 1;
       const right = 2 * index + 2;
 
-      if (left < this.heap.length && this.compare(this.heap[left], this.heap[smallest]) < 0) {
-        smallest = left;
+      const smallestCell = this.heap[smallest];
+      if (smallestCell === undefined) {
+        break;
       }
-      if (right < this.heap.length && this.compare(this.heap[right], this.heap[smallest]) < 0) {
-        smallest = right;
+      if (left < this.heap.length) {
+        const leftCell = this.heap[left];
+        if (leftCell && this.compare(leftCell, smallestCell) < 0) {
+          smallest = left;
+        }
+      }
+      if (right < this.heap.length) {
+        const rightCell = this.heap[right];
+        if (rightCell && this.compare(rightCell, smallestCell) < 0) {
+          smallest = right;
+        }
       }
       if (smallest !== index) {
-        [this.heap[index], this.heap[smallest]] = [this.heap[smallest], this.heap[index]];
+        const swap = this.heap[smallest];
+        const current = this.heap[index];
+        if (swap === undefined || current === undefined) {
+          break;
+        }
+        this.heap[smallest] = current;
+        this.heap[index] = swap;
         index = smallest;
       } else {
         break;
@@ -123,7 +143,7 @@ function isBlocked(cell: Cell, rules: GridRules, start: Cell): boolean {
 export function astar(start: Cell, goal: Cell, rules: GridRules): PathResult {
   // Validate bounds
   if (!cellInBounds(start, rules.bounds)) {
-    return { ok: false, error: 'start cell is out of bounds' };
+    return { ok: false, error: 'Start cell is out of bounds' };
   }
   if (!cellInBounds(goal, rules.bounds)) {
     return { ok: false, error: 'goal cell is out of bounds' };

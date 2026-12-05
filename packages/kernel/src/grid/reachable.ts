@@ -9,8 +9,9 @@
  * - Validates: budget is positive, finite, integer, safe; start in bounds
  */
 
-import { Cell, cellInBounds, cellIndex, neighbors } from './cell';
-import { GridRules } from './astar';
+import { cellInBounds, cellIndex, neighbors } from './cell';
+import type { Cell } from './cell';
+import type { GridRules } from './astar';
 
 export interface ReachableResult {
   readonly ok: boolean;
@@ -53,8 +54,11 @@ class ReachablePriorityQueue {
   private bubbleUp(index: number): void {
     while (index > 0) {
       const parentIdx = Math.floor((index - 1) / 2);
-      if (this.compare(this.heap[index], this.heap[parentIdx]) < 0) {
-        [this.heap[index], this.heap[parentIdx]] = [this.heap[parentIdx], this.heap[index]];
+      const current = this.heap[index];
+      const parent = this.heap[parentIdx];
+      if (current && parent && this.compare(current, parent) < 0) {
+        this.heap[index] = parent;
+        this.heap[parentIdx] = current;
         index = parentIdx;
       } else {
         break;
@@ -68,14 +72,30 @@ class ReachablePriorityQueue {
       const left = 2 * index + 1;
       const right = 2 * index + 2;
 
-      if (left < this.heap.length && this.compare(this.heap[left], this.heap[smallest]) < 0) {
-        smallest = left;
+      const smallestCell = this.heap[smallest];
+      if (smallestCell === undefined) {
+        break;
       }
-      if (right < this.heap.length && this.compare(this.heap[right], this.heap[smallest]) < 0) {
-        smallest = right;
+      if (left < this.heap.length) {
+        const leftCell = this.heap[left];
+        if (leftCell && this.compare(leftCell, smallestCell) < 0) {
+          smallest = left;
+        }
+      }
+      if (right < this.heap.length) {
+        const rightCell = this.heap[right];
+        if (rightCell && this.compare(rightCell, smallestCell) < 0) {
+          smallest = right;
+        }
       }
       if (smallest !== index) {
-        [this.heap[index], this.heap[smallest]] = [this.heap[smallest], this.heap[index]];
+        const swap = this.heap[smallest];
+        const current = this.heap[index];
+        if (swap === undefined || current === undefined) {
+          break;
+        }
+        this.heap[smallest] = current;
+        this.heap[index] = swap;
         index = smallest;
       } else {
         break;
@@ -111,21 +131,21 @@ function isBlocked(cell: Cell, rules: GridRules, start: Cell): boolean {
 export function reachable(start: Cell, budget: number, rules: GridRules): ReachableResult {
   // Validate start cell
   if (!cellInBounds(start, rules.bounds)) {
-    return { ok: false, error: 'start cell is out of bounds' };
+    return { ok: false, error: 'Start cell is out of bounds' };
   }
 
   // Validate budget
+  if (!Number.isFinite(budget)) {
+    return { ok: false, error: 'MP budget must be a finite integer' };
+  }
   if (!Number.isInteger(budget)) {
-    return { ok: false, error: 'budget must be an integer' };
+    return { ok: false, error: 'MP budget must be an integer' };
   }
   if (!Number.isSafeInteger(budget)) {
-    return { ok: false, error: 'budget must be a safe integer' };
-  }
-  if (!Number.isFinite(budget)) {
-    return { ok: false, error: 'budget must be finite' };
+    return { ok: false, error: 'MP budget must be a safe integer' };
   }
   if (budget <= 0) {
-    return { ok: false, error: 'budget must be positive' };
+    return { ok: false, error: 'MP budget must be positive' };
   }
 
   const openSet = new ReachablePriorityQueue();
