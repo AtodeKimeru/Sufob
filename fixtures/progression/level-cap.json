@@ -17,6 +17,8 @@
           "vitality": 10,
           "maxHp": 10,
           "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
           "spells": [],
           "equipment": {}
         },
@@ -36,6 +38,8 @@
           "vitality": 10,
           "maxHp": 10,
           "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
           "spells": [],
           "equipment": {}
         }
@@ -56,6 +60,8 @@
           "vitality": 10,
           "maxHp": 10,
           "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
           "spells": [],
           "equipment": {}
         },
@@ -75,6 +81,8 @@
           "vitality": 10,
           "maxHp": 10,
           "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
           "spells": [],
           "equipment": {}
         }

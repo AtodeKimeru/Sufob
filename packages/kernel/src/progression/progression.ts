@@ -66,7 +66,8 @@ function validateXpAmount(xp: unknown): string | null {
  * - Each level-up grants 5 stat points (added to availableStatPoints)
  * - Max level is 10; XP at level 10 accumulates but does not grant levels or stat points
  * - Experience can accumulate up to Number.MAX_SAFE_INTEGER
- * - All character fields except level, experience, and availableStatPoints are preserved
+ * - All character fields except level, experience, and availableStatPoints are preserved,
+ *   including maxMp and currentMp (MP is not refilled on level-up)
  */
 export function awardXp(character: Character, xp: unknown): CharacterResult {
   // Validate XP amount
@@ -114,6 +115,8 @@ export function awardXp(character: Character, xp: unknown): CharacterResult {
     vitality: character.vitality,
     maxHp: character.maxHp,
     currentHp: character.currentHp,
+    maxMp: character.maxMp,
+    currentMp: character.currentMp,
     spells: character.spells,
     equipment: character.equipment,
   };

@@ -56,8 +56,8 @@ export interface Character {
   readonly vitality: number;
   readonly maxHp: number;
   readonly currentHp: number;
-  readonly maxMp: number;              // ← NEW
-  readonly currentMp: number;           // ← NEW
+  readonly maxMp: number; // ← NEW
+  readonly currentMp: number; // ← NEW
   readonly availableStatPoints: number;
   readonly spells: readonly SpellId[];
   readonly equipment: Record<string, unknown>;
@@ -84,8 +84,8 @@ const character: Character = {
   vitality: 10,
   maxHp: 10,
   currentHp: 10,
-  maxMp: 3,                            // ← NEW: Base MP = 3 (per ADR-002 D5)
-  currentMp: 3,                        // ← NEW: Starts with full MP
+  maxMp: 3, // ← NEW: Base MP = 3 (per ADR-002 D5)
+  currentMp: 3, // ← NEW: Starts with full MP
   availableStatPoints: 0,
   spells: [],
   equipment: {},
@@ -93,6 +93,7 @@ const character: Character = {
 ```
 
 **MP Values:**
+
 - `maxMp: 3` — Base movement points per turn (per movement operations spec)
 - `currentMp: 3` — Starts at max (will be decremented by movement operations)
 
@@ -101,6 +102,7 @@ const character: Character = {
 **File:** `packages/kernel/src/index.ts` (line 7)
 
 **Verification result:**
+
 ```bash
 $ grep -E "export.*Character" packages/kernel/src/index.ts
 export { createCharacter } from './character/creation';
@@ -110,6 +112,7 @@ export type { Character } from './character/character';
 ```
 
 ✅ **Status:** Character type is properly exported from main kernel API
+
 - `export { createCharacter }` — constructor function
 - `export type { Character }` — type for use in movement operations
 - `export type { CharacterResult }` — tagged-union result type
@@ -120,26 +123,26 @@ export type { Character } from './character/character';
 
 ### Grid Primitives (F2) — 6 Files
 
-| File | Lines | Status |
-|------|-------|--------|
-| `packages/kernel/src/grid/cell.ts` | 47 | ✅ Complete, linting fixed |
-| `packages/kernel/src/grid/astar.ts` | 186 | ✅ Complete, linting fixed |
-| `packages/kernel/src/grid/reachable.ts` | 171 | ✅ Complete, unused import removed |
-| `packages/kernel/src/grid/index.ts` | 7 | ✅ Complete |
-| `packages/kernel/test/grid.test.ts` | 304 | ✅ Complete, unused imports & variable removed |
-| `packages/kernel/test/grid-fixtures.ts` | 285 | ✅ Complete |
+| File                                    | Lines | Status                                         |
+| --------------------------------------- | ----- | ---------------------------------------------- |
+| `packages/kernel/src/grid/cell.ts`      | 47    | ✅ Complete, linting fixed                     |
+| `packages/kernel/src/grid/astar.ts`     | 186   | ✅ Complete, linting fixed                     |
+| `packages/kernel/src/grid/reachable.ts` | 171   | ✅ Complete, unused import removed             |
+| `packages/kernel/src/grid/index.ts`     | 7     | ✅ Complete                                    |
+| `packages/kernel/test/grid.test.ts`     | 304   | ✅ Complete, unused imports & variable removed |
+| `packages/kernel/test/grid-fixtures.ts` | 285   | ✅ Complete                                    |
 
 ### Character MP Fields (SUF-6 Prep) — 2 Files
 
-| File | Change | Status |
-|------|--------|--------|
+| File                                         | Change                            | Status      |
+| -------------------------------------------- | --------------------------------- | ----------- |
 | `packages/kernel/src/character/character.ts` | Added `maxMp`, `currentMp` fields | ✅ Complete |
-| `packages/kernel/src/character/creation.ts` | Initialize MP fields to 3 | ✅ Complete |
+| `packages/kernel/src/character/creation.ts`  | Initialize MP fields to 3         | ✅ Complete |
 
 ### Kernel API — 1 File
 
-| File | Change | Status |
-|------|--------|--------|
+| File                           | Change                                        | Status      |
+| ------------------------------ | --------------------------------------------- | ----------- |
 | `packages/kernel/src/index.ts` | Grid exports added, Character export verified | ✅ Complete |
 
 ---
@@ -173,12 +176,14 @@ pnpm verify
 ## Ready for Next Phase
 
 ### ✅ F2 Grid Primitives Ready for:
+
 1. **Verification** — `pnpm verify` × 2 (expected to pass)
 2. **OpenSpec Change** — Formal change artifacts (proposal, specs delta, design, tasks)
 3. **Adversarial Review** — Once change is created
 4. **Archive & Merge** — Once review approves
 
 ### ✅ SUF-6 Movement Operations Ready for:
+
 1. **Task 7-9** — Can proceed once F2 merges to main
 2. **Grid primitives available** — All types and functions exported
 3. **Character MP fields available** — Can use in `computeMovementRange()` and `spendMpToMove()`
@@ -192,6 +197,7 @@ Once `pnpm verify` passes, create:
 **File:** `openspec/changes/2026-12-05-suF-6-mp-movement/reports/2026-12-05-grid-check.md`
 
 **Content:**
+
 ```markdown
 # Grid Primitives Status Check — SUF-6 Task 3.1
 
@@ -210,6 +216,7 @@ Once `pnpm verify` passes, create:
 ### Export Status: ✅ AVAILABLE
 
 All grid types and functions are exported from `@sufob/kernel`:
+
 - `Cell`, `GridBounds` types
 - `cellInBounds`, `cellIndex`, `neighbors` helpers
 - `GridRules`, `PathResult`, `ReachableResult` types
@@ -229,6 +236,7 @@ Grid primitives implementation is complete and merged to main branch.
 ## SUF-6 Unblocked
 
 SUF-6 can now proceed with tasks 7-9:
+
 - Task 7: Implement `computeMovementRange()` using `reachable()`
 - Task 8: Implement `spendMpToMove()` using `astar()`
 - Task 9: Run gate verification
@@ -252,21 +260,25 @@ SUF-6 can now proceed with tasks 7-9:
 > **Status:** Ready for final verification and OpenSpec change creation
 >
 > **Completed:**
+>
 > - ✅ ADR-002 F2 grid primitives implementation (cell.ts, astar.ts, reachable.ts)
 > - ✅ Linting errors fixed (5 items)
 > - ✅ SUF-6 Character MP fields added (maxMp, currentMp)
 > - ✅ All kernel exports configured
 >
 > **Awaiting:**
+>
 > - `pnpm verify` × 2 (should both pass with 0 errors)
 > - OpenSpec change creation for F2 (proposal, specs delta, design, tasks)
 > - Formal artifacts and adversarial review
 >
 > **Unblocks SUF-6:**
+>
 > - SUF-6 task 3.1 (grid check) will pass
 > - SUF-6 tasks 7-9 can proceed once F2 merges
 >
 > **Next steps:**
+>
 > 1. Run `pnpm verify` twice and save reports
 > 2. Create OpenSpec change artifacts
 > 3. Submit for adversarial review
@@ -277,6 +289,7 @@ SUF-6 can now proceed with tasks 7-9:
 ## Files Modified Summary
 
 **Total changes:**
+
 - ✅ 1 unused import removed (reachable.ts)
 - ✅ 3 unused imports removed (grid.test.ts)
 - ✅ 1 unused variable removed (grid.test.ts)

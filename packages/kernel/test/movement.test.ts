@@ -6,7 +6,7 @@ import {
   type GridBounds,
   type Character,
   type CharacterName,
-} from '@sufob/kernel';
+} from '../src/index';
 
 /**
  * Helper to create a GridRules with a collision/occupancy map
