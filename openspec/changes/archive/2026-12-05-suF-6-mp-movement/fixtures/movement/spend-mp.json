@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "spec": "openspec/changes/archive/2026-12-05-suF-6-mp-movement/specs/movement/spec.md#Requirement: Execute move with MP deduction",
+    "description": "Test cases for spendMpToMove operation: validate target, deduct MP, return updated character"
+  },
+  "cases": [
+    {
+      "id": "spend-valid-move-succeeds",
+      "scenario": "Valid move succeeds",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 3,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 2, "y": 4 },
+        "mpBudget": 3,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "character": {
+            "id": "char-1",
+            "currentMp": 2,
+            "maxMp": 3,
+            "level": 1
+          },
+          "position": { "x": 2, "y": 4 },
+          "mpSpent": 1,
+          "remainingMp": 2,
+          "path": [
+            { "x": 2, "y": 3 },
+            { "x": 2, "y": 4 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "spend-move-to-start-cell-costs-zero",
+      "scenario": "Move to start cell costs zero",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 3,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 2, "y": 3 },
+        "mpBudget": 3,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "character": {
+            "id": "char-1",
+            "currentMp": 3,
+            "maxMp": 3,
+            "level": 1
+          },
+          "position": { "x": 2, "y": 3 },
+          "mpSpent": 0,
+          "remainingMp": 3,
+          "path": [
+            { "x": 2, "y": 3 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "spend-insufficient-mp",
+      "scenario": "Insufficient MP",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 1,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 2, "y": 5 },
+        "mpBudget": 1,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "Target cell is out of movement range"
+      }
+    },
+    {
+      "id": "spend-target-blocked",
+      "scenario": "Target blocked",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 3,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 3, "y": 3 },
+        "mpBudget": 3,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [
+          { "x": 3, "y": 3 }
+        ],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "Target cell is blocked"
+      }
+    },
+    {
+      "id": "spend-target-occupied",
+      "scenario": "Target occupied",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 3,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 2, "y": 4 },
+        "mpBudget": 3,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": [
+          { "x": 2, "y": 4 }
+        ]
+      },
+      "expect": {
+        "ok": false,
+        "error": "Target cell is occupied"
+      }
+    },
+    {
+      "id": "spend-immutable-input-character",
+      "scenario": "Immutable input character",
+      "given": {
+        "character": {
+          "id": "char-2",
+          "currentMp": 2,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 1, "y": 1 },
+        "targetCell": { "x": 1, "y": 2 },
+        "mpBudget": 2,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": true,
+        "checkImmutability": {
+          "originalCharacter": {
+            "id": "char-2",
+            "currentMp": 2,
+            "maxMp": 3,
+            "level": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "spend-invalid-budget-negative",
+      "scenario": "Input validation on invalid budget: negative",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 3,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 2, "y": 4 },
+        "mpBudget": -1,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "MP budget must be positive"
+      }
+    },
+    {
+      "id": "spend-invalid-budget-non-integer",
+      "scenario": "Input validation on invalid budget: non-integer",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 3,
+          "maxMp": 3,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 3 },
+        "targetCell": { "x": 2, "y": 4 },
+        "mpBudget": 2.7,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "MP budget must be an integer"
+      }
+    },
+    {
+      "id": "spend-multiple-step-path",
+      "scenario": "Multiple step path costs correctly",
+      "given": {
+        "character": {
+          "id": "char-1",
+          "currentMp": 5,
+          "maxMp": 5,
+          "level": 1
+        },
+        "startCell": { "x": 2, "y": 2 },
+        "targetCell": { "x": 4, "y": 2 },
+        "mpBudget": 5,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "character": {
+            "id": "char-1",
+            "currentMp": 3,
+            "maxMp": 5,
+            "level": 1
+          },
+          "position": { "x": 4, "y": 2 },
+          "mpSpent": 2,
+          "remainingMp": 3,
+          "path": [
+            { "x": 2, "y": 2 },
+            { "x": 3, "y": 2 },
+            { "x": 4, "y": 2 }
+          ]
+        }
+      }
+    }
+  ]
+}
