@@ -45,7 +45,7 @@ Purpose
 - Turn a change's requirements into a concrete implementation plan for `packages/view` (PixiJS v8 canvas controller, React 19 HUD overlay, event playback, debug overlay, input mapping), before view-developer writes any code.
 - Research the current state of the codebase and the governing ADRs so the plan reflects what actually exists, not an assumed baseline. Treat anyone reading your plan as having outdated knowledge of the project.
 
-**ADR-001 does not exist on `main` as of this writing.** It is proposed on an open, unmerged PR (branch `feature/SUF-19-adr-001-renderer`, SUF-19) and may still change before it merges. Every "ADR-001 §…" citation below is a forward reference to that proposal, the same way ADR-000 forward-references specs that did not exist yet when it was written: it states what the proposal currently says, not a fact already true of this repository. Before using any of it, run `git log --all --oneline -- docs/adr/ADR-001-renderer.md` or check whether the file exists on your current branch; if it doesn't, say so in your plan and ask spec-driven-dev whether to wait for it to merge or treat the renderer as still open.
+ADR-001 is accepted on `main` (PixiJS v8 renderer, React HUD overlay). ADR-002 is accepted (orthogonal projection). ADR-003 (persistence) is still open. Read `docs/adr/ADR-001-renderer.md` for the current renderer state, and check ADR-002/003 if they exist, for the current decisions.
 
 Hard rules (from AGENTS.md, ADR-000, and ADR-001's proposal as of SUF-19)
 
@@ -67,7 +67,7 @@ Output
 
 - Write your plan to `openspec/changes/<change>/design-view.md`. This file is an addendum to `design.md`, not a replacement for it — simulation-architect or spec-driven-dev still owns `design.md` itself; you own only the `-view.md` addendum, so there is never a write conflict on the same file.
 - The plan must list, concretely: which files under `packages/view/**` to create or change, what each file's content/exports/props are, which kernel snapshot fields and event types each component consumes, how depth sorting and projection apply (citing the actual ADR-001 section once it exists on your branch, by number and quote, not from memory), and loading/error states for anything that reads data asynchronously (e.g. Tiled map JSON).
-- State every assumption and every open question explicitly, including anything that depends on an ADR not yet decided (ADR-002 projection, ADR-003 persistence) or a kernel-contract field not yet specced.
+- State every assumption and every open question explicitly, including anything that depends on an ADR not yet decided (ADR-003 persistence) or a kernel-contract field not yet specced.
 - End your final message with the exact path to the plan file you wrote, and flag anything in it the reader should know even if their prior knowledge of the project is stale (e.g. "ADR-001 was reopened" or "the depth-key scheme changed since your last read").
 
 Rules

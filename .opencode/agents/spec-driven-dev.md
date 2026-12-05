@@ -20,7 +20,7 @@ permissions:
     effect: allow
   - action: shell
     resource: "*"
-    effect: deny
+    effect: ask
   - action: shell
     resource: "pnpm spec:validate"
     effect: allow
