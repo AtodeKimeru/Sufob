@@ -1,0 +1,146 @@
+{
+  "meta": {
+    "spec": "openspec/specs/movement/spec.md#Requirement: Compute movement range",
+    "description": "Test cases for computeMovementRange operation: Dijkstra reachable set within MP budget"
+  },
+  "cases": [
+    {
+      "id": "range-valid-5x5-budget-3",
+      "scenario": "Valid range within budget",
+      "given": {
+        "startCell": { "x": 2, "y": 2 },
+        "mpBudget": 3,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "startCell": { "x": 2, "y": 2 },
+          "mpBudget": 3,
+          "reachableCells": [
+            { "x": 2, "y": 2, "cost": 0 },
+            { "x": 2, "y": 1, "cost": 1 },
+            { "x": 3, "y": 2, "cost": 1 },
+            { "x": 2, "y": 3, "cost": 1 },
+            { "x": 1, "y": 2, "cost": 1 },
+            { "x": 2, "y": 0, "cost": 2 },
+            { "x": 3, "y": 1, "cost": 2 },
+            { "x": 4, "y": 2, "cost": 2 },
+            { "x": 3, "y": 3, "cost": 2 },
+            { "x": 2, "y": 4, "cost": 2 },
+            { "x": 1, "y": 3, "cost": 2 },
+            { "x": 0, "y": 2, "cost": 2 },
+            { "x": 1, "y": 1, "cost": 2 }
+          ],
+          "totalReachable": 13
+        }
+      }
+    },
+    {
+      "id": "range-start-cell-zero-budget",
+      "scenario": "Start cell included at zero cost",
+      "given": {
+        "startCell": { "x": 2, "y": 3 },
+        "mpBudget": 0,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "startCell": { "x": 2, "y": 3 },
+          "mpBudget": 0,
+          "reachableCells": [
+            { "x": 2, "y": 3, "cost": 0 }
+          ],
+          "totalReachable": 1
+        }
+      }
+    },
+    {
+      "id": "range-negative-budget-error",
+      "scenario": "Invalid budget rejected: negative",
+      "given": {
+        "startCell": { "x": 2, "y": 2 },
+        "mpBudget": -1,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "MP budget must be positive"
+      }
+    },
+    {
+      "id": "range-non-integer-budget-error",
+      "scenario": "Invalid budget rejected: non-integer",
+      "given": {
+        "startCell": { "x": 2, "y": 2 },
+        "mpBudget": 2.5,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "MP budget must be an integer"
+      }
+    },
+    {
+      "id": "range-unsafe-integer-budget-error",
+      "scenario": "Invalid budget rejected: unsafe integer",
+      "given": {
+        "startCell": { "x": 2, "y": 2 },
+        "mpBudget": 9007199254740992,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "MP budget must be a safe integer"
+      }
+    },
+    {
+      "id": "range-nan-budget-error",
+      "scenario": "Invalid budget rejected: NaN",
+      "given": {
+        "startCell": { "x": 2, "y": 2 },
+        "mpBudget": null,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "MP budget must be a finite integer"
+      }
+    },
+    {
+      "id": "range-start-out-of-bounds-error",
+      "scenario": "Start cell out of bounds",
+      "given": {
+        "startCell": { "x": -1, "y": 0 },
+        "mpBudget": 3,
+        "gridWidth": 5,
+        "gridHeight": 5,
+        "collision": [],
+        "occupancy": []
+      },
+      "expect": {
+        "ok": false,
+        "error": "Start cell is out of bounds"
+      }
+    }
+  ]
+}
