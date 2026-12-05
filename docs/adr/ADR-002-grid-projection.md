@@ -1,6 +1,6 @@
 # ADR-002: Grid Projection and Map Contract
 
-- **Status:** Accepted (re-audited by adversarial-reviewer against `608c501..0678c1f` on 2026-12-05; no open blocking findings)
+- **Status:** Accepted (re-audited by adversarial-reviewer against `b2148a7..HEAD` on 2026-12-05; no open blocking findings)
 - **Date:** 2026-12-04
 - **Owner:** simulation-architect
 - **Jira:** SUF-21
