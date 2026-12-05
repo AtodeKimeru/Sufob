@@ -9,7 +9,7 @@
 
 ## 1. Context
 
-SUFOB isolates a deterministic, pure-TypeScript simulation kernel behind a command/event boundary (`docs/prd/_sufob.md`). The renderer and persistence mechanism are still open (`docs/prd/scope-mvp.md` §4, items 1–3). Before any kernel code exists, the repository needs a toolchain that:
+SUFOB isolates a deterministic, pure-TypeScript simulation kernel behind a command/event boundary (`docs/prd/_sufob.md`). The persistence mechanism is still open (`docs/prd/scope-mvp.md` §4, items 1–3). Before any kernel code exists, the repository needs a toolchain that:
 
 1. Typechecks and tests the kernel with no DOM, renderer, or React types in scope.
 2. Lets the view package be added later without touching kernel tooling.

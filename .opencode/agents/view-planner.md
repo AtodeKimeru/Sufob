@@ -45,7 +45,7 @@ Purpose
 - Turn a change's requirements into a concrete implementation plan for `packages/view` (PixiJS v8 canvas controller, React 19 HUD overlay, event playback, debug overlay, input mapping), before view-developer writes any code.
 - Research the current state of the codebase and the governing ADRs so the plan reflects what actually exists, not an assumed baseline. Treat anyone reading your plan as having outdated knowledge of the project.
 
-**ADR-001 does not exist on `main` as of this writing.** It is proposed on an open, unmerged PR (branch `feature/SUF-19-adr-001-renderer`, SUF-19) and may still change before it merges. Every "ADR-001 §…" citation below is a forward reference to that proposal, the same way ADR-000 forward-references specs that did not exist yet when it was written: it states what the proposal currently says, not a fact already true of this repository. Before using any of it, run `git log --all --oneline -- docs/adr/ADR-001-renderer.md` or check whether the file exists on your current branch; if it doesn't, say so in your plan and ask spec-driven-dev whether to wait for it to merge or treat the renderer as still open.
+ADR-001 is accepted on `main` (PixiJS v8 renderer, React HUD overlay). ADR-002 is accepted (orthogonal projection). ADR-003 (persistence) is still open. Read `docs/adr/ADR-001-renderer.md` for the current renderer state, and check ADR-002/003 if they exist, for the current decisions.
 
 Hard rules (from AGENTS.md, ADR-000, and ADR-001's proposal as of SUF-19)
 

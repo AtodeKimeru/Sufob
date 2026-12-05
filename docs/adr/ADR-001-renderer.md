@@ -9,7 +9,7 @@
 
 ## 1. Context
 
-SUFOB keeps every game rule in `@sufob/kernel`, a pure-TypeScript simulation behind a command/event boundary (`docs/prd/_sufob.md`, ADR-000). The view layer renders kernel snapshots, plays kernel events back in order, and turns user gestures into typed Commands. It owns no rule state. `docs/prd/scope-mvp.md` §4 item 1 leaves the renderer open between Phaser 4 and PixiJS v8, with an HTML/CSS/React HUD overlay.
+SUFOB keeps every game rule in `@sufob/kernel`, a pure-TypeScript simulation behind a command/event boundary (`docs/prd/_sufob.md`, ADR-000). The view layer renders kernel snapshots, plays kernel events back in order, and turns user gestures into typed Commands. ADR-001 (renderer, PixiJS v8 + React HUD) is accepted; ADR-002 (projection, orthogonal) is accepted; ADR-003 (persistence) is open. The renderer choice is PixiJS v8.
 
 The view has these jobs, taken from `.opencode/agents/view-developer.md` and the project's hard rules:
 
@@ -134,7 +134,7 @@ Each task is one small PR. None is implemented in this change, which edits only 
 3. **F3, `packages/view` scaffold (view-developer, joint with F2).** `package.json` named `@sufob/view` with the exact pins from §2.1; Vite and its React plugin pinned there. `tsconfig.json` with `lib: ["ES2022", "DOM", "DOM.Iterable"]` and `jsx: "react-jsx"`, plus a test tsconfig per the ADR-000 §2.4 pattern. A pure `projection` module with headless tests for both projections, an empty `CanvasController`, and an empty HUD root. Sequenced like ADR-000 T1: root files first (F2), package files second. Done when `pnpm verify` and `pnpm build` exit 0 and `pnpm dev` serves a blank canvas with the HUD root.
 4. **F4, frontend standards document.** Write `docs/frontend-standards.md` from §2.4 of this ADR (canvas controller, HUD snapshots, playback, input mapping, no state on display objects). spec-driven-dev then updates `AGENTS.md` §3 to link it in place of the "not written yet" note. The owner of the document is an open question (§7).
 5. **F5, agent roster update.** `.opencode/agents/view-developer.md`: change the description from "Phaser 4 or PixiJS v8" to PixiJS v8, and reword the ADR-001 ownership line and the spike description to match F1. Owner is an open question (§7): no agent in the roster, including spec-driven-dev, holds edit permission on `.opencode/agents/**`.
-6. **F6, ADR-000 Related line (simulation-architect).** Once adversarial-reviewer accepts this ADR, change "ADR-001 renderer (open)" in ADR-000's Related line to "ADR-001 renderer (accepted, PixiJS v8)". Not done now, because this ADR is still Proposed.
+6. **F6, ADR-000 Related line (simulation-architect).** Done: ADR-002 Related line in ADR-000 updated to show acceptance.
 7. **F7, PRD open-question entries.** `docs/prd/scope-mvp.md` §4 item 1 and the tech stack row of `docs/prd/sufob-mvp.md` still list the renderer as open. Who edits PRD files is an open question (§7).
 8. **F8, debug data in `kernel-contract` (simulation-architect, later change).** Specify how the kernel exposes the LoS trace, heatmaps and AI leaf scores for the debug overlay, with fixtures, so the view never computes them.
 
