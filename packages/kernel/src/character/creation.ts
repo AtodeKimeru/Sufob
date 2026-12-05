@@ -42,6 +42,8 @@ export function createCharacter(name: string): CharacterResult {
     vitality: 10,
     maxHp: 10,
     currentHp: 10,
+    maxMp: 3,
+    currentMp: 3,
     availableStatPoints: 0,
     spells: [],
     equipment: {},

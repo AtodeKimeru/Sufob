@@ -21,6 +21,8 @@ export interface Character {
   readonly vitality: number;
   readonly maxHp: number;
   readonly currentHp: number;
+  readonly maxMp: number;
+  readonly currentMp: number;
   readonly availableStatPoints: number;
   readonly spells: readonly SpellId[];
   readonly equipment: Record<string, unknown>;
