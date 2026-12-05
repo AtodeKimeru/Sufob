@@ -1,6 +1,6 @@
 {
   "fixtureVersion": 1,
-  "spec": "openspec/changes/xp-leveling/specs/progression/spec.md#invalid-xp-amounts-are-rejected",
+  "spec": "openspec/specs/progression/spec.md#invalid-xp-amounts-are-rejected",
   "cases": [
     {
       "id": "zero-xp-rejected",

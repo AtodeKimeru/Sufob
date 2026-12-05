@@ -1,6 +1,6 @@
 {
   "fixtureVersion": 1,
-  "spec": "openspec/changes/xp-leveling/specs/progression/spec.md#unchanged-character-fields",
+  "spec": "openspec/specs/progression/spec.md#unchanged-character-fields",
   "cases": [
     {
       "id": "character-identity-and-stats-immutable",
