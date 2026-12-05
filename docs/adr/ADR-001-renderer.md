@@ -5,7 +5,7 @@
 - **Owner:** simulation-architect
 - **Jira:** SUF-19
 - **Supersedes:** none
-- **Related:** ADR-000 tooling bootstrap (boundary rules, §2.4 and §2.5), ADR-002 grid projection (open), ADR-003 persistence and desktop packaging (open), `docs/spikes/importer.md` (not written yet)
+- **Related:** ADR-000 tooling bootstrap (boundary rules, §2.4 and §2.5), ADR-002 grid projection (accepted, square orthogonal), ADR-003 persistence and desktop packaging (open), `docs/spikes/importer.md` (not written yet)
 
 ## 1. Context
 
@@ -15,7 +15,7 @@ The view has these jobs, taken from `.opencode/agents/view-developer.md` and the
 
 1. One canvas controller owns the grid. No per-cell React components; React gets coarse HUD snapshots only.
 2. Kernel events (move, cast, damage, AP/MP change, turn change) animate one after another, and the kernel state never changes from the view.
-3. Maps come from Tiled. LDtk has no isometric support, and ADR-002 has not chosen between orthogonal and diamond isometric.
+3. Maps come from Tiled. LDtk has no isometric support, and ADR-002 has chosen orthogonal for the MVP with diamond deferred (ADR-002 accepted, square orthogonal).
 4. Screen-to-grid picking goes through exactly one reversible coordinate transform, so the kernel only sees integer `(x, y)`.
 5. A toggleable debug overlay shows grid coordinates, the Supercover LoS trace, influence/threat heatmaps and AI leaf scores.
 6. One developer writes and maintains all of it.
@@ -106,7 +106,7 @@ R4 to R7 need measurement, so they are only evaluated once the spike or a later 
 
 - Display objects hold display properties only, so the rule "the view never owns game state" matches the library's model instead of fighting it.
 - The projection module is the only coordinate transform in the codebase, and it is pure TypeScript that tests without a canvas.
-- ADR-002 and ADR-003 stay open: projection lives in one view module, and the build runs in a browser or a WebView.
+- ADR-002 is accepted (grid projection, orthogonal square), ADR-003 is open: projection lives in one view module, and the build runs in a browser or a WebView.
 - No kernel tooling or lint rule changes. ADR-000 §2.5 already blocks `pixi.js`, `react` and `react-dom` in kernel source.
 
 **Negative / known gaps**

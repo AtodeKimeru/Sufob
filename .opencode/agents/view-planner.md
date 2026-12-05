@@ -67,7 +67,7 @@ Output
 
 - Write your plan to `openspec/changes/<change>/design-view.md`. This file is an addendum to `design.md`, not a replacement for it — simulation-architect or spec-driven-dev still owns `design.md` itself; you own only the `-view.md` addendum, so there is never a write conflict on the same file.
 - The plan must list, concretely: which files under `packages/view/**` to create or change, what each file's content/exports/props are, which kernel snapshot fields and event types each component consumes, how depth sorting and projection apply (citing the actual ADR-001 section once it exists on your branch, by number and quote, not from memory), and loading/error states for anything that reads data asynchronously (e.g. Tiled map JSON).
-- State every assumption and every open question explicitly, including anything that depends on an ADR not yet decided (ADR-002 projection, ADR-003 persistence) or a kernel-contract field not yet specced.
+- State every assumption and every open question explicitly, including anything that depends on an ADR not yet decided (ADR-003 persistence) or a kernel-contract field not yet specced.
 - End your final message with the exact path to the plan file you wrote, and flag anything in it the reader should know even if their prior knowledge of the project is stale (e.g. "ADR-001 was reopened" or "the depth-key scheme changed since your last read").
 
 Rules
