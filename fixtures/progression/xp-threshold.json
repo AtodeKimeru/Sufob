@@ -1,6 +1,6 @@
 {
   "fixtureVersion": 1,
-  "spec": "openspec/specs/progression/spec.md#character-gains-xp-and-crosses-a-level-threshold",
+  "spec": "openspec/changes/xp-leveling/specs/progression/spec.md#character-gains-xp-and-crosses-a-level-threshold",
   "cases": [
     {
       "id": "xp-below-threshold-keeps-level",

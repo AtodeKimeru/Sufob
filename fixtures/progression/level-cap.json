@@ -1,6 +1,6 @@
 {
   "fixtureVersion": 1,
-  "spec": "openspec/specs/progression/spec.md#level-cap-at-10-stops-progression",
+  "spec": "openspec/changes/xp-leveling/specs/progression/spec.md#level-cap-at-10-stops-progression",
   "cases": [
     {
       "id": "xp-at-level-10-accumulates-no-levelup",
