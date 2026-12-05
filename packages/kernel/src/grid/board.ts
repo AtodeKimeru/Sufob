@@ -11,7 +11,7 @@
  * deserialized board is unknown to the kernel and is not save-safe.
  */
 
-import { type Cell, cellIndex, type GridBounds } from './cell';
+import { type Cell, cellInBounds, cellIndex, type GridBounds } from './cell';
 import type { MapRules } from '../map/types';
 
 const MAX_DIMENSION = 256;
@@ -106,10 +106,10 @@ export function placeCombatant(
   if (combatantId === '') {
     return { ok: false, error: 'invalid-combatant-id' };
   }
-  const index = cellIndex(board.bounds, cell);
-  if (index === undefined) {
+  if (!cellInBounds(cell, board.bounds)) {
     return { ok: false, error: 'out-of-bounds' };
   }
+  const index = cellIndex(cell, board.bounds);
   if (state.collision[index] === 1) {
     return { ok: false, error: 'blocked-cell' };
   }
@@ -130,11 +130,10 @@ export function combatantAt(board: CombatBoard, cell: Cell): string | undefined 
   if (state === undefined) {
     return undefined;
   }
-  const index = cellIndex(board.bounds, cell);
-  if (index === undefined) {
+  if (!cellInBounds(cell, board.bounds)) {
     return undefined;
   }
-  return state.occupants[index];
+  return state.occupants[cellIndex(cell, board.bounds)];
 }
 
 /**

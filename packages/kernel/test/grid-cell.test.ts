@@ -1,24 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { cellIndex, type Cell, type GridBounds, isInBounds } from '../src/index';
+import { type Cell, cellInBounds, cellIndex, type GridBounds } from '../src/index';
 import type { Exit, MapClass, MapRules } from '../src/map/types';
 
 const fixture = await import('../../../fixtures/grid/board.json', {
   with: { type: 'json' },
 });
 
-describe('Grid model — cell, bounds, isInBounds, cellIndex (fixture cases)', () => {
+describe('Grid primitives (cellInBounds, cellIndex) (fixture cases)', () => {
   for (const c of fixture.default.cases) {
     it(c.id, () => {
       const bounds: GridBounds = c.input.bounds;
       const cell: Cell = c.input.cell;
 
-      const expected = c.expected as { isInBounds: boolean; cellIndex: number | null };
+      const expected = c.expected as { cellInBounds: boolean; cellIndex: number | null };
 
-      expect(isInBounds(bounds, cell)).toBe(expected.isInBounds);
-      if (expected.cellIndex === null) {
-        expect(cellIndex(bounds, cell)).toBeUndefined();
-      } else {
-        expect(cellIndex(bounds, cell)).toBe(expected.cellIndex);
+      expect(cellInBounds(cell, bounds)).toBe(expected.cellInBounds);
+      // `null` means not applicable (D4): cellIndex is unchecked and must not be
+      // called on an out-of-bounds cell.
+      if (typeof expected.cellIndex === 'number') {
+        expect(cellIndex(cell, bounds)).toBe(expected.cellIndex);
       }
     });
   }

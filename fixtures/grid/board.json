@@ -1,6 +1,6 @@
 {
   "fixtureVersion": 1,
-  "spec": "openspec/specs/kernel-contract/spec.md#grid-model-cell-gridbounds-isinbounds-cellindex",
+  "spec": "openspec/specs/grid/spec.md#cell-and-gridbounds-types",
   "cases": [
     {
       "id": "in-bounds-origin",
@@ -15,7 +15,7 @@
         }
       },
       "expected": {
-        "isInBounds": true,
+        "cellInBounds": true,
         "cellIndex": 0
       }
     },
@@ -32,7 +32,7 @@
         }
       },
       "expected": {
-        "isInBounds": true,
+        "cellInBounds": true,
         "cellIndex": 99
       }
     },
@@ -49,8 +49,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     },
     {
@@ -66,8 +65,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     },
     {
@@ -83,8 +81,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     },
     {
@@ -100,8 +97,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     },
     {
@@ -117,8 +113,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     },
     {
@@ -134,8 +129,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     },
     {
@@ -151,7 +145,7 @@
         }
       },
       "expected": {
-        "isInBounds": true,
+        "cellInBounds": true,
         "cellIndex": 0
       }
     },
@@ -168,7 +162,7 @@
         }
       },
       "expected": {
-        "isInBounds": true,
+        "cellInBounds": true,
         "cellIndex": 17
       }
     },
@@ -185,7 +179,7 @@
         }
       },
       "expected": {
-        "isInBounds": true,
+        "cellInBounds": true,
         "cellIndex": 55
       }
     },
@@ -202,7 +196,7 @@
         }
       },
       "expected": {
-        "isInBounds": true,
+        "cellInBounds": true,
         "cellIndex": 23
       }
     },
@@ -219,8 +213,7 @@
         }
       },
       "expected": {
-        "isInBounds": false,
-        "cellIndex": null
+        "cellInBounds": false
       }
     }
   ]

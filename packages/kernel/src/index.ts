@@ -6,8 +6,12 @@ export type { CharacterResult } from './character/character';
 export type { CharacterName } from './character/character';
 export type { Character } from './character/character';
 export type { SpellId } from './character/character';
-export { cellIndex, isInBounds } from './grid/cell';
-export type { Cell, GridBounds } from './grid/cell';
+
+// Grid primitives — ADR-002 §2.5 F2
+export type { Cell, GridBounds } from './grid';
+export { cellInBounds, cellIndex, neighbors, astar, reachable } from './grid';
+export type { GridRules, PathResult, ReachableResult } from './grid';
+
 export type { Exit, MapClass, MapRules } from './map/types';
 export { combatantAt, combatantsOnBoard, createCombatBoard, placeCombatant } from './grid/board';
 export type {
