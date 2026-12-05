@@ -17,7 +17,7 @@ Introduces three new grid modules under `packages/kernel/src/grid/`:
    - `cellIndex(cell, bounds)` — row-major storage index
    - `neighbors(cell)` — returns [N, E, S, W] in order
 
-2. **A* pathfinding** (`astar.ts`)
+2. _*A* pathfinding_* (`astar.ts`)
    - `GridRules` interface: bounds, collision layer, occupancy map
    - `astar(start, goal, rules)` — finds shortest path with Manhattan heuristic
    - `PathResult` tagged union: `{ ok: true; value: { path, cost } } | { ok: false; error }`
@@ -37,17 +37,21 @@ All types are readonly, immutable, deterministic, and never throw. All operation
 ## Impact
 
 **Code:**
+
 - `packages/kernel/src/grid/cell.ts`, `astar.ts`, `reachable.ts`, `index.ts` (404 lines)
 - `packages/kernel/src/index.ts` — added grid exports
 - `packages/kernel/test/grid.test.ts`, `grid-fixtures.ts` (589 lines)
 
 **APIs:**
+
 - Kernel exports: `Cell`, `GridBounds`, `cellInBounds`, `cellIndex`, `neighbors`, `GridRules`, `PathResult`, `astar`, `ReachableResult`, `reachable`
 
 **Tests:**
+
 - 32+ fixture-driven test cases covering clear paths, obstacles, bounds, occupancy, determinism, error handling
 
 **Out of Scope:**
+
 - Movement operations (`computeMovementRange`, `spendMpToMove`) — implemented in SUF-6, not here
 - Line-of-sight computation — ADR-002 F3 (Supercover LoS)
 - Map parsing and content registry — ADR-002 F4

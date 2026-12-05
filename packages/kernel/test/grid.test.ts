@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { cellInBounds, cellIndex, neighbors, astar, reachable } from '@sufob/kernel';
-import type { GridBounds, GridRules } from '@sufob/kernel';
+import { cellInBounds, cellIndex, neighbors, astar, reachable } from '../src/index';
+import type { GridBounds, GridRules } from '../src/index';
 
 describe('grid/cell', () => {
   describe('cellInBounds', () => {

@@ -104,6 +104,7 @@
 **Command:** `pnpm verify`
 
 **Expected output:**
+
 ```
  format:check    ✓ 0 issues found
  lint            ✓ 0 issues in grid source
@@ -222,6 +223,7 @@
     **Status:** ✅ READY
 
     Grid primitives exist at:
+
     - packages/kernel/src/grid/cell.ts
     - packages/kernel/src/grid/astar.ts
     - packages/kernel/src/grid/reachable.ts

@@ -29,6 +29,8 @@ function verifyCharacter(actual: Character, expected: Record<string, unknown>) {
   expect(actual.vitality).toBe(expected.vitality);
   expect(actual.maxHp).toBe(expected.maxHp);
   expect(actual.currentHp).toBe(expected.currentHp);
+  expect(actual.maxMp).toBe(expected.maxMp);
+  expect(actual.currentMp).toBe(expected.currentMp);
   expect(actual.spells).toEqual(expected.spells);
   expect(actual.equipment).toEqual(expected.equipment);
 }

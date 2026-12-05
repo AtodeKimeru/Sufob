@@ -1,0 +1,277 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#board-creation-createcombatboard",
+  "cases": [
+    {
+      "id": "valid-combat-3x3",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "collision": {
+          "length": 9,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": true,
+        "bounds": {
+          "width": 3,
+          "height": 3
+        },
+        "mapId": "arena-01"
+      }
+    },
+    {
+      "id": "valid-combat-non-square-keeps-mapid",
+      "input": {
+        "mapId": "arena-02",
+        "mapClass": "combat",
+        "width": 4,
+        "height": 2,
+        "collision": {
+          "length": 8,
+          "blocked": [0, 7]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "bounds": {
+          "width": 4,
+          "height": 2
+        },
+        "mapId": "arena-02"
+      }
+    },
+    {
+      "id": "valid-combat-max-256",
+      "input": {
+        "mapId": "arena-max",
+        "mapClass": "combat",
+        "width": 256,
+        "height": 1,
+        "collision": {
+          "length": 256,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": true,
+        "bounds": {
+          "width": 256,
+          "height": 1
+        },
+        "mapId": "arena-max"
+      }
+    },
+    {
+      "id": "reject-overworld-mapclass",
+      "input": {
+        "mapId": "town-01",
+        "mapClass": "overworld",
+        "width": 3,
+        "height": 3,
+        "collision": {
+          "length": 9,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-map-class"
+      }
+    },
+    {
+      "id": "reject-zero-width",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 0,
+        "height": 3,
+        "collision": {
+          "length": 0,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-zero-height",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 0,
+        "collision": {
+          "length": 0,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-non-integer-width",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3.5,
+        "height": 3,
+        "collision": {
+          "length": 9,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-non-integer-height",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 2,
+        "height": 2.5,
+        "collision": {
+          "length": 5,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-width-257",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 257,
+        "height": 3,
+        "collision": {
+          "length": 771,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-height-257",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 1,
+        "height": 257,
+        "collision": {
+          "length": 257,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-collision-length-mismatch",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "collision": {
+          "length": 8,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "collision-length-mismatch"
+      }
+    },
+    {
+      "id": "reject-map-class-before-dimensions",
+      "input": {
+        "mapId": "town-01",
+        "mapClass": "overworld",
+        "width": 0,
+        "height": 3,
+        "collision": {
+          "length": 5,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-map-class"
+      }
+    },
+    {
+      "id": "reject-dimensions-before-collision-length",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3.5,
+        "height": 2,
+        "collision": {
+          "length": 7,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "reject-dimensions-over-collision-mismatch",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 257,
+        "height": 1,
+        "collision": {
+          "length": 0,
+          "blocked": []
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "input-maprules-not-mutated",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "collision": {
+          "length": 9,
+          "blocked": [4]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "bounds": {
+          "width": 3,
+          "height": 3
+        },
+        "mapId": "arena-01"
+      }
+    }
+  ]
+}

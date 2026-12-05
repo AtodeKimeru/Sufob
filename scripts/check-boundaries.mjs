@@ -67,21 +67,30 @@ function runDomProbe() {
       composite: false,
       declaration: false,
       outDir: dir,
+      noEmit: true,
     },
     files: [path.basename(probeFile)],
     include: [],
-    noEmit: true,
   };
   fs.writeFileSync(probeFile, DOM_PROBE_SOURCE);
   fs.writeFileSync(path.join(dir, 'tsconfig.probe.json'), JSON.stringify(tsconfig, null, 2));
 
+  // Resolve the repo-local compiler; `tsc` is not on PATH outside pnpm scripts.
+  const tscBin = path.join(REPO_ROOT, 'node_modules/typescript/bin/tsc');
   let output;
   try {
-    execFileSync('tsc', ['--project', path.join(dir, 'tsconfig.probe.json'), '--pretty', 'false'], {
-      cwd: dir,
-      encoding: 'utf8',
-    });
+    execFileSync(
+      process.execPath,
+      [tscBin, '--project', path.join(dir, 'tsconfig.probe.json'), '--pretty', 'false'],
+      { cwd: dir, encoding: 'utf8' }
+    );
   } catch (err) {
+    if (typeof err.code === 'string') {
+      // Spawn failure (ENOENT, EACCES): the probe never ran, so it proves nothing.
+      exitCode = 2;
+      log(`DOM probe FAILED: broken probe, could not spawn tsc (${err.code}): ${err.message}`);
+      return;
+    }
     output = (err.stdout ? String(err.stdout) : '') + '\n' + (err.stderr ? String(err.stderr) : '');
   }
 
@@ -159,10 +168,10 @@ function headingDefined(file, headingSlug) {
   } catch {
     return false;
   }
-  const reqRe = new RegExp('^### Requirement: (.*)$', 'm');
-  let match;
-  while ((match = reqRe.exec(text)) !== null) {
-    if (slugify(match[1]) === headingSlug) {
+  // `g` is required by matchAll; a non-global exec loop never advances.
+  const reqRe = /^### Requirement: (.*)$/gm;
+  for (const match of text.matchAll(reqRe)) {
+    if (slugify(match[1].trim()) === headingSlug) {
       return true;
     }
   }

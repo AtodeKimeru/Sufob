@@ -8,5 +8,20 @@ export type { Character } from './character/character';
 export type { SpellId } from './character/character';
 
 // Grid primitives — ADR-002 §2.5 F2
-export { Cell, GridBounds, cellInBounds, cellIndex, neighbors, astar, reachable } from './grid';
+export type { Cell, GridBounds } from './grid';
+export { cellInBounds, cellIndex, neighbors, astar, reachable } from './grid';
 export type { GridRules, PathResult, ReachableResult } from './grid';
+
+// Movement (SUF-6)
+export { computeMovementRange, spendMpToMove } from './movement/movement';
+export type { MovementRangeResult, MoveResult, ReachableCell } from './movement/movement';
+export type { Exit, MapClass, MapRules } from './map/types';
+export { combatantAt, combatantsOnBoard, createCombatBoard, placeCombatant } from './grid/board';
+export type {
+  BoardCreationError,
+  CombatantOnBoard,
+  CombatBoard,
+  CombatBoardResult,
+  PlacementError,
+  PlacementResult,
+} from './grid/board';

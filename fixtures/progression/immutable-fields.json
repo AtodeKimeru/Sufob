@@ -17,6 +17,8 @@
           "vitality": 10,
           "maxHp": 10,
           "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
           "spells": ["spell-01"],
           "equipment": {
             "weapon": "sword-01"
@@ -38,6 +40,55 @@
           "vitality": 10,
           "maxHp": 10,
           "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-01"],
+          "equipment": {
+            "weapon": "sword-01"
+          }
+        }
+      }
+    },
+    {
+      "id": "mp-carried-over-without-level-up",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-01"],
+          "equipment": {
+            "weapon": "sword-01"
+          }
+        },
+        "xpAmount": 50
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 50,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
           "spells": ["spell-01"],
           "equipment": {
             "weapon": "sword-01"

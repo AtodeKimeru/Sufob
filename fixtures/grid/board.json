@@ -1,0 +1,220 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/grid/spec.md#cell-and-gridbounds-types",
+  "cases": [
+    {
+      "id": "in-bounds-origin",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "expected": {
+        "cellInBounds": true,
+        "cellIndex": 0
+      }
+    },
+    {
+      "id": "in-bounds-bottom-right-corner",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 9,
+          "y": 9
+        }
+      },
+      "expected": {
+        "cellInBounds": true,
+        "cellIndex": 99
+      }
+    },
+    {
+      "id": "oob-negative-x",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": -1,
+          "y": 0
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    },
+    {
+      "id": "oob-x-equals-width",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 10,
+          "y": 0
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    },
+    {
+      "id": "oob-negative-y",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 0,
+          "y": -1
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    },
+    {
+      "id": "oob-y-equals-height",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 0,
+          "y": 10
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    },
+    {
+      "id": "non-integer-x-rejected",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 2.5,
+          "y": 0
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    },
+    {
+      "id": "non-integer-y-rejected",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 0,
+          "y": 3.5
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    },
+    {
+      "id": "small-bounds-1x1",
+      "input": {
+        "bounds": {
+          "width": 1,
+          "height": 1
+        },
+        "cell": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "expected": {
+        "cellInBounds": true,
+        "cellIndex": 0
+      }
+    },
+    {
+      "id": "large-bounds-index-row-major",
+      "input": {
+        "bounds": {
+          "width": 5,
+          "height": 4
+        },
+        "cell": {
+          "x": 2,
+          "y": 3
+        }
+      },
+      "expected": {
+        "cellInBounds": true,
+        "cellIndex": 17
+      }
+    },
+    {
+      "id": "spec-in-bounds-5-5-in-10x10",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 5,
+          "y": 5
+        }
+      },
+      "expected": {
+        "cellInBounds": true,
+        "cellIndex": 55
+      }
+    },
+    {
+      "id": "spec-row-major-3-2-is-23",
+      "input": {
+        "bounds": {
+          "width": 10,
+          "height": 10
+        },
+        "cell": {
+          "x": 3,
+          "y": 2
+        }
+      },
+      "expected": {
+        "cellInBounds": true,
+        "cellIndex": 23
+      }
+    },
+    {
+      "id": "spec-oob-5-5-in-5x5",
+      "input": {
+        "bounds": {
+          "width": 5,
+          "height": 5
+        },
+        "cell": {
+          "x": 5,
+          "y": 5
+        }
+      },
+      "expected": {
+        "cellInBounds": false
+      }
+    }
+  ]
+}

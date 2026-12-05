@@ -22,10 +22,18 @@ export interface GridBounds {
 
 /**
  * Test if a cell is within the grid bounds.
- * Cell is valid if 0 <= x < width and 0 <= y < height.
+ * Cell is valid if both coordinates are integers and 0 <= x < width and
+ * 0 <= y < height. Non-integer coordinates are never in bounds.
  */
 export function cellInBounds(cell: Cell, bounds: GridBounds): boolean {
-  return cell.x >= 0 && cell.x < bounds.width && cell.y >= 0 && cell.y < bounds.height;
+  return (
+    Number.isInteger(cell.x) &&
+    Number.isInteger(cell.y) &&
+    cell.x >= 0 &&
+    cell.x < bounds.width &&
+    cell.y >= 0 &&
+    cell.y < bounds.height
+  );
 }
 
 /**

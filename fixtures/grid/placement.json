@@ -1,0 +1,580 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#validated-placement-placecombatant",
+  "cases": [
+    {
+      "id": "place-on-free-cell",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 1,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "resultAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          },
+          {
+            "cell": {
+              "x": 0,
+              "y": 0
+            },
+            "id": null
+          }
+        ],
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-out-of-bounds-x-equals-width",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 3,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "out-of-bounds",
+        "originalAt": []
+      }
+    },
+    {
+      "id": "reject-out-of-bounds-negative-y",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 0,
+            "y": -1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "out-of-bounds",
+        "originalAt": []
+      }
+    },
+    {
+      "id": "reject-collision-cell",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": [0]
+        },
+        "setup": [],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "blocked-cell",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 0,
+              "y": 0
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "place-next-to-collision-cell-succeeds",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": [0]
+        },
+        "setup": [],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 1,
+            "y": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "resultAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 0
+            },
+            "id": "combatant-1"
+          }
+        ],
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 0
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-occupied-cell",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-2",
+          "cell": {
+            "x": 1,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "occupied-cell",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-duplicate-combatant-id",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 2,
+            "y": 2
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "duplicate-combatant-id",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          },
+          {
+            "cell": {
+              "x": 2,
+              "y": 2
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-distinct-combatant-on-free-cell-succeeds",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-2",
+          "cell": {
+            "x": 2,
+            "y": 2
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "resultAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          },
+          {
+            "cell": {
+              "x": 2,
+              "y": 2
+            },
+            "id": "combatant-2"
+          }
+        ],
+        "originalAt": [
+          {
+            "cell": {
+              "x": 2,
+              "y": 2
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "never-overwrites-existing-occupant",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-2",
+          "cell": {
+            "x": 1,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "occupied-cell",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-unknown-board",
+      "input": {
+        "boardKind": "unknown",
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 1,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "unknown-board",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-unknown-board-before-empty-id",
+      "input": {
+        "boardKind": "unknown",
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "",
+          "cell": {
+            "x": 9,
+            "y": 9
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "unknown-board",
+        "originalAt": []
+      }
+    },
+    {
+      "id": "reject-empty-combatant-id",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "",
+          "cell": {
+            "x": 1,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-combatant-id",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-empty-id-before-bounds",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [],
+        "place": {
+          "id": "",
+          "cell": {
+            "x": 3,
+            "y": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-combatant-id",
+        "originalAt": []
+      }
+    },
+    {
+      "id": "reject-out-of-bounds-over-duplicate-id",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 3,
+            "y": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "out-of-bounds",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-blocked-cell-over-duplicate-id",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": [0]
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "blocked-cell",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          },
+          {
+            "cell": {
+              "x": 0,
+              "y": 0
+            },
+            "id": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "reject-occupied-cell-over-duplicate-id",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ],
+        "place": {
+          "id": "combatant-1",
+          "cell": {
+            "x": 1,
+            "y": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "occupied-cell",
+        "originalAt": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          }
+        ]
+      }
+    }
+  ]
+}

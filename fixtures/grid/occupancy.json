@@ -1,0 +1,302 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#occupancy-queries-and-determinism-combatantat-combatantsonboard",
+  "cases": [
+    {
+      "id": "combatant-at-occupied-cell",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 2,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "expected": {
+        "at": [
+          {
+            "cell": {
+              "x": 2,
+              "y": 1
+            },
+            "id": "combatant-1"
+          }
+        ],
+        "onBoard": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 2,
+              "y": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "combatant-at-free-cell-undefined",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "expected": {
+        "at": [
+          {
+            "cell": {
+              "x": 0,
+              "y": 0
+            },
+            "id": null
+          },
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": "combatant-1"
+          }
+        ],
+        "onBoard": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "combatant-at-out-of-bounds-undefined",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": []
+      },
+      "expected": {
+        "at": [
+          {
+            "cell": {
+              "x": 5,
+              "y": 5
+            },
+            "id": null
+          },
+          {
+            "cell": {
+              "x": -1,
+              "y": 0
+            },
+            "id": null
+          }
+        ],
+        "onBoard": []
+      }
+    },
+    {
+      "id": "on-board-sorted-by-y-then-x-not-placement-order",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-a",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "combatant-b",
+            "cell": {
+              "x": 1,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "at": [],
+        "onBoard": [
+          {
+            "id": "combatant-b",
+            "cell": {
+              "x": 1,
+              "y": 0
+            }
+          },
+          {
+            "id": "combatant-a",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "on-board-same-row-sorted-by-x",
+      "input": {
+        "map": {
+          "width": 4,
+          "height": 2,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-z",
+            "cell": {
+              "x": 3,
+              "y": 1
+            }
+          },
+          {
+            "id": "combatant-y",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "combatant-x",
+            "cell": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "at": [],
+        "onBoard": [
+          {
+            "id": "combatant-x",
+            "cell": {
+              "x": 2,
+              "y": 0
+            }
+          },
+          {
+            "id": "combatant-y",
+            "cell": {
+              "x": 0,
+              "y": 1
+            }
+          },
+          {
+            "id": "combatant-z",
+            "cell": {
+              "x": 3,
+              "y": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-board-queries-empty",
+      "input": {
+        "boardKind": "unknown",
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        ]
+      },
+      "expected": {
+        "at": [
+          {
+            "cell": {
+              "x": 1,
+              "y": 1
+            },
+            "id": null
+          }
+        ],
+        "onBoard": []
+      }
+    },
+    {
+      "id": "on-board-repeat-call-identical",
+      "input": {
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": []
+        },
+        "setup": [
+          {
+            "id": "combatant-2",
+            "cell": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "at": [],
+        "onBoard": [
+          {
+            "id": "combatant-1",
+            "cell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "id": "combatant-2",
+            "cell": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
