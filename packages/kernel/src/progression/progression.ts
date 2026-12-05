@@ -1,0 +1,122 @@
+/**
+ * Character progression rules: XP accumulation, level thresholds, and stat points.
+ *
+ * Provides a pure, deterministic operation to award XP to a character, handling
+ * level-ups, stat point grants, and the level cap. Never throws; all invalid inputs
+ * return a rejection result.
+ */
+
+import type { Character, CharacterResult } from '../character/character';
+
+const STAT_POINTS_PER_LEVEL = 5;
+const MAX_LEVEL = 10;
+const MAX_SAFE_INTEGER = 2 ** 53 - 1;
+
+/**
+ * Calculates the XP threshold for reaching the given level.
+ * Threshold = 100 × level
+ */
+function getThresholdForLevel(level: number): number {
+  return 100 * level;
+}
+
+/**
+ * Validates that the XP amount is a positive, finite, safe integer.
+ *
+ * Returns an error message if invalid, or null if valid.
+ */
+function validateXpAmount(xp: unknown): string | null {
+  // Check if it's a number
+  if (typeof xp !== 'number') {
+    return 'XP amount must be a finite integer';
+  }
+
+  // Check for NaN or Infinity
+  if (!isFinite(xp)) {
+    return 'XP amount must be a finite integer';
+  }
+
+  // Check if it's an integer
+  if (!Number.isInteger(xp)) {
+    return 'XP amount must be an integer';
+  }
+
+  // Check if it's positive
+  if (xp <= 0) {
+    return 'XP amount must be positive';
+  }
+
+  // Check if it's a safe integer
+  if (!Number.isSafeInteger(xp)) {
+    return 'XP amount must be a safe integer';
+  }
+
+  return null;
+}
+
+/**
+ * Awards XP to a character, handling level-ups and stat points.
+ *
+ * Returns `{ ok: true, value: updatedCharacter }` on success, or
+ * `{ ok: false, error: string }` on rejection. Never throws.
+ *
+ * Rules:
+ * - XP must be a positive, finite, safe integer
+ * - Threshold for next level = 100 × current level
+ * - Each level-up grants 5 stat points (added to availableStatPoints)
+ * - Max level is 10; XP at level 10 accumulates but does not grant levels or stat points
+ * - Experience can accumulate up to Number.MAX_SAFE_INTEGER
+ * - All character fields except level, experience, and availableStatPoints are preserved
+ */
+export function awardXp(character: Character, xp: unknown): CharacterResult {
+  // Validate XP amount
+  const validationError = validateXpAmount(xp);
+  if (validationError) {
+    return { ok: false, error: validationError };
+  }
+
+  const xpAmount = xp as number;
+
+  // Check if adding XP would exceed safe integer limit
+  if (character.experience > MAX_SAFE_INTEGER - xpAmount) {
+    return { ok: false, error: 'Experience would exceed safe integer limit' };
+  }
+
+  let level = character.level;
+  let experience = character.experience + xpAmount;
+  let availableStatPoints = character.availableStatPoints;
+
+  // Process level-ups while at or below max level
+  while (level < MAX_LEVEL) {
+    const threshold = getThresholdForLevel(level);
+
+    if (experience >= threshold) {
+      // Level up: subtract threshold from experience, increase level, grant stat points
+      experience -= threshold;
+      level += 1;
+      availableStatPoints += STAT_POINTS_PER_LEVEL;
+    } else {
+      // Not enough XP for next level, stop processing
+      break;
+    }
+  }
+
+  // Create updated character (immutable)
+  const updatedCharacter: Character = {
+    id: character.id,
+    name: character.name,
+    level,
+    experience,
+    availableStatPoints,
+    attack: character.attack,
+    defense: character.defense,
+    speed: character.speed,
+    vitality: character.vitality,
+    maxHp: character.maxHp,
+    currentHp: character.currentHp,
+    spells: character.spells,
+    equipment: character.equipment,
+  };
+
+  return { ok: true, value: updatedCharacter };
+}

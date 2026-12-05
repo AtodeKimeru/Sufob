@@ -1,0 +1,201 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#character-gains-xp-and-crosses-a-level-threshold",
+  "cases": [
+    {
+      "id": "xp-below-threshold-keeps-level",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 50
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 50,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "xp-reaching-exact-threshold-triggers-levelup",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 100
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 0,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "xp-exceeding-threshold-carries-over",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 150
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 50,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "one-award-crosses-multiple-levels",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 400
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 100,
+          "availableStatPoints": 10,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "stat-points-add-to-existing",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 50,
+          "availableStatPoints": 3,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 150
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 0,
+          "availableStatPoints": 8,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    }
+  ]
+}
