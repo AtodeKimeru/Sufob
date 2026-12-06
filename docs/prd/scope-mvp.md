@@ -36,9 +36,9 @@ A solo player who wants a self-contained, screen-based tactical turn‑based RPG
 
 ### Edge Cases & Open Questions (Resolve Before Locking Implementation)
 
-- **Exact tech stack:** Not yet decided. Candidates (browser‑native TypeScript with Phaser 4 or PixiJS v8 + React HUD overlay; optional Tauri v2 desktop wrapper) are under evaluation. No renderer, framework, or packaging choice is treated as a settled fact in this document.
+- **Exact tech stack:** Decided (ADR-001, accepted 2026-12-04; ADR-002, accepted 2026-12-04/05). Renderer: PixiJS v8 with an HTML/CSS/React HUD overlay. Desktop wrapper (ADR-003) remains open. No renderer or framework choice remains open for the MVP view layer.
 - **Save / persistence mechanism:** Not yet decided. Options include browser localStorage, IndexedDB, or local file saves via a Tauri Rust capability layer. The contract is "local, single‑player save files"; the implementation is open.
-- **Combat grid geometry:** Not yet decided. Orthogonal square grid, isometric diamond grid, or hexagonal grid are candidates. Grid geometry directly affects map tooling (Tiled vs LDtk), pathfinding, and line‑of‑sight (Supercover LoS) implementation; must be chosen before map/art tooling is committed.
+- **Combat grid geometry:** Decided (ADR-002, accepted 2026-12-04/05). MVP: orthogonal square grid (integer `(x, y)` cells, origin top-left, x east, y south, row-major storage index, 4-way movement, Manhattan heuristic, step cost 1 MP). Diamond isometric is deferred. The decision is now locked before map/art tooling is committed. Grid geometry directly affects map tooling (Tiled vs LDtk), pathfinding, and line‑of‑sight (Supercover LoS) implementation; implementation follows the locked decision.
 - **Map transition semantics:** Screen‑to‑screen zone connections (DOFUS‑style) vs seamless open‑world movement. MVP assumes connected screen/zone maps with explicit transitions; the exact transition UI and loading behavior are open.
 - **Monster group spawning and encounter triggers:** Visible overworld monsters initiate combat on contact or proximity; spawn rules, respawn timers, and group composition are not yet specified and require design validation.
 - **Progression curve:** XP per level, stat‑point allocation per level, spell‑unlock levels, and equipment stat budgets are open design parameters requiring balance tuning via headless simulation tests.
@@ -75,11 +75,11 @@ These are nice‑to‑have candidates. Each is challenged against scope creep an
 
 ## 4. Assumptions & Open Questions Register
 
-The following items are explicitly **not settled facts**. They must be resolved during technical discovery before implementation details are locked:
+The following items are explicitly **not settled facts**, except where a decision is recorded under each item. Items still open must be resolved during technical discovery before implementation details are locked:
 
-1. **Tech stack:** Renderer (Phaser 4 vs PixiJS v8), HUD overlay (HTML/CSS/React), optional desktop wrapper (Tauri v2 vs Electron vs none). Decision pending benchmarking and spike findings.
+1. **Tech stack:** Decided (ADR-001, accepted 2026-12-04; ADR-002, accepted 2026-12-04/05). Renderer: PixiJS v8, HUD overlay: HTML/CSS/React. Optional desktop wrapper: ADR-003 (open). Decision made on qualitative grounds; benchmarking and spike findings (ADR-001 F1/F6) are pending validation.
 2. **Save / persistence:** Browser localStorage, IndexedDB, or local file via wrapper capability layer. Contract: local, single‑player save files; mechanism TBD.
-3. **Combat grid geometry:** Square orthogonal, isometric diamond, or hexagonal. Affects map tooling, pathfinding, and LoS. TBD before map/art commitment.
+3. **Combat grid geometry:** Decided (ADR-002, accepted 2026-12-04/05). MVP: square orthogonal. Affects map tooling, pathfinding, and LoS; decision locked before map/art commitment; diamond isometric deferred.
 4. **Map transition semantics:** Screen/zone transitions with explicit loading vs seamless movement. MVP assumes zone‑based transitions; UI details TBD.
 5. **Monster spawning & encounter triggers:** Spawn rules, respawn, group composition, and trigger distance TBD.
 6. **Progression curve:** XP per level, stat points per level, spell unlock levels, equipment stat budgets TBD; validated via headless simulation tests, not player data.
