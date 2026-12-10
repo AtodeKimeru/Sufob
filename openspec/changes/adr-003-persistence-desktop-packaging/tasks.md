@@ -34,7 +34,7 @@ Change: `adr-003-persistence-desktop-packaging` (SUF-22). Docs-only: `.openspec.
 
 ## 5. Adversarial review
 
-- [ ] 5.1 spec-driven-dev launches adversarial-reviewer with the commit range and the change name. The review must check:
+- [x] 5.1 spec-driven-dev launches adversarial-reviewer with the commit range and the change name. The review must check:
   - the ADR against ADR-000 §2.5 and §2.8, ADR-001 §2.5 and R8, and ADR-002 D7;
   - that the ADR matches `design.md`;
   - two browser claims against current documentation: Safari's 7-day eviction of script-writable storage (D1, D6), and support for IndexedDB `durability: "strict"` (D1).
