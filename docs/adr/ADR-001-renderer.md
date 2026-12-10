@@ -5,11 +5,11 @@
 - **Owner:** simulation-architect
 - **Jira:** SUF-19
 - **Supersedes:** none
-- **Related:** ADR-000 tooling bootstrap (boundary rules, §2.4 and §2.5), ADR-002 grid projection (accepted, square orthogonal), ADR-003 persistence and desktop packaging (open), `docs/spikes/importer.md` (not written yet)
+- **Related:** ADR-000 tooling bootstrap (boundary rules, §2.4 and §2.5), ADR-002 grid projection (accepted, square orthogonal), ADR-003 persistence and desktop packaging (accepted, IndexedDB, browser-only MVP, desktop wrapper deferred)
 
 ## 1. Context
 
-SUFOB keeps every game rule in `@sufob/kernel`, a pure-TypeScript simulation behind a command/event boundary (`docs/prd/_sufob.md`, ADR-000). The view layer renders kernel snapshots, plays kernel events back in order, and turns user gestures into typed Commands. ADR-001 (renderer, PixiJS v8 + React HUD) is accepted; ADR-002 (projection, orthogonal) is accepted; ADR-003 (persistence) is open. The renderer choice is PixiJS v8.
+SUFOB keeps every game rule in `@sufob/kernel`, a pure-TypeScript simulation behind a command/event boundary (`docs/prd/_sufob.md`, ADR-000). The view layer renders kernel snapshots, plays kernel events back in order, and turns user gestures into typed Commands. ADR-001 (renderer, PixiJS v8 + React HUD) is accepted; ADR-002 (projection, orthogonal) is accepted; ADR-003 (persistence) is accepted: saves use IndexedDB, the MVP ships browser-only, and the desktop wrapper is deferred to a later ADR. The renderer choice is PixiJS v8.
 
 The view has these jobs, taken from `.opencode/agents/view-developer.md` and the project's hard rules:
 
@@ -73,7 +73,7 @@ These rules hold for `packages/view` from its first commit:
 
 ### 2.5 Compatibility with ADR-003 (persistence and packaging)
 
-PixiJS and React run in any modern browser and in a WebView. A Tauri v2 or Electron wrapper loads the same Vite build, so ADR-003 can choose either wrapper or none. Persistence (localStorage, IndexedDB or a wrapper file API) sits behind a save port outside the renderer and is not affected by this decision.
+PixiJS and React run in any modern browser and in a WebView. A Tauri v2 or Electron wrapper can load the same Vite build. ADR-003 ships the MVP browser-only and leaves the choice of wrapper to a later ADR. Persistence (localStorage, IndexedDB or a wrapper file API) sits behind a save port outside the renderer and is not affected by this decision.
 
 ### 2.6 Reopen conditions
 
@@ -86,7 +86,7 @@ The decision goes back to simulation-architect for review if the validation spik
 - **R5, frame time.** Median frame time exceeds 16.7 ms on the development machine, idle on a 20 × 20 grid with 30 animated sprites, depth sorting active (R2) and the debug overlay on. _Basis:_ 16.7 ms is one frame at 60 Hz. The grid and sprite counts are a judgment call, sized above a DOFUS-style combat map. Any cost from `sortChildren` is measured here, not asserted separately.
 - **R6, cold load.** Cold load of the spike page from `vite preview` on the development machine takes more than 2 s to the first rendered frame. _Basis:_ judgment call. A local load slower than this points to a packaging or asset problem worth reviewing before content grows.
 - **R7, glue size.** Hand-written renderer glue (playback, easing helper, tile drawer, camera), excluding tests and the projection module, exceeds 800 lines of TypeScript before the first combat slice ships. _Basis:_ judgment call. It approximates the point where Phaser's built-ins would have saved more than they cost in framework discipline.
-- **R8, wrapper support.** PixiJS fails to initialise WebGL inside the desktop wrapper ADR-003 chooses, on any target platform. _Basis:_ capability check, pass or fail.
+- **R8, wrapper support.** PixiJS fails to initialise WebGL inside the desktop wrapper chosen by the later wrapper ADR, on any target platform. R8 is not applicable until that ADR exists, because ADR-003 defers the wrapper. That ADR evaluates R8 and records the result. _Basis:_ capability check, pass or fail.
 
 R4 to R7 need measurement, so they are only evaluated once the spike or a later slice produces numbers on a named machine. A threshold that turns out to be badly calibrated is itself a reason to amend this table, through review, rather than to ignore it.
 
@@ -106,7 +106,7 @@ R4 to R7 need measurement, so they are only evaluated once the spike or a later 
 
 - Display objects hold display properties only, so the rule "the view never owns game state" matches the library's model instead of fighting it.
 - The projection module is the only coordinate transform in the codebase, and it is pure TypeScript that tests without a canvas.
-- ADR-002 is accepted (grid projection, orthogonal square), ADR-003 is open: projection lives in one view module, and the build runs in a browser or a WebView.
+- ADR-002 is accepted (grid projection, orthogonal square), and ADR-003 is accepted (IndexedDB, browser-only MVP): projection lives in one view module, and the build runs in a browser. A WebView build waits for the later wrapper ADR.
 - No kernel tooling or lint rule changes. ADR-000 §2.5 already blocks `pixi.js`, `react` and `react-dom` in kernel source.
 
 **Negative / known gaps**

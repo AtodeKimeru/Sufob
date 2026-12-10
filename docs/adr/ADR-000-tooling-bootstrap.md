@@ -5,7 +5,7 @@
 - **Owner:** simulation-architect
 - **Records commits:** `7dc37fb` (workspace bootstrap), `3c191a6` (install, OpenSpec init), `21e3565` (kernel scaffold, typecheck), `b851e35` (ESLint), `231fecb` (Vitest, first fixture), `0d8c440` (Prettier), `0a3270c` (boundary probes, `.nvmrc`, README), `ab21199..0fb5339` (re-audit text fixes)
 - **Supersedes:** none
-- **Related:** ADR-001 renderer (accepted, PixiJS v8), ADR-002 grid projection (accepted, square orthogonal), ADR-003 persistence and desktop packaging (open)
+- **Related:** ADR-001 renderer (accepted, PixiJS v8), ADR-002 grid projection (accepted, square orthogonal), ADR-003 persistence and desktop packaging (accepted, IndexedDB, browser-only MVP, desktop wrapper deferred)
 
 ## 1. Context
 
