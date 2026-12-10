@@ -29,7 +29,7 @@ alwaysApply: true
 For detailed standards and guidelines specific to different areas of the project, refer to:
 
 - [Backend Standards](./docs/backend-standards.md) - API development, database patterns, testing, security and backend best practices
-- Frontend Standards - not written yet. The view layer standards land with ADR-001 (renderer choice); until then no frontend standards document exists and none should be linked.
+- [Frontend Standards](./docs/frontend-standards.md) - View layer standards from ADR-001 (renderer, PixiJS v8 + React HUD) and ADR-002 (grid projection, orthogonal square grid).
 - [Documentation Standards](./docs/documentation-standards.md) - Technical documentation structure, formatting, and maintenance guidelines, including AI standards like this document
 - [OpenSpec Tasks Mandatory Steps](./docs/openspec-tasks-mandatory-steps.md) - Required checklist and execution rules when creating or updating OpenSpec `tasks.md` files
 
