@@ -52,7 +52,7 @@ export type StateProjection = {
   boardOccupants?: Array<{ id: string; cell: Cell }>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   result?: any;
-};
+} & ({ ok: true; activeId: string } | { ok: false });
 
 export function buildCharacter(id: string, currentHp: number, currentMp: number): Character {
   return {
