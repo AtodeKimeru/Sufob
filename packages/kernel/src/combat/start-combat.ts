@@ -13,7 +13,7 @@
 
 import { createCombatBoard, placeCombatant } from '../grid/board';
 import { buildTurnOrder } from './turn-order';
-import type { Combatant, CombatState, StartCombatResult } from './types';
+import type { Combatant, CombatState, StartCombatInput, StartCombatResult } from './types';
 import { BASE_AP, BASE_MP } from './types';
 
 /**
