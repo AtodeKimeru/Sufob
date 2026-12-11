@@ -24,7 +24,7 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['.opencode/**', 'node_modules/**', 'dist/**', 'openspec/**'],
+    ignores: ['.opencode/**', 'node_modules/**', '**/dist/**', 'openspec/**'],
   },
   ...tseslint.configs.recommended,
 
