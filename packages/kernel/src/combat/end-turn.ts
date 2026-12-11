@@ -59,7 +59,7 @@ function findNextLiving(
   let steps = 0;
   const maxSteps = len - 1;
 
-  while (steps <= maxSteps) {
+  while (steps < maxSteps) {
     index = (index + 1) % len;
     if (index === 0) {
       wrapped = true;

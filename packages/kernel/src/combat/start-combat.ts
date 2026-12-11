@@ -31,41 +31,39 @@ import { BASE_AP, BASE_MP } from './types';
 export function startCombat(input: StartCombatInput): StartCombatResult {
   const { mapRules, player, enemies } = input;
 
-  // Step 1: Check player empty id
-  if (player.character.id === '') {
-    return { ok: false, error: 'invalid-combatant-id' };
-  }
-
-  // Step 2: Check player defeated
-  if (player.character.currentHp <= 0) {
-    return { ok: false, error: 'player-defeated' };
-  }
-
-  // Step 3: Check no-enemies
+  // Step 1: Check no-enemies
   if (enemies.length === 0) {
     return { ok: false, error: 'no-enemies' };
   }
 
-  // Step 4: Check enemy empty ids
+  // Step 2: Check invalid-combatant-id (empty player id OR any enemy id empty)
+  if (player.character.id === '') {
+    return { ok: false, error: 'invalid-combatant-id' };
+  }
   if (enemies.some((e) => e.character.id === '')) {
     return { ok: false, error: 'invalid-combatant-id' };
   }
 
-  // Step 5: Check duplicate ids
+  // Step 3: Check duplicate-combatant-id
   const allIds = [player.character.id, ...enemies.map((e) => e.character.id)];
   const idSet = new Set(allIds);
   if (idSet.size !== allIds.length) {
     return { ok: false, error: 'duplicate-combatant-id' };
   }
 
-  // Step 6: Create the board
+  // Step 4: Check player-defeated
+  if (player.character.currentHp <= 0) {
+    return { ok: false, error: 'player-defeated' };
+  }
+
+  // Step 5: Create the board
   const boardResult = createCombatBoard(mapRules);
   if (!boardResult.ok) {
     return { ok: false, error: boardResult.error };
   }
   const board = boardResult.value;
 
-  // Step 7: Place the player
+  // Step 6: Place the player
   const playerPlacement = placeCombatant(board, player.character.id, player.cell);
   if (!playerPlacement.ok) {
     const error = playerPlacement.error as Exclude<PlacementError, 'unknown-board'>;
@@ -73,12 +71,12 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   }
   const boardAfterPlayer = playerPlacement.value;
 
-  // Step 8: Sort enemies by id for placement
+  // Step 7: Sort enemies by id for placement
   const enemiesSorted = [...enemies].sort((a, b) =>
     a.character.id < b.character.id ? -1 : a.character.id > b.character.id ? 1 : 0
   );
 
-  // Step 8 continued: Place each enemy
+  // Step 7 continued: Place each enemy
   let currentBoard = boardAfterPlayer;
   for (const enemy of enemiesSorted) {
     const enemyResult = placeCombatant(currentBoard, enemy.character.id, enemy.cell);
