@@ -29,9 +29,11 @@ describe('Turn advance — endTurn (fixture cases)', () => {
       if (c.prelude) {
         try {
           state = Harness.applyPrelude(state, c.prelude);
-        } catch (err) {
+        } catch (
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          preludeError = err as any;
+          err: any
+        ) {
+          preludeError = err;
         }
       }
 
@@ -42,9 +44,11 @@ describe('Turn advance — endTurn (fixture cases)', () => {
         try {
           const actionResult = Harness.runAction(state, c.action, c.input);
           state = actionResult.ok ? actionResult.value : actionResult;
-        } catch (err) {
+        } catch (
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          actionError = err as any;
+          err: any
+        ) {
+          actionError = err;
         }
       }
 

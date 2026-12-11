@@ -14,10 +14,8 @@ export type EndTurnResult =
   | { readonly ok: true; readonly value: CombatState }
   | { readonly ok: false; readonly error: EndTurnError };
 
-function isValidCombatState(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  state: any
-): state is CombatState {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function isValidCombatState(state: any): state is CombatState {
   return (
     state &&
     typeof state === 'object' &&
@@ -27,8 +25,7 @@ function isValidCombatState(
     Array.isArray(state.combatants) &&
     state.activeIndex >= 0 &&
     state.activeIndex < state.turnOrder.length &&
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    state.turnOrder.every((id: string) => state.combatants.some((c: any) => c.id === id))
+    state.turnOrder.every((id: string) => state.combatants.some((c: Combatant) => c.id === id))
   );
 }
 

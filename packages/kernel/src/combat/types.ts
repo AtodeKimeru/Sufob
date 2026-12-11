@@ -48,3 +48,15 @@ export type StartCombatError =
 export type StartCombatResult =
   | { readonly ok: true; readonly value: CombatState }
   | { readonly ok: false; readonly error: StartCombatError };
+
+export type EndTurnError = 'no-living-combatant' | 'invalid-combat-state';
+
+export type EndTurnResult =
+  | { readonly ok: true; readonly value: CombatState }
+  | { readonly ok: false; readonly error: EndTurnError };
+
+export type GetActiveCombatantError = 'invalid-combat-state';
+
+export type GetActiveCombatantResult =
+  | { readonly ok: true; readonly value: Combatant }
+  | { readonly ok: false; readonly error: GetActiveCombatantError };
