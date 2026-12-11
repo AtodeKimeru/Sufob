@@ -7,7 +7,7 @@ describe('Combatant shape (fixture cases)', () => {
   for (const c of (fixture as any).cases) {
     it(c.id, () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let stateResult = Harness.runAction(null, { op: 'start' }, c.input) as any;
+      const stateResult = Harness.runAction(null, { op: 'start' }, c.input) as any;
       if (!stateResult.ok) throw new Error('Start failed');
 
       let state = stateResult.value;

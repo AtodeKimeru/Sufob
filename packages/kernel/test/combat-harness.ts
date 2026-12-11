@@ -104,7 +104,6 @@ export function buildMapRules(spec: FixtureMap): MapRules {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isCombatState(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: any
@@ -244,18 +243,21 @@ export function applyPrelude(
         ...(anyOp.activeIndex !== undefined ? { activeIndex: anyOp.activeIndex } : {}),
         ...(anyOp.turnOrder !== undefined ? { turnOrder: anyOp.turnOrder } : {}),
         combatants: anyOp.id
-          ? current.combatants.map((c: any) => {
-              if (c.id !== anyOp.id) return c;
-              return {
-                ...c,
-                currentAp: anyOp.currentAp ?? c.currentAp,
-                currentMp: anyOp.currentMp ?? c.currentMp,
-                character: {
-                  ...c.character,
-                  currentHp: anyOp.currentHp ?? c.character.currentHp,
-                },
-              };
-            })
+          ? current.combatants.map(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (c: any) => {
+                if (c.id !== anyOp.id) return c;
+                return {
+                  ...c,
+                  currentAp: anyOp.currentAp ?? c.currentAp,
+                  currentMp: anyOp.currentMp ?? c.currentMp,
+                  character: {
+                    ...c.character,
+                    currentHp: anyOp.currentHp ?? c.character.currentHp,
+                  },
+                };
+              }
+            )
           : current.combatants,
       };
     }

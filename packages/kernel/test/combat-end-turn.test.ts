@@ -29,8 +29,9 @@ describe('Turn advance — endTurn (fixture cases)', () => {
       if (c.prelude) {
         try {
           state = Harness.applyPrelude(state, c.prelude);
-        } catch (err: any) {
-          preludeError = err;
+        } catch (err) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          preludeError = err as any;
         }
       }
 
@@ -41,12 +42,14 @@ describe('Turn advance — endTurn (fixture cases)', () => {
         try {
           const actionResult = Harness.runAction(state, c.action, c.input);
           state = actionResult.ok ? actionResult.value : actionResult;
-        } catch (err: any) {
-          actionError = err;
+        } catch (err) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          actionError = err as any;
         }
       }
 
       // Determine final projection
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let projection: any;
       if (actionError) {
         projection = { ok: false, error: actionError.message };
@@ -61,9 +64,11 @@ describe('Turn advance — endTurn (fixture cases)', () => {
 
       // inputPreserved sentinel: verify immutability of the state before endTurn call
       if (c.expected.inputPreserved !== undefined) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const before = state as any;
         const snapshotRound = before.round;
         const activeId = before.turnOrder[before.activeIndex];
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const activeCombatant = before.combatants.find((c: any) => c.id === activeId);
         const snapshotAp = activeCombatant.currentAp;
         const snapshotMp = activeCombatant.currentMp;
@@ -74,7 +79,9 @@ describe('Turn advance — endTurn (fixture cases)', () => {
         }
 
         expect(before.round).toBe(snapshotRound);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect(before.combatants.find((c: any) => c.id === activeId).currentAp).toBe(snapshotAp);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect(before.combatants.find((c: any) => c.id === activeId).currentMp).toBe(snapshotMp);
         return;
       }
