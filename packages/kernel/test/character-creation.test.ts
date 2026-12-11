@@ -27,7 +27,7 @@ describe('Character creation (fixture cases)', () => {
           expect(result.value.maxHp).toBe(10);
           expect(result.value.currentHp).toBe(10);
           expect(result.value.availableStatPoints).toBe(0);
-          expect(result.value.spells).toEqual([]);
+          expect(result.value.spells).toEqual(['spell-strike']);
           expect(result.value.equipment).toEqual({});
         }
       } else {

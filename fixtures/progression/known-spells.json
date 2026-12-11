@@ -1,0 +1,170 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#known-spells-are-queried-in-catalog-order",
+  "cases": [
+    {
+      "id": "query-returns-catalog-order-with-id-name-and-apcost",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 5,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-shove", "spell-strike", "spell-mend"],
+          "equipment": {}
+        }
+      },
+      "expected": {
+        "knownSpells": [
+          {
+            "id": "spell-strike",
+            "name": "Strike",
+            "apCost": 3
+          },
+          {
+            "id": "spell-mend",
+            "name": "Mend",
+            "apCost": 4
+          },
+          {
+            "id": "spell-shove",
+            "name": "Shove",
+            "apCost": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "query-ignores-ids-absent-from-the-catalog",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike", "spell-unknown", "spell-spark"],
+          "equipment": {}
+        }
+      },
+      "expected": {
+        "knownSpells": [
+          {
+            "id": "spell-strike",
+            "name": "Strike",
+            "apCost": 3
+          },
+          {
+            "id": "spell-spark",
+            "name": "Spark",
+            "apCost": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "query-returns-empty-array-when-no-catalog-spell-is-known",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {}
+        }
+      },
+      "expected": {
+        "knownSpells": []
+      }
+    },
+    {
+      "id": "duplicate-known-ids-yield-one-entry",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 5,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-mend", "spell-mend"],
+          "equipment": {}
+        }
+      },
+      "expected": {
+        "knownSpells": [
+          {
+            "id": "spell-mend",
+            "name": "Mend",
+            "apCost": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "query-does-not-filter-by-character-level",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-burst"],
+          "equipment": {}
+        }
+      },
+      "expected": {
+        "knownSpells": [
+          {
+            "id": "spell-burst",
+            "name": "Burst",
+            "apCost": 4
+          }
+        ]
+      }
+    }
+  ]
+}

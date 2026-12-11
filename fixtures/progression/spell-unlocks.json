@@ -1,0 +1,307 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#level-up-unlocks-spells-from-the-catalog",
+  "cases": [
+    {
+      "id": "exact-threshold-award-unlocks-the-crossed-spell",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {}
+        },
+        "xpAmount": 200
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 0,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike", "spell-spark"],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "multi-level-award-unlocks-every-crossed-spell",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {}
+        },
+        "xpAmount": 1000
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 5,
+          "experience": 0,
+          "availableStatPoints": 20,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike", "spell-spark", "spell-mend"],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "one-award-appends-all-crossed-spells-in-catalog-order",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {}
+        },
+        "xpAmount": 3600
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 9,
+          "experience": 0,
+          "availableStatPoints": 40,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike", "spell-spark", "spell-mend", "spell-shove", "spell-burst"],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "already-known-spell-is-not-duplicated",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike", "spell-spark"],
+          "equipment": {}
+        },
+        "xpAmount": 200
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 0,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike", "spell-spark"],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "already-reached-spells-are-not-appended",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 300
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 4,
+          "experience": 0,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "previously-known-ids-keep-their-positions",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-mend"],
+          "equipment": {}
+        },
+        "xpAmount": 1000
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 5,
+          "experience": 0,
+          "availableStatPoints": 20,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-mend", "spell-spark"],
+          "equipment": {}
+        }
+      }
+    },
+    {
+      "id": "level-cap-award-appends-no-spell",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 10,
+          "experience": 500,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {}
+        },
+        "xpAmount": 100
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 10,
+          "experience": 600,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {}
+        }
+      }
+    }
+  ]
+}

@@ -169,7 +169,7 @@
           "currentHp": 10,
           "maxMp": 3,
           "currentMp": 3,
-          "spells": [],
+          "spells": ["spell-spark"],
           "equipment": {}
         }
       }
@@ -212,7 +212,7 @@
           "currentHp": 10,
           "maxMp": 3,
           "currentMp": 3,
-          "spells": [],
+          "spells": ["spell-spark"],
           "equipment": {}
         }
       }
