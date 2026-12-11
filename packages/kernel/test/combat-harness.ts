@@ -18,7 +18,15 @@ export type FixtureMap = {
 
 export type FixturePreludeOp =
   | { op: 'endTurn' }
-  | { op: 'override'; id: string; currentAp?: number; currentMp?: number; currentHp?: number; activeIndex?: number; turnOrder?: string[] };
+  | {
+      op: 'override';
+      id: string;
+      currentAp?: number;
+      currentMp?: number;
+      currentHp?: number;
+      activeIndex?: number;
+      turnOrder?: string[];
+    };
 
 export type FixtureAction = { op: 'start' | 'endTurn' | 'getActive' };
 
@@ -94,13 +102,13 @@ export function buildMapRules(spec: FixtureMap): MapRules {
   };
 }
 
-function isCombatState(state: any): state is { 
-  playerId: string; 
-  combatants: readonly any[]; 
-  turnOrder: readonly string[]; 
-  activeIndex: number; 
-  round: number; 
-  board: any 
+function isCombatState(state: any): state is {
+  playerId: string;
+  combatants: readonly any[];
+  turnOrder: readonly string[];
+  activeIndex: number;
+  round: number;
+  board: any;
 } {
   return (
     state &&
@@ -119,11 +127,11 @@ export function projectState(result: any): StateProjection {
     return { ok: false, error: result.error };
   }
   const state = result.value;
-  
+
   if (isCombatState(state)) {
     const activeId = state.turnOrder[state.activeIndex];
     const activeCombatant = state.combatants.find((c) => c.id === activeId);
-    
+
     const combatantsProjection = state.combatants.map((c) => ({
       id: c.id,
       currentAp: c.currentAp,
@@ -131,9 +139,9 @@ export function projectState(result: any): StateProjection {
       currentHp: c.character.currentHp,
       characterCurrentMp: c.character.currentMp,
     }));
-    
+
     const turnOrder = [...state.turnOrder];
-    
+
     return {
       ok: true,
       activeId,
@@ -171,24 +179,26 @@ export function projectState(result: any): StateProjection {
       activeIndex: state.activeIndex,
       round: state.round,
       turnOrder: [...state.turnOrder],
-      combatants: state.combatants?.map((c: any) => ({
-        id: c.id,
-        currentAp: c.currentAp,
-        currentMp: c.currentMp,
-        currentHp: c.character.currentHp,
-        characterCurrentMp: c.character.currentMp,
-      })) ?? [],
+      combatants:
+        state.combatants?.map((c: any) => ({
+          id: c.id,
+          currentAp: c.currentAp,
+          currentMp: c.currentMp,
+          currentHp: c.character.currentHp,
+          characterCurrentMp: c.character.currentMp,
+        })) ?? [],
       board: combatantsOnBoard(state.board),
       boardOccupants: combatantsOnBoard(state.board),
       result: {
         turnOrder: [...state.turnOrder],
-        combatants: state.combatants?.map((c: any) => ({
-          id: c.id,
-          characterCurrentMp: c.character.currentMp,
-          currentAp: c.currentAp,
-          currentMp: c.currentMp,
-          currentHp: c.character.currentHp,
-        })) ?? [],
+        combatants:
+          state.combatants?.map((c: any) => ({
+            id: c.id,
+            characterCurrentMp: c.character.currentMp,
+            currentAp: c.currentAp,
+            currentMp: c.currentMp,
+            currentHp: c.character.currentHp,
+          })) ?? [],
         boardOccupants: combatantsOnBoard(state.board),
         activeId,
         activeIndex: state.activeIndex,
@@ -208,22 +218,25 @@ export function applyPrelude(state: any, prelude: FixturePreludeOp[]): any {
       if (!result.ok) throw new Error(`Prelude endTurn failed: ${result.error}`);
       current = result.value;
     } else if (op.op === 'override') {
+      const anyOp = op as any;
       current = {
         ...current,
-        ...(op.activeIndex !== undefined ? { activeIndex: op.activeIndex } : {}),
-        ...(op.turnOrder !== undefined ? { turnOrder: op.turnOrder } : {}),
-        combatants: current.combatants.map((c: any) => {
-          if (c.id !== op.id) return c;
-          return {
-            ...c,
-            currentAp: op.currentAp ?? c.currentAp,
-            currentMp: op.currentMp ?? c.currentMp,
-            character: {
-              ...c.character,
-              currentHp: op.currentHp ?? c.character.currentHp,
-            },
-          };
-        }),
+        ...(anyOp.activeIndex !== undefined ? { activeIndex: anyOp.activeIndex } : {}),
+        ...(anyOp.turnOrder !== undefined ? { turnOrder: anyOp.turnOrder } : {}),
+        combatants: anyOp.id
+          ? current.combatants.map((c: any) => {
+              if (c.id !== anyOp.id) return c;
+              return {
+                ...c,
+                currentAp: anyOp.currentAp ?? c.currentAp,
+                currentMp: anyOp.currentMp ?? c.currentMp,
+                character: {
+                  ...c.character,
+                  currentHp: anyOp.currentHp ?? c.character.currentHp,
+                },
+              };
+            })
+          : current.combatants,
       };
     }
   }
@@ -236,7 +249,11 @@ export function runAction(state: any, action: FixtureAction, input: any): any {
       return Combat.startCombat({
         mapRules: buildMapRules(input.map),
         player: {
-          character: buildCharacter(input.player.id, input.player.currentHp, input.player.currentMp),
+          character: buildCharacter(
+            input.player.id,
+            input.player.currentHp,
+            input.player.currentMp
+          ),
           cell: input.player.cell,
         },
         enemies: input.enemies.map((e: any) => ({

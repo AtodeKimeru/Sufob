@@ -8,9 +8,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "action": { "op": "start" },
       "prelude": [{ "op": "endTurn" }],
@@ -56,9 +54,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "action": { "op": "start" },
       "prelude": [
@@ -143,15 +139,10 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "action": { "op": "start" },
-      "prelude": [
-        { "op": "endTurn" },
-        { "op": "endTurn" }
-      ],
+      "prelude": [{ "op": "endTurn" }, { "op": "endTurn" }],
       "expected": {
         "ok": true,
         "activeId": "player",
@@ -172,10 +163,7 @@
         ]
       },
       "action": { "op": "start" },
-      "prelude": [
-        { "op": "endTurn" },
-        { "op": "endTurn" }
-      ],
+      "prelude": [{ "op": "endTurn" }, { "op": "endTurn" }],
       "expected": {
         "ok": true,
         "activeId": "enemy-b",
@@ -207,9 +195,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 0, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 }]
       },
       "action": { "op": "endTurn" },
       "prelude": [
@@ -227,9 +213,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "action": { "op": "endTurn" },
       "prelude": [{ "op": "override", "activeIndex": 9 }],
@@ -244,9 +228,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "action": { "op": "start" },
       "prelude": [{ "op": "endTurn" }],

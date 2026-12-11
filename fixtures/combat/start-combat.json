@@ -8,9 +8,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": true,
@@ -22,8 +20,20 @@
           "activeAp": 6,
           "activeMp": 3,
           "combatants": [
-            { "id": "player", "currentAp": 6, "currentMp": 3, "currentHp": 10, "characterCurrentMp": 1 },
-            { "id": "enemy-a", "currentAp": 0, "currentMp": 0, "currentHp": 8, "characterCurrentMp": 1 }
+            {
+              "id": "player",
+              "currentAp": 6,
+              "currentMp": 3,
+              "currentHp": 10,
+              "characterCurrentMp": 1
+            },
+            {
+              "id": "enemy-a",
+              "currentAp": 0,
+              "currentMp": 0,
+              "currentHp": 8,
+              "characterCurrentMp": 1
+            }
           ],
           "boardOccupants": [
             { "id": "player", "cell": { "x": 0, "y": 0 } },
@@ -51,9 +61,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -66,9 +74,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -80,7 +86,12 @@
       "description": "Duplicate id across player and enemy is rejected",
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
-        "player": { "id": "duplicate", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "player": {
+          "id": "duplicate",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1
+        },
         "enemies": [
           { "id": "duplicate", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
         ]
@@ -112,9 +123,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 0, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -127,9 +136,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -142,9 +149,7 @@
       "input": {
         "map": { "width": 0, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -155,11 +160,14 @@
       "id": "start-rejects-collision-length-mismatch",
       "description": "Collision array length mismatch is rejected",
       "input": {
-        "map": { "width": 3, "height": 3, "blocked": [0], "collision": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+        "map": {
+          "width": 3,
+          "height": 3,
+          "blocked": [0],
+          "collision": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -172,9 +180,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 5, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -187,9 +193,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [0] },
         "player": { "id": "player", "cell": { "x": 1, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 0, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 0, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -257,9 +261,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 5, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 5, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -272,9 +274,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [0] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "player", "cell": { "x": 2, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "player", "cell": { "x": 2, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": false,
@@ -287,9 +287,7 @@
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
-        "enemies": [
-          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
-        ]
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
       },
       "expected": {
         "ok": true,
@@ -301,8 +299,20 @@
           "activeAp": 6,
           "activeMp": 3,
           "combatants": [
-            { "id": "player", "currentAp": 6, "currentMp": 3, "currentHp": 10, "characterCurrentMp": 1 },
-            { "id": "enemy-a", "currentAp": 0, "currentMp": 0, "currentHp": 8, "characterCurrentMp": 1 }
+            {
+              "id": "player",
+              "currentAp": 6,
+              "currentMp": 3,
+              "currentHp": 10,
+              "characterCurrentMp": 1
+            },
+            {
+              "id": "enemy-a",
+              "currentAp": 0,
+              "currentMp": 0,
+              "currentHp": 8,
+              "characterCurrentMp": 1
+            }
           ]
         }
       }

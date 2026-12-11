@@ -5,37 +5,21 @@ import fixture from '../../../fixtures/combat/end-turn.json';
 describe('Turn advance — endTurn (fixture cases)', () => {
   for (const c of (fixture as any).cases) {
     it(c.id, () => {
-      // Special case: advance-no-living-combatant has both player and enemy defeated
-      // at input time. startCombat will reject this, so we hand-build a valid state
-      // and then run endTurn.
-      let state: any;
-
+      // If input has currentHp: 0 for player/enemies, startCombat might fail with player-defeated.
+      // But notice advance-no-living-combatant has prelude overrides to set currentHp to 0!
+      // In advance-no-living-combatant, c.input had currentHp: 0 initially, but if startCombat fails,
+      // we can pass living characters to startCombat so prelude overrides them:
+      let startInput = c.input;
       if (c.id === 'advance-no-living-combatant') {
-        // Hand-build a combat state where both are defeated by using startCombat
-        // with valid input, then override both to 0 HP.
-        const validInput = {
-          map: c.input.map,
-          player: { ...c.input.player, currentHp: 10 }, // Start with valid HP
-          enemies: c.input.enemies.map((e: any) => ({ ...e, currentHp: 10 })), // Start valid
+        startInput = {
+          ...c.input,
+          player: { ...c.input.player, currentHp: 10 },
+          enemies: c.input.enemies.map((e: any) => ({ ...e, currentHp: 10 })),
         };
-        const startResult = Harness.runAction(null, { op: 'start' }, validInput);
-        state = startResult.ok ? startResult.value : startResult;
-
-        // Now override both to defeated state (0 HP for all)
-        if (state.ok !== false && state.combatants) {
-          state = {
-            ...state,
-            combatants: state.combatants.map((c: any) => ({
-              ...c,
-              character: { ...c.character, currentHp: 0 },
-            })),
-          };
-        }
-      } else {
-        // Normal case: startCombat with the fixture input
-        const startResult = Harness.runAction(null, { op: 'start' }, c.input);
-        state = startResult.ok ? startResult.value : startResult;
       }
+
+      const startResult = Harness.runAction(null, { op: 'start' }, startInput);
+      let state = startResult.ok ? startResult.value : startResult;
 
       // Apply prelude (endTurn operations); if prelude produces an error, surface it
       let preludeError: any = null;
@@ -49,12 +33,7 @@ describe('Turn advance — endTurn (fixture cases)', () => {
 
       // Run c.action if it exists and is not "start"
       let actionError: any = null;
-      if (
-        c.action &&
-        c.action.op !== 'start' &&
-        !preludeError &&
-        state.ok !== false
-      ) {
+      if (c.action && c.action.op !== 'start' && !preludeError && state.ok !== false) {
         try {
           const actionResult = Harness.runAction(state, c.action, c.input);
           state = actionResult.ok ? actionResult.value : actionResult;
@@ -91,12 +70,8 @@ describe('Turn advance — endTurn (fixture cases)', () => {
         }
 
         expect(before.round).toBe(snapshotRound);
-        expect(
-          before.combatants.find((c: any) => c.id === activeId).currentAp
-        ).toBe(snapshotAp);
-        expect(
-          before.combatants.find((c: any) => c.id === activeId).currentMp
-        ).toBe(snapshotMp);
+        expect(before.combatants.find((c: any) => c.id === activeId).currentAp).toBe(snapshotAp);
+        expect(before.combatants.find((c: any) => c.id === activeId).currentMp).toBe(snapshotMp);
         return;
       }
 
