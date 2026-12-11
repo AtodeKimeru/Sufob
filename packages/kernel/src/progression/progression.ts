@@ -1,12 +1,5 @@
-/**
- * Character progression rules: XP accumulation, level thresholds, and stat points.
- *
- * Provides a pure, deterministic operation to award XP to a character, handling
- * level-ups, stat point grants, and the level cap. Never throws; all invalid inputs
- * return a rejection result.
- */
-
 import type { Character, CharacterResult } from '../character/character';
+import { spellCatalog } from '../spells/catalog';
 
 const STAT_POINTS_PER_LEVEL = 5;
 const MAX_LEVEL = 10;
@@ -55,7 +48,7 @@ function validateXpAmount(xp: unknown): string | null {
 }
 
 /**
- * Awards XP to a character, handling level-ups and stat points.
+ * Awards XP to a character, handling level-ups, stat points, and spell unlocks.
  *
  * Returns `{ ok: true, value: updatedCharacter }` on success, or
  * `{ ok: false, error: string }` on rejection. Never throws.
@@ -66,7 +59,8 @@ function validateXpAmount(xp: unknown): string | null {
  * - Each level-up grants 5 stat points (added to availableStatPoints)
  * - Max level is 10; XP at level 10 accumulates but does not grant levels or stat points
  * - Experience can accumulate up to Number.MAX_SAFE_INTEGER
- * - All character fields except level, experience, and availableStatPoints are preserved,
+ * - Spell unlocks: when level rises, append spell ids for spells with unlockLevel in (preLevel, postLevel]
+ * - All character fields except level, experience, availableStatPoints, and spells are preserved,
  *   including maxMp and currentMp (MP is not refilled on level-up)
  */
 export function awardXp(character: Character, xp: unknown): CharacterResult {
@@ -83,6 +77,7 @@ export function awardXp(character: Character, xp: unknown): CharacterResult {
     return { ok: false, error: 'Experience would exceed safe integer limit' };
   }
 
+  const preLevel = character.level;
   let level = character.level;
   let experience = character.experience + xpAmount;
   let availableStatPoints = character.availableStatPoints;
@@ -102,6 +97,25 @@ export function awardXp(character: Character, xp: unknown): CharacterResult {
     }
   }
 
+  // Calculate newly unlocked spells
+  // Unlock rule: append ids for spells where preLevel < unlockLevel <= postLevel
+  const unlockedSpells: string[] = [];
+  if (level > preLevel) {
+    // Collect spell ids to unlock
+    const toUnlock = spellCatalog
+      .filter((spell) => preLevel < spell.unlockLevel && spell.unlockLevel <= level)
+      .map((spell: { id: string }) => spell.id);
+
+    // Append only if not already present
+    const existingSpells = new Set(character.spells);
+    for (const spellId of toUnlock) {
+      if (!existingSpells.has(spellId)) {
+        unlockedSpells.push(spellId);
+        existingSpells.add(spellId);
+      }
+    }
+  }
+
   // Create updated character (immutable)
   const updatedCharacter: Character = {
     id: character.id,
@@ -117,7 +131,7 @@ export function awardXp(character: Character, xp: unknown): CharacterResult {
     currentHp: character.currentHp,
     maxMp: character.maxMp,
     currentMp: character.currentMp,
-    spells: character.spells,
+    spells: [...character.spells, ...unlockedSpells],
     equipment: character.equipment,
   };
 

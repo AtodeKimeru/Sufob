@@ -1,0 +1,67 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#static-immutable-spell-catalog",
+  "cases": [
+    {
+      "id": "catalog-has-exactly-five-entries-in-catalog-order",
+      "input": {},
+      "expected": {
+        "catalog": [
+          {
+            "id": "spell-strike",
+            "name": "Strike",
+            "apCost": 3,
+            "unlockLevel": 1
+          },
+          {
+            "id": "spell-spark",
+            "name": "Spark",
+            "apCost": 3,
+            "unlockLevel": 3
+          },
+          {
+            "id": "spell-mend",
+            "name": "Mend",
+            "apCost": 4,
+            "unlockLevel": 5
+          },
+          {
+            "id": "spell-shove",
+            "name": "Shove",
+            "apCost": 2,
+            "unlockLevel": 7
+          },
+          {
+            "id": "spell-burst",
+            "name": "Burst",
+            "apCost": 4,
+            "unlockLevel": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookup-known-id-returns-the-full-entry",
+      "input": {
+        "spellId": "spell-mend"
+      },
+      "expected": {
+        "spell": {
+          "id": "spell-mend",
+          "name": "Mend",
+          "apCost": 4,
+          "unlockLevel": 5
+        }
+      }
+    },
+    {
+      "id": "lookup-unknown-id-returns-undefined",
+      "input": {
+        "spellId": "spell-unknown"
+      },
+      "expected": {
+        "spell": null
+      }
+    }
+  ]
+}
