@@ -3,6 +3,7 @@ import * as Harness from './combat-harness';
 import fixture from '../../../fixtures/combat/turn-order.json';
 
 describe('Deterministic turn order (fixture cases)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   for (const c of (fixture as any).cases) {
     it(c.id, () => {
       const result = Harness.runAction(null, { op: 'start' }, c.input);

@@ -3,9 +3,11 @@ import * as Harness from './combat-harness';
 import fixture from '../../../fixtures/combat/combatant-shape.json';
 
 describe('Combatant shape (fixture cases)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   for (const c of (fixture as any).cases) {
     it(c.id, () => {
-      let stateResult = Harness.runAction(null, { op: 'start' }, c.input);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let stateResult = Harness.runAction(null, { op: 'start' }, c.input) as any;
       if (!stateResult.ok) throw new Error('Start failed');
 
       let state = stateResult.value;
@@ -28,6 +30,7 @@ describe('Combatant shape (fixture cases)', () => {
       expect(projection.ok).toBe(c.expected.ok);
 
       if (c.expected.combatants) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const expectedCombatants = c.expected.combatants as any[];
         const projectedCombatants = projection.combatants || [];
 

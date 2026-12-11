@@ -4,7 +4,7 @@ import type { MapClass, MapRules } from '../src/map/types';
 import type { Cell } from '../src/grid/cell';
 import { combatantsOnBoard } from '../src/grid/board';
 
-// @ts-ignore
+// @ts-expect-error fixture input shape varies
 import * as Combat from '../src/combat';
 
 export type FixtureMap = {
@@ -48,8 +48,10 @@ export type StateProjection = {
   round?: number;
   turnOrder?: string[];
   combatants?: CombatantProjection[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   board?: any[];
   boardOccupants?: Array<{ id: string; cell: Cell }>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   result?: any;
 };
 
@@ -102,12 +104,17 @@ export function buildMapRules(spec: FixtureMap): MapRules {
   };
 }
 
-function isCombatState(state: any): state is {
+function isCombatState(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: any
+): state is {
   playerId: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   combatants: readonly any[];
   turnOrder: readonly string[];
   activeIndex: number;
   round: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   board: any;
 } {
   return (
@@ -122,7 +129,10 @@ function isCombatState(state: any): state is {
   );
 }
 
-export function projectState(result: any): StateProjection {
+export function projectState(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  result: any
+): StateProjection {
   if (!result.ok) {
     return { ok: false, error: result.error };
   }
@@ -170,6 +180,7 @@ export function projectState(result: any): StateProjection {
   } else {
     // Fallback
     const activeId = state.turnOrder?.[state.activeIndex];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const activeCombatant = state.combatants?.find((c: any) => c.id === activeId);
     return {
       ok: true,
@@ -180,6 +191,7 @@ export function projectState(result: any): StateProjection {
       round: state.round,
       turnOrder: [...state.turnOrder],
       combatants:
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         state.combatants?.map((c: any) => ({
           id: c.id,
           currentAp: c.currentAp,
@@ -192,6 +204,7 @@ export function projectState(result: any): StateProjection {
       result: {
         turnOrder: [...state.turnOrder],
         combatants:
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           state.combatants?.map((c: any) => ({
             id: c.id,
             characterCurrentMp: c.character.currentMp,
@@ -210,7 +223,12 @@ export function projectState(result: any): StateProjection {
   }
 }
 
-export function applyPrelude(state: any, prelude: FixturePreludeOp[]): any {
+export function applyPrelude(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: any,
+  prelude: FixturePreludeOp[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): any {
   let current = state;
   for (const op of prelude) {
     if (op.op === 'endTurn') {
@@ -218,6 +236,7 @@ export function applyPrelude(state: any, prelude: FixturePreludeOp[]): any {
       if (!result.ok) throw new Error(`Prelude endTurn failed: ${result.error}`);
       current = result.value;
     } else if (op.op === 'override') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const anyOp = op as any;
       current = {
         ...current,
@@ -243,7 +262,14 @@ export function applyPrelude(state: any, prelude: FixturePreludeOp[]): any {
   return current;
 }
 
-export function runAction(state: any, action: FixtureAction, input: any): any {
+export function runAction(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: any,
+  action: FixtureAction,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  input: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): any {
   switch (action.op) {
     case 'start':
       return Combat.startCombat({
@@ -256,6 +282,7 @@ export function runAction(state: any, action: FixtureAction, input: any): any {
           ),
           cell: input.player.cell,
         },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         enemies: input.enemies.map((e: any) => ({
           character: buildCharacter(e.id, e.currentHp, e.currentMp),
           cell: e.cell,
@@ -270,7 +297,11 @@ export function runAction(state: any, action: FixtureAction, input: any): any {
   }
 }
 
-export function checkProjection(projection: StateProjection, expected: any) {
+export function checkProjection(
+  projection: StateProjection,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  expected: any
+) {
   // Use toMatchObject to only check properties that are present in expected
   expect(projection).toMatchObject(expected);
 }
