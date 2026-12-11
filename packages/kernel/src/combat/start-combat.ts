@@ -11,16 +11,11 @@
  * 7. enemy placement errors (in ascending id order)
  */
 
-import type { Character } from '../character/character';
-import { combatantsOnBoard, createCombatBoard, placeCombatant } from '../grid/board';
-import type { CombatBoard } from '../grid/board';
-import type { Cell } from '../grid/cell';
+import { createCombatBoard, placeCombatant } from '../grid/board';
 import { buildTurnOrder } from './turn-order';
 import type {
   Combatant,
-  CombatantPlacement,
   CombatState,
-  StartCombatError,
   StartCombatInput,
   StartCombatResult,
 } from './types';

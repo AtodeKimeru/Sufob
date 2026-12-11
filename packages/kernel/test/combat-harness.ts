@@ -104,6 +104,7 @@ export function buildMapRules(spec: FixtureMap): MapRules {
   };
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isCombatState(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: any

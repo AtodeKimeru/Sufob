@@ -3,6 +3,7 @@ import * as Harness from './combat-harness';
 import fixture from '../../../fixtures/combat/end-turn.json';
 
 describe('Turn advance — endTurn (fixture cases)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   for (const c of (fixture as any).cases) {
     it(c.id, () => {
       // If input has currentHp: 0 for player/enemies, startCombat might fail with player-defeated.
@@ -14,6 +15,7 @@ describe('Turn advance — endTurn (fixture cases)', () => {
         startInput = {
           ...c.input,
           player: { ...c.input.player, currentHp: 10 },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           enemies: c.input.enemies.map((e: any) => ({ ...e, currentHp: 10 })),
         };
       }
@@ -22,6 +24,7 @@ describe('Turn advance — endTurn (fixture cases)', () => {
       let state = startResult.ok ? startResult.value : startResult;
 
       // Apply prelude (endTurn operations); if prelude produces an error, surface it
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let preludeError: any = null;
       if (c.prelude) {
         try {
@@ -32,6 +35,7 @@ describe('Turn advance — endTurn (fixture cases)', () => {
       }
 
       // Run c.action if it exists and is not "start"
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let actionError: any = null;
       if (c.action && c.action.op !== 'start' && !preludeError && state.ok !== false) {
         try {

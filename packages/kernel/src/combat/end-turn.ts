@@ -14,6 +14,7 @@ export type EndTurnResult =
   | { readonly ok: true; readonly value: CombatState }
   | { readonly ok: false; readonly error: EndTurnError };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isValidCombatState(state: any): state is CombatState {
   return (
     state &&
