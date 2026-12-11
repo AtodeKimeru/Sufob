@@ -34,4 +34,3 @@ export function getActiveCombatant(state: CombatState): GetActiveCombatantResult
 
   return { ok: true, value: combatant };
 }
-
