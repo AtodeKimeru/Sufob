@@ -7,6 +7,11 @@ export type { CharacterName } from './character/character';
 export type { Character } from './character/character';
 export type { SpellId } from './character/character';
 
+// Spells (SUF-12)
+export { spellCatalog, getSpell } from './spells/catalog';
+export type { SpellCatalogEntry, KnownSpell } from './spells/types';
+export { listKnownSpells } from './spells/query';
+
 // Grid primitives — ADR-002 §2.5 F2
 export type { Cell, GridBounds } from './grid';
 export { cellInBounds, cellIndex, neighbors, astar, reachable } from './grid';

@@ -45,7 +45,7 @@ export function createCharacter(name: string): CharacterResult {
     maxMp: 3,
     currentMp: 3,
     availableStatPoints: 0,
-    spells: [],
+    spells: ['spell-strike'],
     equipment: {},
   };
 
