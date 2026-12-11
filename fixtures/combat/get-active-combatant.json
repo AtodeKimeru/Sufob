@@ -1,0 +1,80 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#active-combatant-getactivecombatant",
+  "cases": [
+    {
+      "id": "active-at-start-is-player",
+      "description": "Player is active immediately after startCombat",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "action": { "op": "start" },
+      "expected": {
+        "ok": true,
+        "activeId": "player"
+      }
+    },
+    {
+      "id": "active-after-advance-is-next",
+      "description": "After endTurn, next combatant in order is active",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a"
+      }
+    },
+    {
+      "id": "active-after-wrap-is-player",
+      "description": "After wrapping, control returns to player",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }, { "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "player"
+      }
+    },
+    {
+      "id": "active-rejects-out-of-range-index",
+      "description": "activeIndex 9 on 2-combatant state returns invalid-combat-state",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "override", "id": "player", "activeIndex": 9 }],
+      "expected": {
+        "ok": false,
+        "error": "invalid-combat-state"
+      }
+    },
+    {
+      "id": "active-rejects-missing-combatant",
+      "description": "turnOrder id with no combatant returns invalid-combat-state",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "override", "id": "player", "turnOrder": ["player", "ghost"] }],
+      "expected": {
+        "ok": false,
+        "error": "invalid-combat-state"
+      }
+    }
+  ]
+}

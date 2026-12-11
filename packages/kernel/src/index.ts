@@ -30,3 +30,15 @@ export type {
   PlacementError,
   PlacementResult,
 } from './grid/board';
+
+// Combat (SUF-33)
+export { startCombat } from './combat';
+export type {
+  Combatant,
+  CombatState,
+  CombatantPlacement,
+  StartCombatInput,
+  StartCombatError,
+  StartCombatResult,
+} from './combat';
+export { BASE_AP, BASE_MP } from './combat';
