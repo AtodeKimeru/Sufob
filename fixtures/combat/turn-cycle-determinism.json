@@ -1,0 +1,73 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#turn-cycle-determinism-and-immutability",
+  "cases": [
+    {
+      "id": "start-repeat-identical",
+      "description": "Two startCombat calls with equal input produce equal projections",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start", "repeat": 2 },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "end-turn-repeat-identical",
+      "description": "Two endTurn calls with same state produce equal projections",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "endTurn", "repeat": 2 },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "end-turn-does-not-mutate-input",
+      "description": "Input state unchanged after endTurn call",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "endTurn" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "turn-cycle-values-are-integers",
+      "description": "All AP, MP, round and index values are integers",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "endTurn" },
+        { "op": "endTurn" }
+      ],
+      "expected": {
+        "ok": true,
+        "checkIntegers": true
+      }
+    }
+  ]
+}

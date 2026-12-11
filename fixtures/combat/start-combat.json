@@ -1,0 +1,311 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-initialization-startcombat",
+  "cases": [
+    {
+      "id": "start-player-first-round-one",
+      "description": "A valid combat starts with player first, round 1, player 6/3 AP/MP, enemies 0/0",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "round": 1,
+          "activeIndex": 0,
+          "turnOrder": ["player", "enemy-a"],
+          "activeId": "player",
+          "activeAp": 6,
+          "activeMp": 3,
+          "combatants": [
+            { "id": "player", "currentAp": 6, "currentMp": 3, "currentHp": 10, "characterCurrentMp": 1 },
+            { "id": "enemy-a", "currentAp": 0, "currentMp": 0, "currentHp": 8, "characterCurrentMp": 1 }
+          ],
+          "boardOccupants": [
+            { "id": "player", "cell": { "x": 0, "y": 0 } },
+            { "id": "enemy-a", "cell": { "x": 1, "y": 0 } }
+          ]
+        }
+      }
+    },
+    {
+      "id": "start-rejects-empty-enemies",
+      "description": "Empty enemy list is rejected with no-enemies error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": []
+      },
+      "expected": {
+        "ok": false,
+        "error": "no-enemies"
+      }
+    },
+    {
+      "id": "start-rejects-empty-player-id",
+      "description": "Empty player id is rejected with invalid-combatant-id error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-combatant-id"
+      }
+    },
+    {
+      "id": "start-rejects-empty-enemy-id",
+      "description": "Empty enemy id is rejected with invalid-combatant-id error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-combatant-id"
+      }
+    },
+    {
+      "id": "start-rejects-duplicate-player-enemy-id",
+      "description": "Duplicate id across player and enemy is rejected",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "duplicate", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "duplicate", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "duplicate-combatant-id"
+      }
+    },
+    {
+      "id": "start-rejects-duplicate-enemy-ids",
+      "description": "Duplicate ids across enemies is rejected",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-a", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "duplicate-combatant-id"
+      }
+    },
+    {
+      "id": "start-rejects-defeated-player",
+      "description": "Player with currentHp 0 is rejected with player-defeated error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 0, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "player-defeated"
+      }
+    },
+    {
+      "id": "start-rejects-invalid-map-class",
+      "description": "Non-combat mapClass is rejected with invalid-map-class error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-map-class"
+      }
+    },
+    {
+      "id": "start-rejects-invalid-dimensions",
+      "description": "Invalid map dimensions are rejected with invalid-dimensions error",
+      "input": {
+        "map": { "width": 0, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-dimensions"
+      }
+    },
+    {
+      "id": "start-rejects-collision-length-mismatch",
+      "description": "Collision array length mismatch is rejected",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [0], "collision": [1, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "collision-length-mismatch"
+      }
+    },
+    {
+      "id": "start-rejects-player-out-of-bounds",
+      "description": "Player out of bounds is rejected with out-of-bounds error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 5, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "out-of-bounds"
+      }
+    },
+    {
+      "id": "start-rejects-enemy-blocked-cell",
+      "description": "Enemy on blocked cell is rejected with blocked-cell error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [0] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 0, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "blocked-cell"
+      }
+    },
+    {
+      "id": "start-rejects-overlapping-enemy-cells",
+      "description": "Second enemy on same cell is rejected with occupied-cell error (id order)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-b", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "occupied-cell"
+      }
+    },
+    {
+      "id": "start-error-no-enemies-before-invalid-map",
+      "description": "Error order: no-enemies wins over invalid-map-class",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
+        "player": { "id": "player", "cell": { "x": 1, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": []
+      },
+      "expected": {
+        "ok": false,
+        "error": "no-enemies"
+      }
+    },
+    {
+      "id": "start-error-empty-id-before-invalid-map",
+      "description": "Error order: invalid-combatant-id wins over invalid-map-class",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
+        "player": { "id": "", "cell": { "x": 1, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": []
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-combatant-id"
+      }
+    },
+    {
+      "id": "start-error-defeated-player-before-invalid-map",
+      "description": "Error order: player-defeated wins over invalid-map-class",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
+        "player": { "id": "player", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 },
+        "enemies": []
+      },
+      "expected": {
+        "ok": false,
+        "error": "player-defeated"
+      }
+    },
+    {
+      "id": "start-error-invalid-map-before-out-of-bounds",
+      "description": "Error order: invalid-map-class wins over out-of-bounds placement",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 5, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-map-class"
+      }
+    },
+    {
+      "id": "start-error-duplicate-before-blocked-cell",
+      "description": "Error order: duplicate-combatant-id wins over blocked-cell",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [0] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "player", "cell": { "x": 2, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": "duplicate-combatant-id"
+      }
+    },
+    {
+      "id": "start-preserves-character-current-mp",
+      "description": "D6 drift guard: character.currentMp is not modified by startCombat",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "round": 1,
+          "activeIndex": 0,
+          "turnOrder": ["player", "enemy-a"],
+          "activeId": "player",
+          "activeAp": 6,
+          "activeMp": 3,
+          "combatants": [
+            { "id": "player", "currentAp": 6, "currentMp": 3, "currentHp": 10, "characterCurrentMp": 1 },
+            { "id": "enemy-a", "currentAp": 0, "currentMp": 0, "currentHp": 8, "characterCurrentMp": 1 }
+          ]
+        }
+      }
+    }
+  ]
+}

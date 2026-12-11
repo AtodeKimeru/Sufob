@@ -1,0 +1,259 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#turn-advance-endturn",
+  "cases": [
+    {
+      "id": "advance-player-to-first-enemy",
+      "description": "Player turn ends and control passes to first enemy",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "activeAp": 6,
+        "activeMp": 3,
+        "round": 1
+      }
+    },
+    {
+      "id": "advance-refreshes-only-new-active",
+      "description": "Only the newly active combatant gets refreshed to 6/3",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "endTurn" },
+        { "op": "override", "id": "player", "currentAp": 6, "currentMp": 3 }
+      ],
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "activeAp": 6,
+        "activeMp": 3,
+        "combatants": [
+          { "id": "player", "currentAp": 6, "currentMp": 3 },
+          { "id": "enemy-a", "currentAp": 6, "currentMp": 3 },
+          { "id": "enemy-b", "currentAp": 0, "currentMp": 0 }
+        ]
+      }
+    },
+    {
+      "id": "advance-no-carry-over",
+      "description": "AP/MP does not carry over; refresh sets to exactly 6/3",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "override", "id": "player", "currentAp": 2, "currentMp": 1 },
+        { "op": "endTurn" },
+        { "op": "endTurn" }
+      ],
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 6,
+        "activeMp": 3,
+        "round": 2
+      }
+    },
+    {
+      "id": "advance-skips-defeated-enemy",
+      "description": "Defeated enemy is skipped and next living enemy becomes active",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-b",
+        "activeAp": 6,
+        "activeMp": 3,
+        "round": 1
+      }
+    },
+    {
+      "id": "advance-skips-negative-hp-enemy",
+      "description": "Enemy with negative currentHp is treated as defeated and skipped",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "defeated", "cell": { "x": 1, "y": 0 }, "currentHp": -3, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 6,
+        "activeMp": 3,
+        "round": 2
+      }
+    },
+    {
+      "id": "advance-skips-consecutive-defeated",
+      "description": "Multiple defeated enemies are skipped in one advance",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 0, "currentMp": 1 },
+          { "id": "enemy-c", "cell": { "x": 0, "y": 1 }, "currentHp": -5, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "activeAp": 6,
+        "activeMp": 3,
+        "round": 1
+      }
+    },
+    {
+      "id": "advance-wraps-to-player-and-rounds-up",
+      "description": "Wrapping to player increments round by 1",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "endTurn" },
+        { "op": "endTurn" }
+      ],
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 6,
+        "activeMp": 3,
+        "round": 2
+      }
+    },
+    {
+      "id": "advance-round-stable-within-round",
+      "description": "Round does not change when advancing within the same round",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "endTurn" },
+        { "op": "endTurn" }
+      ],
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-b",
+        "round": 1
+      }
+    },
+    {
+      "id": "advance-wrap-after-skipped-tail-increments-round-once",
+      "description": "When last combatant is defeated, wrap increments round once not twice",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 0, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "round": 2
+      }
+    },
+    {
+      "id": "advance-no-living-combatant",
+      "description": "All combatants defeated returns no-living-combatant error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 0, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "endTurn" },
+      "prelude": [
+        { "op": "override", "id": "player", "currentHp": 0 },
+        { "op": "override", "id": "enemy-a", "currentHp": 0 }
+      ],
+      "expected": {
+        "ok": false,
+        "error": "no-living-combatant"
+      }
+    },
+    {
+      "id": "advance-rejects-invalid-active-index",
+      "description": "Invalid activeIndex in hand-built state returns invalid-combat-state",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "endTurn" },
+      "prelude": [{ "op": "override", "activeIndex": 9 }],
+      "expected": {
+        "ok": false,
+        "error": "invalid-combat-state"
+      }
+    },
+    {
+      "id": "advance-preserves-input-state",
+      "description": "input state is not mutated; ap/mp/round unchanged after call",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "inputPreserved": true
+      }
+    }
+  ]
+}

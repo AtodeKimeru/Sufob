@@ -1,0 +1,45 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-state-and-combatant-shape",
+  "cases": [
+    {
+      "id": "combatant-id-mirrors-character-id",
+      "description": "combatant id equals character id for player and enemies",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-1", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start" },
+      "expected": {
+        "ok": true,
+        "combatants": [
+          { "id": "player", "characterId": "player" },
+          { "id": "enemy-1", "characterId": "enemy-1" }
+        ]
+      }
+    },
+    {
+      "id": "turn-functions-leave-character-mp",
+      "description": "character.currentMp unchanged after startCombat and endTurn",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ]
+      },
+      "action": { "op": "start", "repeat": 2 },
+      "prelude": [{ "op": "endTurn" }],
+      "expected": {
+        "ok": true,
+        "combatants": [
+          { "id": "player", "characterCurrentMp": 1 },
+          { "id": "enemy-a", "characterCurrentMp": 1 }
+        ]
+      }
+    }
+  ]
+}

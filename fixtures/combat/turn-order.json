@@ -1,0 +1,102 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#deterministic-turn-order",
+  "cases": [
+    {
+      "id": "order-player-then-enemies-ascending",
+      "description": "Enemies are ordered alphabetically by id regardless of input permutation",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-b", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-a", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 },
+          { "id": "enemy-c", "cell": { "x": 0, "y": 1 }, "currentHp": 4, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "turnOrder": ["player", "enemy-a", "enemy-b", "enemy-c"],
+          "combatantOrder": ["player", "enemy-a", "enemy-b", "enemy-c"]
+        }
+      }
+    },
+    {
+      "id": "order-uses-code-unit-not-locale",
+      "description": "Zulu (uppercase) sorts before alpha (lowercase) due to UTF-16 code-unit order",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "alpha", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "Zulu", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "turnOrder": ["player", "Zulu", "alpha"],
+          "combatantOrder": ["player", "Zulu", "alpha"]
+        }
+      }
+    },
+    {
+      "id": "order-numeric-suffix-is-lexicographic",
+      "description": "enemy-10 sorts before enemy-2 due to lexicographic comparison",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-2", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-10", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "turnOrder": ["player", "enemy-10", "enemy-2"],
+          "combatantOrder": ["player", "enemy-10", "enemy-2"]
+        }
+      }
+    },
+    {
+      "id": "order-independent-of-input-permutation",
+      "description": "Same combatants in different input orders produce identical turnOrder",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "gamma", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "alpha", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 },
+          { "id": "beta", "cell": { "x": 0, "y": 1 }, "currentHp": 4, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "turnOrder": ["player", "alpha", "beta", "gamma"],
+          "combatantOrder": ["player", "alpha", "beta", "gamma"]
+        }
+      }
+    },
+    {
+      "id": "order-includes-defeated-combatant",
+      "description": "Defeated enemy (currentHp 0) still appears in turnOrder",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "defeated", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "turnOrder": ["player", "defeated"],
+          "combatantOrder": ["player", "defeated"]
+        }
+      }
+    }
+  ]
+}
