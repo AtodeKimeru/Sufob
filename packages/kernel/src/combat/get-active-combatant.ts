@@ -6,11 +6,8 @@
  * @throws {invalid-combat-state} if activeIndex is out of bounds
  * @throws {invalid-combat-state} if turnOrder ids don't match combatants
  */
-import type {
-  Combatant,
-  CombatState,
-  GetActiveCombatantResult,
-} from './types';
+
+import type { Combatant, CombatState, GetActiveCombatantResult } from './types';
 
 export function getActiveCombatant(state: CombatState): GetActiveCombatantResult {
   // Validate activeIndex
