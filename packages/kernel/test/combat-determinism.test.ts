@@ -10,7 +10,7 @@ describe('Turn-cycle determinism (fixture cases)', () => {
       const startResult = Harness.runAction(null, { op: 'start' }, c.input);
       if (!startResult.ok) {
         const projection = Harness.projectState(startResult);
-        Harness.checkProjection(projection, c.expected, startResult.value);
+        Harness.checkProjection(projection, c.expected);
         return;
       }
 

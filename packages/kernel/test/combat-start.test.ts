@@ -11,7 +11,7 @@ describe('Combat initialization — startCombat (fixture cases)', () => {
       if (!startResult.ok) {
         // For error cases, check the projection directly
         const projection = Harness.projectState(startResult);
-        Harness.checkProjection(projection, c.expected, startResult.value);
+        Harness.checkProjection(projection, c.expected);
         return;
       }
 
@@ -23,7 +23,7 @@ describe('Combat initialization — startCombat (fixture cases)', () => {
 
       // Check the final state (no additional action)
       const projection = Harness.projectState({ ok: true, value: state });
-      Harness.checkProjection(projection, c.expected, state);
+      Harness.checkProjection(projection, c.expected);
     });
   }
 });
