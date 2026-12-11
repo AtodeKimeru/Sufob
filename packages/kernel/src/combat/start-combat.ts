@@ -12,6 +12,7 @@
  */
 
 import { createCombatBoard, placeCombatant } from '../grid/board';
+import type { PlacementError } from '../grid/board';
 import { buildTurnOrder } from './turn-order';
 import type { Combatant, CombatState, StartCombatInput, StartCombatResult } from './types';
 import { BASE_AP, BASE_MP } from './types';
@@ -67,7 +68,8 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   // Step 7: Place the player
   const playerPlacement = placeCombatant(board, player.character.id, player.cell);
   if (!playerPlacement.ok) {
-    return { ok: false, error: playerPlacement.error };
+    const error = playerPlacement.error as Exclude<PlacementError, 'unknown-board'>;
+    return { ok: false, error };
   }
   const boardAfterPlayer = playerPlacement.value;
 
@@ -81,7 +83,8 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   for (const enemy of enemiesSorted) {
     const enemyResult = placeCombatant(currentBoard, enemy.character.id, enemy.cell);
     if (!enemyResult.ok) {
-      return { ok: false, error: enemyResult.error };
+      const error = enemyResult.error as Exclude<PlacementError, 'unknown-board'>;
+      return { ok: false, error };
     }
     currentBoard = enemyResult.value;
   }
