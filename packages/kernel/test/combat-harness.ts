@@ -302,9 +302,7 @@ export function runAction(
 export function checkProjection(
   projection: StateProjection,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  expected: any,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _state?: any
+  expected: any
 ) {
   // Use toMatchObject to only check properties that are present in expected
   expect(projection).toMatchObject(expected);
