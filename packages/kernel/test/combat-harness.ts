@@ -4,7 +4,6 @@ import type { MapClass, MapRules } from '../src/map/types';
 import type { Cell } from '../src/grid/cell';
 import { combatantsOnBoard } from '../src/grid/board';
 
-// @ts-expect-error fixture input shape varies
 import * as Combat from '../src/combat';
 
 export type FixtureMap = {
@@ -303,7 +302,9 @@ export function runAction(
 export function checkProjection(
   projection: StateProjection,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  expected: any
+  expected: any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _state?: any
 ) {
   // Use toMatchObject to only check properties that are present in expected
   expect(projection).toMatchObject(expected);

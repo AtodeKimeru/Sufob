@@ -17,7 +17,9 @@ export function getActiveCombatant(state: CombatState): GetActiveCombatantResult
 
   // Validate that all turnOrder entries have corresponding combatants
   const activeId = state.turnOrder[state.activeIndex];
-  const combatantMap = new Map(state.combatants.map((c: Combatant) => [c.id, c]));
+  const combatantMap = new Map(
+    state.combatants.map((c: Combatant) => [c.id, c])
+  );
 
   for (const id of state.turnOrder) {
     if (!combatantMap.has(id)) {
