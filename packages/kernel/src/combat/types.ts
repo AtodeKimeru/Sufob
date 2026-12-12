@@ -60,3 +60,9 @@ export type GetActiveCombatantError = 'invalid-combat-state';
 export type GetActiveCombatantResult =
   | { readonly ok: true; readonly value: Combatant }
   | { readonly ok: false; readonly error: GetActiveCombatantError };
+
+export type SpellCastError = 'spell-not-known' | 'insufficient-ap' | 'invalid-combat-state';
+
+export type SpellCastResult =
+  | { readonly ok: true; readonly value: CombatState }
+  | { readonly ok: false; readonly error: SpellCastError };
