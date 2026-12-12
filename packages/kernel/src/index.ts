@@ -16,6 +16,8 @@ export { listKnownSpells } from './spells/query';
 export type { Cell, GridBounds } from './grid';
 export { cellInBounds, cellIndex, neighbors, astar, reachable } from './grid';
 export type { GridRules, PathResult, ReachableResult } from './grid';
+export type { CornerPolicy, LoSResult } from './grid';
+export { hasLineOfSight, hasLoSTrace } from './grid';
 
 // Movement (SUF-6)
 export { computeMovementRange, spendMpToMove } from './movement/movement';

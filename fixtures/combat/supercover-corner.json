@@ -1,0 +1,247 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/grid/spec.md#supercover-line-of-sight",
+  "cases": [
+    {
+      "id": "same-cell-origin",
+      "description": "Same cell ray (from === to) is visible with a single-cell trace",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [] },
+        "from": { "x": 1, "y": 1 },
+        "to": { "x": 1, "y": 1 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "trace": [{ "x": 1, "y": 1 }]
+      }
+    },
+    {
+      "id": "strict-corner-passes-both-clear",
+      "description": "Strict corner passes when both adjacent orthogonal cells are clear",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "trace": [
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 1 },
+          { "x": 2, "y": 2 }
+        ]
+      }
+    },
+    {
+      "id": "strict-corner-fails-one-blocked",
+      "description": "Strict corner fails when one adjacent cell blocks sight",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": false
+      }
+    },
+    {
+      "id": "lenient-corner-passes-one-blocked",
+      "description": "Lenient corner passes when at least one adjacent cell is clear",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "lenient"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "trace": [
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 1 },
+          { "x": 2, "y": 2 }
+        ]
+      }
+    },
+    {
+      "id": "lenient-corner-fails-both-blocked",
+      "description": "Lenient corner fails when both adjacent cells block sight",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1, 3] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "lenient"
+      },
+      "expected": {
+        "ok": true,
+        "visible": false
+      }
+    },
+    {
+      "id": "displacement-2-1-traversal-steps",
+      "description": "Displacement (2, 1) traversal performs exactly three iterations on a clear grid",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 1 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "steps": 3,
+        "trace": [
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 0 },
+          { "x": 1, "y": 1 },
+          { "x": 2, "y": 1 }
+        ]
+      }
+    },
+    {
+      "id": "blocking-target-is-visible",
+      "description": "Target cell with blocksLoS set is visible when earlier cells on the ray are clear",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [2] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 0 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "trace": [
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 0 },
+          { "x": 2, "y": 0 }
+        ]
+      }
+    },
+    {
+      "id": "blocking-cell-before-target-blocks-line",
+      "description": "Cell strictly between from and to with blocksLoS set blocks visibility",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 0 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": false
+      }
+    },
+    {
+      "id": "origin-cell-blocked-is-exempt",
+      "description": "Origin cell with blocksLoS set is exempt from the sight test",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [0] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 0 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "trace": [
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 0 },
+          { "x": 2, "y": 0 }
+        ]
+      }
+    },
+    {
+      "id": "oob-from-negative-coordinate",
+      "description": "Out-of-bounds from endpoint returns ok: false and visible: false",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [] },
+        "from": { "x": -1, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": false,
+        "visible": false,
+        "error": "out-of-bounds"
+      }
+    },
+    {
+      "id": "oob-to-beyond-grid-bounds",
+      "description": "Out-of-bounds to endpoint returns ok: false and visible: false",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 1, "y": 3 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": false,
+        "visible": false,
+        "error": "out-of-bounds"
+      }
+    },
+    {
+      "id": "symmetry-endpoints-swap-strict",
+      "description": "Visibility is symmetric under endpoint swap: LoS(A, B) == LoS(B, A)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "visible": false,
+        "symmetricWithReverse": true
+      }
+    },
+    {
+      "id": "symmetry-endpoints-swap-lenient",
+      "description": "Visibility is symmetric under endpoint swap for lenient corner policy",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "lenient"
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "symmetricWithReverse": true
+      }
+    },
+    {
+      "id": "determinism-repeated-identical-calls",
+      "description": "Repeated calls with identical inputs return identical results and integer traces",
+      "input": {
+        "map": { "width": 3, "height": 3, "blockedLoS": [1] },
+        "from": { "x": 0, "y": 0 },
+        "to": { "x": 2, "y": 2 },
+        "cornerPolicy": "lenient",
+        "repeat": 2
+      },
+      "expected": {
+        "ok": true,
+        "visible": true,
+        "trace": [
+          { "x": 0, "y": 0 },
+          { "x": 1, "y": 1 },
+          { "x": 2, "y": 2 }
+        ],
+        "checkIntegers": true
+      }
+    }
+  ],
+  "smallMapExhaustiveSymmetry": {
+    "description": "All 81 cell pairs on a 3x3 map are symmetric (LoS(A, B) === LoS(B, A)) across both strict and lenient policies with obstacles",
+    "map": { "width": 3, "height": 3, "blockedLoS": [1, 5] },
+    "policies": ["strict", "lenient"],
+    "expectedAllSymmetric": true
+  }
+}

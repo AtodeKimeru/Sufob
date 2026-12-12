@@ -7,3 +7,5 @@ export { cellInBounds, cellIndex, neighbors } from './cell';
 export type { GridRules } from './astar';
 export { astar, type PathResult } from './astar';
 export { reachable, type ReachableResult } from './reachable';
+export type { CornerPolicy, LoSResult } from './los';
+export { hasLineOfSight, hasLoSTrace } from './los';
