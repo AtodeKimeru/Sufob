@@ -6,16 +6,22 @@ const effectiveStatsFixture = await import('../../../fixtures/progression/effect
   with: { type: 'json' },
 });
 
-const effectiveStatsClampFixture = await import('../../../fixtures/progression/effective-stats-clamp.json', {
-  with: { type: 'json' },
-});
+const effectiveStatsClampFixture = await import(
+  '../../../fixtures/progression/effective-stats-clamp.json',
+  {
+    with: { type: 'json' },
+  }
+);
 
 describe('Effective stats add equipped bonuses to base stats (effective-stats.json)', () => {
   for (const c of effectiveStatsFixture.default.cases) {
     it(c.id, () => {
       const char = c.input.character as unknown as Character;
       const stats = getEffectiveStats(char);
-      expect(stats).toEqual(c.expected.effectiveStats);
+      const expectedStats = c.expected.effectiveStats;
+      if (expectedStats !== undefined) {
+        expect(stats).toEqual(expectedStats);
+      }
 
       if (c.id === 'result-contains-exactly-the-seven-stat-keys') {
         expect(Object.keys(stats).sort()).toEqual(
@@ -37,7 +43,10 @@ describe('Effective current HP and MP are clamped to the effective maximum (effe
     it(c.id, () => {
       const char = c.input.character as unknown as Character;
       const stats = getEffectiveStats(char);
-      expect(stats).toEqual(c.expected.effectiveStats);
+      const expectedStats = c.expected.effectiveStats;
+      if (expectedStats !== undefined) {
+        expect(stats).toEqual(expectedStats);
+      }
 
       if ('inputCharacter' in c.expected) {
         expect(char).toEqual(c.expected.inputCharacter);

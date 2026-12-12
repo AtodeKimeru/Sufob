@@ -51,14 +51,16 @@ const SLOT_ORDER: Record<string, number> = { weapon: 0, armor: 1, accessory: 2 }
  * Catalog entries as a frozen array, ordered by slot then id.
  */
 export const itemCatalog: readonly ItemCatalogEntry[] = Object.freeze(
-  Object.values(ITEM_CATALOG).slice().sort((a, b) => {
-    const sa = SLOT_ORDER[a.slot] ?? Infinity;
-    const sb = SLOT_ORDER[b.slot] ?? Infinity;
-    if (sa !== sb) {
-      return sa - sb;
-    }
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-  })
+  Object.values(ITEM_CATALOG)
+    .slice()
+    .sort((a, b) => {
+      const sa = SLOT_ORDER[a.slot] ?? Infinity;
+      const sb = SLOT_ORDER[b.slot] ?? Infinity;
+      if (sa !== sb) {
+        return sa - sb;
+      }
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })
 );
 
 /**

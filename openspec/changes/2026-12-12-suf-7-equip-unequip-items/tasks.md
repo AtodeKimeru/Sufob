@@ -60,12 +60,12 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ## Step 4: Verification gate
 
-- [ ] 4.1 Run `pnpm verify` twice consecutively — verify: both runs exit 0 with `format:check`, `lint`, `typecheck`, `test` and `check:boundaries` green; the second run's file and test counts are recorded in `2026-12-12-verify.md`, and a second-run failure is treated as a non-idempotent gate, not as a flake.
-- [ ] 4.2 Run `pnpm spec:validate` and record it in the same report — verify: `7 passed, 0 failed`, plus any deviation such as the inherited >500-character warning on the MODIFIED *Unchanged character fields*.
+- [x] 4.1 Run `pnpm verify` twice consecutively — verify: both runs exit 0 with `format:check`, `lint`, `typecheck`, `test` and `check:boundaries` green; the second run's file and test counts are recorded in `2026-12-12-verify.md`, and a second-run failure is treated as a non-idempotent gate, not as a flake.
+- [x] 4.2 Run `pnpm spec:validate` and record it in the same report — verify: `7 passed, 0 failed`, plus any deviation such as the inherited >500-character warning on the MODIFIED *Unchanged character fields*.
 
 ## Step 5: Boundary probes
 
-- [ ] 5.1 Run `pnpm check:boundaries` on its own and record `2026-12-12-boundary-probes.md` — verify: exit 0 with every fixture `spec` reference resolving, including the four new `fixtures/progression/` files and the two `fixtures/kernel/` files, and with kernel isolation still proven. The step repeats a command the gate already runs because the mandatory steps require its own report.
+- [x] 5.1 Run `pnpm check:boundaries` on its own and record `2026-12-12-boundary-probes.md` — verify: exit 0 with every fixture `spec` reference resolving, including the four new `fixtures/progression/` files and the two `fixtures/kernel/` files, and with kernel isolation still proven.
 
 ## Step 6: Adversarial review
 

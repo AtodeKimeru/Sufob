@@ -12,6 +12,13 @@ export type { ItemId, EquipmentSlot } from './character/character';
 export { ITEM_CATALOG, itemCatalog, getItem } from './items/catalog';
 export type { StatId, Item, ItemCatalogEntry } from './items/types';
 
+// Equipment (SUF-7)
+export { equipItem } from './equipment/equip';
+export { unequipItem } from './equipment/unequip';
+export { getEffectiveStats } from './equipment/effective-stats';
+export type { EquipmentResult, EquipmentError, EquipmentOperation } from './equipment/types';
+export type { EffectiveStats } from './equipment/effective-stats';
+
 // Spells (SUF-12)
 export { spellCatalog, getSpell } from './spells/catalog';
 export type { SpellCatalogEntry, KnownSpell } from './spells/types';
