@@ -72,9 +72,9 @@ The equip operation SHALL return a new character whose `equipment` maps the requ
 
 #### Scenario: Equip keeps the order of the remaining inventory ids
 
-- **GIVEN** a character with `inventory` ["item-ring", "item-vest", "item-sword"] and `equipment` {}
+- **GIVEN** a character with `inventory` ["item-sword", "item-ring", "item-vest"] and `equipment` {}
 - **WHEN** the character equips `item-vest` in the `armor` slot
-- **THEN** the returned character's `inventory` is ["item-ring", "item-sword"]
+- **THEN** the returned character's `inventory` is ["item-sword", "item-ring"]
 - **THEN** the returned character's `equipment` is `{ "armor": "item-vest" }`
 
 #### Scenario: Equip leaves every other field untouched
@@ -115,13 +115,13 @@ An equip into a slot that already holds an item id SHALL replace it: the returne
 - **WHEN** the character equips `item-ring` in the `accessory` slot
 - **THEN** the result's `ok` is true
 - **THEN** the returned character's `equipment` is `{ "armor": "item-vest", "accessory": "item-ring" }`
-- **THEN** the returned character's `inventory` is ["item-vest"]
+- **THEN** the returned character's `inventory` is []
 
 #### Scenario: Replacement does not duplicate an id
 
 - **GIVEN** a character with `equipment` `{ "weapon": "item-sword" }` and `inventory` ["item-vest"]
 - **WHEN** the character equips `item-vest` in the `armor` slot
-- **THEN** the returned character's `inventory` is ["item-sword"]
+- **THEN** the returned character's `inventory` is []
 - **THEN** `item-vest` appears in `equipment` and not in `inventory`
 
 ### Requirement: Unequipping an item empties its slot
@@ -221,6 +221,19 @@ Every equip and unequip rejection SHALL return exactly one of `unknown-item`, `i
 
 - **GIVEN** a character with `equipment` `{ "weapon": "item-sword" }`
 - **WHEN** the character unequips a non-string slot value such as `7`
+- **THEN** the result is `{ ok: false, error: "invalid-slot" }`
+- **THEN** the call does not throw
+
+#### Scenario: Validation order prefers an invalid slot over an empty slot
+
+- **GIVEN** a character with `equipment` {}
+- **WHEN** the character unequips the slot `shield`
+- **THEN** the result is `{ ok: false, error: "invalid-slot" }`
+
+#### Scenario: Validation order prefers an invalid slot over an empty slot for a non-string value
+
+- **GIVEN** a character with `equipment` {}
+- **WHEN** the character unequips the non-string slot value `7`
 - **THEN** the result is `{ ok: false, error: "invalid-slot" }`
 - **THEN** the call does not throw
 

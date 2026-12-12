@@ -1,0 +1,192 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#equipping-into-an-occupied-slot-replaces-the-equipped-item",
+  "cases": [
+    {
+      "id": "replacement-returns-the-displaced-item-to-the-inventory",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "weapon": "item-sword" },
+          "inventory": ["item-staff"]
+        },
+        "itemId": "item-staff",
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "weapon": "item-staff" },
+          "inventory": ["item-sword"]
+        }
+      }
+    },
+    {
+      "id": "replacement-appends-the-displaced-id-after-the-remaining-inventory-ids",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "weapon": "item-sword" },
+          "inventory": ["item-ring", "item-staff", "item-vest"]
+        },
+        "itemId": "item-staff",
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "weapon": "item-staff" },
+          "inventory": ["item-ring", "item-vest", "item-sword"]
+        }
+      }
+    },
+    {
+      "id": "replacement-never-reports-a-slot-occupied-error",
+      "description": "Armor is occupied and accessory is empty, so the new id leaves the inventory and nothing is displaced, leaving the inventory empty; an implementation that rejects an equip whenever any slot is occupied fails this case.",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "armor": "item-vest" },
+          "inventory": ["item-ring"]
+        },
+        "itemId": "item-ring",
+        "slot": "accessory"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "armor": "item-vest", "accessory": "item-ring" },
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "replacement-does-not-duplicate-an-id",
+      "description": "Weapon is occupied and armor is empty, so item-vest leaves the inventory and no displaced id is appended, leaving the inventory empty; an implementation that also moves equipped ids into the inventory fails this case.",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "weapon": "item-sword" },
+          "inventory": ["item-vest"]
+        },
+        "itemId": "item-vest",
+        "slot": "armor"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "weapon": "item-sword", "armor": "item-vest" },
+          "inventory": []
+        }
+      }
+    }
+  ]
+}

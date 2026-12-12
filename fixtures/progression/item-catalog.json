@@ -1,0 +1,106 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#static-immutable-item-catalog",
+  "cases": [
+    {
+      "id": "catalog-contains-exactly-the-four-defined-entries",
+      "input": {},
+      "expected": {
+        "catalog": [
+          {
+            "id": "item-staff",
+            "name": "Oak Staff",
+            "slot": "weapon",
+            "bonuses": { "attack": 2, "speed": 1 }
+          },
+          {
+            "id": "item-sword",
+            "name": "Short Sword",
+            "slot": "weapon",
+            "bonuses": { "attack": 4 }
+          },
+          {
+            "id": "item-vest",
+            "name": "Padded Vest",
+            "slot": "armor",
+            "bonuses": { "defense": 3, "maxHp": 5 }
+          },
+          {
+            "id": "item-ring",
+            "name": "Copper Ring",
+            "slot": "accessory",
+            "bonuses": { "maxMp": 2, "speed": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "each-entry-carries-exactly-the-catalog-fields",
+      "input": {},
+      "expected": {
+        "entryKeys": [
+          ["item-staff", ["id", "name", "slot", "bonuses"]],
+          ["item-sword", ["id", "name", "slot", "bonuses"]],
+          ["item-vest", ["id", "name", "slot", "bonuses"]],
+          ["item-ring", ["id", "name", "slot", "bonuses"]]
+        ],
+        "bonusKeys": [
+          ["item-staff", ["attack", "speed"]],
+          ["item-sword", ["attack"]],
+          ["item-vest", ["defense", "maxHp"]],
+          ["item-ring", ["maxMp", "speed"]]
+        ],
+        "slots": ["weapon", "weapon", "armor", "accessory"],
+        "bonusValuesAreIntegers": true
+      }
+    },
+    {
+      "id": "catalog-order-uses-the-slot-order-and-then-the-id-tie-break",
+      "input": {},
+      "expected": {
+        "ids": ["item-staff", "item-sword", "item-vest", "item-ring"]
+      }
+    },
+    {
+      "id": "catalog-cannot-be-mutated",
+      "input": {},
+      "expected": {
+        "catalogIsFrozen": true,
+        "entriesAreFrozen": true,
+        "idsAfterMutationAttempt": ["item-staff", "item-sword", "item-vest", "item-ring"]
+      }
+    },
+    {
+      "id": "lookup-returns-the-matching-entry",
+      "input": {
+        "itemId": "item-vest"
+      },
+      "expected": {
+        "item": {
+          "id": "item-vest",
+          "name": "Padded Vest",
+          "slot": "armor",
+          "bonuses": { "defense": 3, "maxHp": 5 }
+        }
+      }
+    },
+    {
+      "id": "lookup-of-an-unknown-id-returns-undefined",
+      "input": {
+        "itemId": "item-unknown"
+      },
+      "expected": {
+        "item": null
+      }
+    },
+    {
+      "id": "lookup-of-a-non-string-id-returns-undefined",
+      "input": {
+        "itemId": 42
+      },
+      "expected": {
+        "item": null
+      }
+    }
+  ]
+}

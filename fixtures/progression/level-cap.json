@@ -20,7 +20,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 100
       },
@@ -41,7 +42,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -63,7 +65,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 2000
       },
@@ -84,7 +87,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     }

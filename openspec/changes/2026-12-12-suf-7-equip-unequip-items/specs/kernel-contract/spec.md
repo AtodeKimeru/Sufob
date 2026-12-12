@@ -8,7 +8,7 @@
 
 #### Scenario: Equipment accepts every defined slot
 
-- **GIVEN** a `Character` literal with `equipment: { weapon: "item-sword", armor: "item-plate", accessory: "item-charm" }`
+- **GIVEN** a `Character` literal with `equipment: { weapon: "item-sword", armor: "item-vest", accessory: "item-ring" }`
 - **WHEN** the literal is type-checked against `Character`
 - **THEN** it compiles
 

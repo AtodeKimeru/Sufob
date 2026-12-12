@@ -20,7 +20,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-shove", "spell-strike", "spell-mend"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       },
       "expected": {
@@ -61,7 +62,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike", "spell-unknown", "spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       },
       "expected": {
@@ -97,7 +99,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       },
       "expected": {
@@ -122,7 +125,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-mend", "spell-mend"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       },
       "expected": {
@@ -153,7 +157,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-burst"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       },
       "expected": {

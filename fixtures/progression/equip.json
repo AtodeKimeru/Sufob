@@ -1,0 +1,218 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#equipping-an-item-fills-an-empty-slot",
+  "cases": [
+    {
+      "id": "equip-into-an-empty-slot-succeeds",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-sword", "item-vest"]
+        },
+        "itemId": "item-sword",
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {
+            "weapon": "item-sword"
+          },
+          "inventory": ["item-vest"]
+        }
+      }
+    },
+    {
+      "id": "equip-keeps-the-order-of-the-remaining-inventory-ids",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-sword", "item-ring", "item-vest"]
+        },
+        "itemId": "item-vest",
+        "slot": "armor"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {
+            "armor": "item-vest"
+          },
+          "inventory": ["item-sword", "item-ring"]
+        }
+      }
+    },
+    {
+      "id": "equip-leaves-every-other-field-untouched",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 50,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": ["item-ring"]
+        },
+        "itemId": "item-ring",
+        "slot": "accessory"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 50,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {
+            "accessory": "item-ring"
+          },
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "equip-does-not-mutate-the-input-character",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-sword"]
+        },
+        "itemId": "item-sword",
+        "slot": "weapon",
+        "repeat": 2
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {
+            "weapon": "item-sword"
+          },
+          "inventory": []
+        },
+        "resultsDeepEqual": true,
+        "inputCharacter": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-sword"]
+        }
+      }
+    }
+  ]
+}

@@ -37,6 +37,24 @@ The MODIFIED `Unchanged character fields` scenario changed the canonical example
 
 The designer did not report this edit. Recorded here because it is a silent change to a canonical scenario beyond the announced `inventory` addition.
 
+## Reconciliation 3 — an impossible `inventory` in two replacement scenarios
+
+Found by `world-progression-designer` while writing the fixtures, and missed by my first review. In `Equipping into an occupied slot replaces the equipped item`, the scenarios *Replacement never reports a slot-occupied error* and *Replacement does not duplicate an id* both equip into an **empty** slot, so nothing is displaced, yet their `THEN` inventories listed the id that stays equipped (`["item-vest"]` and `["item-sword"]`). That state — one id equipped and owned at the same time — contradicts the requirement's own text ("removes the new id from `inventory`, and appends the displaced id") and is exactly what a wrong implementation that dumps equipped ids into the inventory would produce.
+
+Both `THEN`s now read `[]`. GIVEN and WHEN are untouched, so the scenarios still pin what their names claim: an occupied *other* slot must not trigger a slot-occupied rejection, and the moved id must not be duplicated. The designer's fixture had already encoded the corrected value; its two `description` strings said they were correcting the spec, so they were reworded once the spec agreed.
+
+## Reconciliation 4 — unequip ordering had prose but no scenarios
+
+Task 1.6 required fixture cases for the unequip validation order (`invalid-slot` before `slot-empty`), while the requirement only stated that order in prose. Two scenarios were added so the rule is testable and the existing case ids map to real scenarios: *Validation order prefers an invalid slot over an empty slot*, and the same for a non-string slot.
+
+## Reconciliation 5 — slot-shape scenario used non-catalog ids
+
+`Character equipment and inventory shape` illustrated the three slots with `item-plate` and `item-charm`, which are not catalog ids. Harmless under `ItemId = string`, but a source of truth should not show a fourth vocabulary; the GIVEN now uses `item-vest` and `item-ring`.
+
+## Reconciliation 6 — a non-discriminating ordering scenario
+
+The designer reported that *Equip keeps the order of the remaining inventory ids* used `["item-ring", "item-vest", "item-sword"]` and equipped `item-vest`, leaving `["item-ring", "item-sword"]` — which is also the sorted order, so the case passes for an implementation that sorts the inventory. Mandatory step 1 says such a case is a defect. The GIVEN is now `["item-sword", "item-ring", "item-vest"]`, leaving `["item-sword", "item-ring"]`, which a sorting implementation cannot produce. The fixture case with the same id must follow; it was dispatched to its owner.
+
 ## Deliberately not reconciled
 
 - `specs/kernel-contract/spec.md` uses ADDED, not MODIFIED. Verified: the canonical capability has 12 requirements and none describes `Character`'s value shape, so there was no block to copy. `### Requirement: Combat state and combatant shape` is the existing precedent for type-level requirements.
