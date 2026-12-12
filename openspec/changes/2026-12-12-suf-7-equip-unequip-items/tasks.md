@@ -24,11 +24,11 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ## Step 2: Failing tests before implementation
 
-- [ ] 2.1 `packages/kernel/test/equipment.test.ts` (kernel-developer) derived from fixtures 1.2–1.6: catalog order and freezing, lookup, equip, replacement, unequip, all rejection codes and the validation order — verify: the suite fails because `packages/kernel/src/items/**` and `equipment/**` do not exist yet, not because an expectation is wrong.
-- [ ] 2.2 `packages/kernel/test/effective-stats.test.ts` (kernel-developer) derived from fixtures 1.7–1.8 — verify: fails for the missing module only.
-- [ ] 2.3 `packages/kernel/test/equipment-contract.test.ts` (kernel-developer) derived from fixtures 1.9–1.10 — verify: fails for the missing module only.
-- [ ] 2.4 `packages/kernel/test/character-shape.test.ts` (kernel-developer): a compile-test module using `@ts-expect-error` for the `"helmet"` slot key, the numeric equipment value and a push into `inventory` — verify: `pnpm typecheck` reports no unused `@ts-expect-error`, proving each rejection is real and each error is currently raised for the intended reason.
-- [ ] 2.5 Record the red run in `2026-12-12-failing-tests.md` — verify: the report holds the command, exit code, and one line per failing file naming the missing module or missing field; "it would have failed" is not accepted.
+- [x] 2.1 `packages/kernel/test/equipment.test.ts` (kernel-developer) derived from fixtures 1.2–1.6: catalog order and freezing, lookup, equip, replacement, unequip, all rejection codes and the validation order — verify: the suite fails because `packages/kernel/src/items/**` and `equipment/**` do not exist yet, not because an expectation is wrong.
+- [x] 2.2 `packages/kernel/test/effective-stats.test.ts` (kernel-developer) derived from fixtures 1.7–1.8 — verify: fails for the missing module only.
+- [x] 2.3 `packages/kernel/test/equipment-contract.test.ts` (kernel-developer) derived from fixtures 1.9–1.10 — verify: fails for the missing module only.
+- [x] 2.4 `packages/kernel/test/character-shape.test.ts` (kernel-developer): a compile-test module using `@ts-expect-error` for the `"helmet"` slot key, the numeric equipment value and a push into `inventory` — verify: `pnpm typecheck` reports no unused `@ts-expect-error`, proving each rejection is real and each error is currently raised for the intended reason.
+- [x] 2.5 Record the red run in `2026-12-12-failing-tests.md` — verify: the report holds the command, exit code, and one line per failing file naming the missing module or missing field; "it would have failed" is not accepted.
 
 ## Step 3: Implementation and existing-test review
 
