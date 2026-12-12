@@ -139,6 +139,9 @@ export function projectState(
 
   if (isCombatState(state)) {
     const activeId = state.turnOrder[state.activeIndex];
+    if (!activeId) {
+      return { ok: false, error: 'Invalid active index' };
+    }
     const activeCombatant = state.combatants.find((c) => c.id === activeId);
 
     const combatantsProjection = state.combatants.map((c) => ({
@@ -179,6 +182,9 @@ export function projectState(
   } else {
     // Fallback
     const activeId = state.turnOrder?.[state.activeIndex];
+    if (!activeId) {
+      return { ok: false, error: 'No active combatant' };
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const activeCombatant = state.combatants?.find((c: any) => c.id === activeId);
     return {
@@ -232,7 +238,7 @@ export function applyPrelude(
   for (const op of prelude) {
     if (op.op === 'endTurn') {
       const result = Combat.endTurn(current);
-      if (!result.ok) throw new Error(`Prelude endTurn failed: ${result.error}`);
+      if (!result.ok) return result;
       current = result.value;
     } else if (op.op === 'override') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

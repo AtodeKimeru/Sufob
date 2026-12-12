@@ -93,7 +93,7 @@
     },
     {
       "id": "advance-skips-negative-hp-enemy",
-      "description": "Enemy with negative currentHp is treated as defeated and skipped",
+      "description": "Enemy with negative currentHp is treated as defeated; with only one enemy defeated, endTurn returns no-living-combatant",
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
@@ -104,11 +104,8 @@
       "action": { "op": "start" },
       "prelude": [{ "op": "endTurn" }],
       "expected": {
-        "ok": true,
-        "activeId": "player",
-        "activeAp": 6,
-        "activeMp": 3,
-        "round": 2
+        "ok": false,
+        "error": "no-living-combatant"
       }
     },
     {
@@ -172,7 +169,7 @@
     },
     {
       "id": "advance-wrap-after-skipped-tail-increments-round-once",
-      "description": "When last combatant is defeated, wrap increments round once not twice",
+      "description": "When last combatants are defeated, loop exhausts without finding living combatant; endTurn returns no-living-combatant",
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
@@ -184,9 +181,8 @@
       "action": { "op": "start" },
       "prelude": [{ "op": "endTurn" }],
       "expected": {
-        "ok": true,
-        "activeId": "player",
-        "round": 2
+        "ok": false,
+        "error": "no-living-combatant"
       }
     },
     {

@@ -27,6 +27,9 @@ export interface ReachableResult {
 /**
  * Lazy binary min-heap for Dijkstra open set.
  * Ordered by (cost, y, x) ascending.
+ *
+ * NOTE: This heap is structurally identical to PriorityQueue in astar.ts
+ * and ReachableQueue in movement.ts. See astar.ts for consolidation rationale.
  */
 class ReachablePriorityQueue {
   private heap: Array<{ cell: Cell; cost: number }> = [];

@@ -101,6 +101,9 @@ function isBlocked(cell: Cell, rules: GridRules, start: Cell): boolean {
 /**
  * Lazy binary min-heap for Dijkstra open set.
  * Ordered by (cost, y, x) ascending.
+ *
+ * NOTE: This heap is structurally identical to PriorityQueue in astar.ts
+ * and ReachablePriorityQueue in reachable.ts. See astar.ts for consolidation rationale.
  */
 class ReachableQueue {
   private heap: Array<{ cell: Cell; cost: number }> = [];

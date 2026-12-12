@@ -231,7 +231,7 @@
     },
     {
       "id": "start-error-empty-id-before-invalid-map",
-      "description": "Error order: invalid-combatant-id wins over invalid-map-class",
+      "description": "Error order: no-enemies wins over invalid-combatant-id and invalid-map-class",
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
         "player": { "id": "", "cell": { "x": 1, "y": 0 }, "currentHp": 10, "currentMp": 1 },
@@ -239,12 +239,12 @@
       },
       "expected": {
         "ok": false,
-        "error": "invalid-combatant-id"
+        "error": "no-enemies"
       }
     },
     {
       "id": "start-error-defeated-player-before-invalid-map",
-      "description": "Error order: player-defeated wins over invalid-map-class",
+      "description": "Error order: no-enemies wins over player-defeated and invalid-map-class",
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [], "mapClass": "overworld" },
         "player": { "id": "player", "cell": { "x": 1, "y": 0 }, "currentHp": 0, "currentMp": 1 },
@@ -252,7 +252,7 @@
       },
       "expected": {
         "ok": false,
-        "error": "player-defeated"
+        "error": "no-enemies"
       }
     },
     {

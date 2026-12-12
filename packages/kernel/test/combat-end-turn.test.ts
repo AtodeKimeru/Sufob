@@ -24,23 +24,14 @@ describe('Turn advance — endTurn (fixture cases)', () => {
       let state = startResult.ok ? startResult.value : startResult;
 
       // Apply prelude (endTurn operations); if prelude produces an error, surface it
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let preludeError: any = null;
       if (c.prelude) {
-        try {
-          state = Harness.applyPrelude(state, c.prelude);
-        } catch (
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          err: any
-        ) {
-          preludeError = err;
-        }
+        state = Harness.applyPrelude(state, c.prelude);
       }
 
       // Run c.action if it exists and is not "start"
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let actionError: any = null;
-      if (c.action && c.action.op !== 'start' && !preludeError && state.ok !== false) {
+      if (c.action && c.action.op !== 'start' && state.ok !== false) {
         try {
           const actionResult = Harness.runAction(state, c.action, c.input);
           state = actionResult.ok ? actionResult.value : actionResult;
@@ -57,10 +48,8 @@ describe('Turn advance — endTurn (fixture cases)', () => {
       let projection: any;
       if (actionError) {
         projection = { ok: false, error: actionError.message };
-      } else if (preludeError) {
-        projection = { ok: false, error: preludeError.message };
       } else if (state.ok === false) {
-        // State itself is an error result (e.g. endTurn prelude failing silently)
+        // State is an error result (e.g. endTurn prelude or action failed)
         projection = { ok: false, error: state.error };
       } else {
         projection = Harness.projectState({ ok: true, value: state });

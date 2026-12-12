@@ -33,6 +33,16 @@ export interface PathResult {
 /**
  * Lazy binary min-heap for A* open set.
  * Ordered by (f, y, x) ascending. Comparator is total order; no insertion-order fallback.
+ *
+ * NOTE: This heap is structurally identical to ReachablePriorityQueue in reachable.ts
+ * and ReachableQueue in movement.ts. All three use the same bubbleUp/bubbleDown/compare
+ * pattern. They are kept separate (not consolidated) because:
+ * - A* needs { cell, g, f } (cost + heuristic); Dijkstra needs { cell, cost } (cost only)
+ * - Field name differences prevent generic consolidation without union types or wrappers
+ * - Each algorithm owns its heap for clarity and type safety
+ * - The final sort in each algorithm gates determinism, not heap ordering
+ * - This is a deliberate trade-off: 3 simple, readable implementations over 1 complex generic
+ * See AGENTS.md §1: "Incremental Changes: Prefer incremental, focused changes"
  */
 class PriorityQueue {
   private heap: Array<{ cell: Cell; g: number; f: number }> = [];
