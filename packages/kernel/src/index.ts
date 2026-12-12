@@ -8,6 +8,10 @@ export type { Character } from './character/character';
 export type { SpellId } from './character/character';
 export type { ItemId, EquipmentSlot } from './character/character';
 
+// Items (SUF-7)
+export { ITEM_CATALOG, itemCatalog, getItem } from './items/catalog';
+export type { StatId, Item, ItemCatalogEntry } from './items/types';
+
 // Spells (SUF-12)
 export { spellCatalog, getSpell } from './spells/catalog';
 export type { SpellCatalogEntry, KnownSpell } from './spells/types';
