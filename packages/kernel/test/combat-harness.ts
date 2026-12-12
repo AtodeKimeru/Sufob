@@ -17,6 +17,7 @@ export type FixtureMap = {
 
 export type FixturePreludeOp =
   | { op: 'endTurn' }
+  | { op: 'castSpell'; spellId: string }
   | {
       op: 'override';
       id: string;
@@ -25,9 +26,11 @@ export type FixturePreludeOp =
       currentHp?: number;
       activeIndex?: number;
       turnOrder?: string[];
+      spells?: string[];
     };
 
-export type FixtureAction = { op: 'start' | 'endTurn' | 'getActive' };
+export type FixtureAction =
+  { op: 'start' } | { op: 'endTurn' } | { op: 'getActive' } | { op: 'castSpell'; spellId: string };
 
 export type CombatantProjection = {
   id: string;
@@ -54,7 +57,12 @@ export type StateProjection = {
   result?: any;
 } & ({ ok: true; activeId: string } | { ok: false });
 
-export function buildCharacter(id: string, currentHp: number, currentMp: number): Character {
+export function buildCharacter(
+  id: string,
+  currentHp: number,
+  currentMp: number,
+  spells: readonly string[] = []
+): Character {
   return {
     id,
     name: `Name-${id}` as CharacterName,
@@ -69,7 +77,7 @@ export function buildCharacter(id: string, currentHp: number, currentMp: number)
     maxMp: 3,
     currentMp,
     availableStatPoints: 0,
-    spells: [],
+    spells,
     equipment: {},
   };
 }
@@ -240,6 +248,10 @@ export function applyPrelude(
       const result = Combat.endTurn(current);
       if (!result.ok) return result;
       current = result.value;
+    } else if (op.op === 'castSpell') {
+      const result = Combat.castSpell(current, op.spellId);
+      if (!result.ok) return result;
+      current = result.value;
     } else if (op.op === 'override') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const anyOp = op as any;
@@ -259,6 +271,7 @@ export function applyPrelude(
                   character: {
                     ...c.character,
                     currentHp: anyOp.currentHp ?? c.character.currentHp,
+                    spells: anyOp.spells ?? c.character.spells,
                   },
                 };
               }
@@ -268,6 +281,14 @@ export function applyPrelude(
     }
   }
   return current;
+}
+
+export function runCastSpell(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: any,
+  spellId: string
+): ReturnType<typeof Combat.castSpell> {
+  return Combat.castSpell(state, spellId);
 }
 
 export function runAction(
@@ -286,13 +307,14 @@ export function runAction(
           character: buildCharacter(
             input.player.id,
             input.player.currentHp,
-            input.player.currentMp
+            input.player.currentMp,
+            input.spells ?? input.player.spells ?? []
           ),
           cell: input.player.cell,
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         enemies: input.enemies.map((e: any) => ({
-          character: buildCharacter(e.id, e.currentHp, e.currentMp),
+          character: buildCharacter(e.id, e.currentHp, e.currentMp, input.spells ?? e.spells ?? []),
           cell: e.cell,
         })),
       });
@@ -300,8 +322,10 @@ export function runAction(
       return Combat.endTurn(state);
     case 'getActive':
       return Combat.getActiveCombatant(state);
+    case 'castSpell':
+      return Combat.castSpell(state, action.spellId);
     default:
-      throw new Error(`Unknown action op: ${action.op}`);
+      throw new Error('Unknown action op');
   }
 }
 
