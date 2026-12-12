@@ -1,5 +1,5 @@
 import { describe, it } from 'vitest';
-import type { Character, CharacterName, EquipmentSlot, ItemId } from '../src/index';
+import type { Character, CharacterName } from '../src/index';
 
 describe('Character equipment and inventory shape (character-shape)', () => {
   it('equipment accepts every defined slot and inventory is typed', () => {

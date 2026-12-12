@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Character } from '../src/index';
+import type { Character, EquipmentSlot } from '../src/index';
 import { equipItem } from '../src/equipment/equip';
 import { unequipItem } from '../src/equipment/unequip';
 import type { EquipmentResult } from '../src/equipment/types';
@@ -21,20 +21,20 @@ describe('Equip and unequip result envelope (equipment-result.json)', () => {
         res = equipItem(
           char,
           c.input.itemId as unknown as string,
-          c.input.slot as unknown as any
+          c.input.slot as unknown as EquipmentSlot
         );
       } else {
-        res = unequipItem(char, c.input.slot as unknown as any);
+        res = unequipItem(char, c.input.slot as unknown as EquipmentSlot);
       }
 
       expect(res.ok).toBe(c.expected.ok);
       expect(Object.keys(res).sort()).toEqual([...c.expected.resultKeys].sort());
 
       if (res.ok) {
-        expect(res.value).toEqual((c.expected as any).value);
+        expect(res.value).toEqual((c.expected as Record<string, unknown>).value);
         expect('error' in res).toBe(false);
       } else {
-        expect(res.error).toBe((c.expected as any).error);
+        expect(res.error).toBe((c.expected as Record<string, unknown>).error);
         expect('value' in res).toBe(false);
       }
     });
@@ -50,13 +50,17 @@ describe('Equip and unequip purity (equipment-purity.json)', () => {
     const res = equipItem(
       char,
       c.input.itemId as unknown as string,
-      c.input.slot as unknown as any
+      c.input.slot as unknown as EquipmentSlot
     );
     expect(res.ok).toBe(c.expected.ok);
-    const expProjection = (c.expected as any).inputProjection;
+    const expProjection = (c.expected as Record<string, unknown>).inputProjection as {
+      attack: number;
+      equipment: Record<string, string>;
+      inventory: string[];
+    };
     expect(char.attack).toBe(expProjection.attack);
     expect(char.equipment).toEqual(expProjection.equipment);
-    expect((char as any).inventory).toEqual(expProjection.inventory);
+    expect(char.inventory).toEqual(expProjection.inventory);
   });
 
   it('repeated-calls-with-equal-input-produce-identical-results', () => {
@@ -67,12 +71,12 @@ describe('Equip and unequip purity (equipment-purity.json)', () => {
     const res1 = equipItem(
       c1,
       c.input.itemId as unknown as string,
-      c.input.slot as unknown as any
+      c.input.slot as unknown as EquipmentSlot
     );
     const res2 = equipItem(
       c2,
       c.input.itemId as unknown as string,
-      c.input.slot as unknown as any
+      c.input.slot as unknown as EquipmentSlot
     );
 
     expect(res1.ok).toBe(true);
@@ -91,7 +95,7 @@ describe('Equip and unequip purity (equipment-purity.json)', () => {
       res = equipItem(
         char,
         c.input.itemId as unknown as string,
-        c.input.slot as unknown as any
+        c.input.slot as unknown as EquipmentSlot
       );
     }).not.toThrow();
     expect(res?.ok).toBe(c.expected.ok);
@@ -105,12 +109,12 @@ describe('Equip and unequip purity (equipment-purity.json)', () => {
     const res = equipItem(
       char,
       c.input.itemId as unknown as string,
-      c.input.slot as unknown as any
+      c.input.slot as unknown as EquipmentSlot
     );
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.value.equipment).not.toBe(char.equipment);
-      expect((res.value as any).inventory).not.toBe((char as any).inventory);
+      expect(res.value.inventory).not.toBe(char.inventory);
     }
   });
 });

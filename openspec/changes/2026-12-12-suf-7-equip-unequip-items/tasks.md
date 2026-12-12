@@ -42,21 +42,21 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ### 3B Item catalog
 
-- [ ] 3.6 `packages/kernel/src/items/types.ts` and `packages/kernel/src/items/catalog.ts`: the frozen four-entry catalog in the specified order plus `getItem` — verify: catalog cases in `equipment.test.ts` pass, including `getItem(42)` returning `undefined` without throwing and both `Object.isFrozen` checks.
-- [ ] 3.7 `packages/kernel/src/index.ts` exports `itemCatalog`, `getItem`, `ItemId`, `ItemCatalogEntry` — verify: a root import of each name typechecks and `pnpm check:boundaries` still passes.
+- [x] 3.6 `packages/kernel/src/items/types.ts` and `packages/kernel/src/items/catalog.ts`: the frozen four-entry catalog in the specified order plus `getItem` — verify: catalog cases in `equipment.test.ts` pass, including `getItem(42)` returning `undefined` without throwing and both `Object.isFrozen` checks.
+- [x] 3.7 `packages/kernel/src/index.ts` exports `itemCatalog`, `getItem`, `ItemId`, `ItemCatalogEntry` — verify: a root import of each name typechecks and `pnpm check:boundaries` still passes.
 
 ### 3C Equip, replacement and unequip
 
-- [ ] 3.8 `packages/kernel/src/equipment/types.ts`: `EquipmentResult`, `EquipmentError` with exactly the five codes — verify: typecheck rejects a sixth literal in a scratch assertion inside the test module, and the union is exported.
-- [ ] 3.9 `packages/kernel/src/equipment/equip.ts`: validation in the fixed order `unknown-item` → `invalid-slot` → `catalog-slot-mismatch` → `item-not-in-inventory`, then fill or replace with the displaced id appended last — verify: the equip, replace and ordering cases in `equipment.test.ts` pass.
-- [ ] 3.10 `packages/kernel/src/equipment/unequip.ts`: `invalid-slot` → `slot-empty`, then the absent key and appended id without catalog lookup — verify: the unequip and unequip-ordering cases pass, including the absent-from-catalog id.
-- [ ] 3.11 Envelope and purity held by `equipment-contract.test.ts` — verify: the suite passes and asserts the returned `equipment` map and `inventory` array are different references from the input's.
-- [ ] 3.12 Export `equipItem`, `unequipItem`, `EquipmentResult`, `EquipmentError` from `packages/kernel/src/index.ts` — verify: `pnpm typecheck` and `pnpm check:boundaries` pass.
+- [x] 3.8 `packages/kernel/src/equipment/types.ts`: `EquipmentResult`, `EquipmentError` with exactly the five codes — verify: typecheck rejects a sixth literal in a scratch assertion inside the test module, and the union is exported.
+- [x] 3.9 `packages/kernel/src/equipment/equip.ts`: validation in the fixed order `unknown-item` → `invalid-slot` → `catalog-slot-mismatch` → `item-not-in-inventory`, then fill or replace with the displaced id appended last — verify: the equip, replace and ordering cases in `equipment.test.ts` pass.
+- [x] 3.10 `packages/kernel/src/equipment/unequip.ts`: `invalid-slot` → `slot-empty`, then the absent key and appended id without catalog lookup — verify: the unequip and unequip-ordering cases pass, including the absent-from-catalog id.
+- [x] 3.11 Envelope and purity held by `equipment-contract.test.ts` — verify: the suite passes and asserts the returned `equipment` map and `inventory` array are different references from the input's.
+- [x] 3.12 Export `equipItem`, `unequipItem`, `EquipmentResult`, `EquipmentError` from `packages/kernel/src/index.ts` — verify: `pnpm typecheck` and `pnpm check:boundaries` pass.
 
 ### 3D Effective stats
 
-- [ ] 3.13 `packages/kernel/src/equipment/effective-stats.ts`: the seven-key projection summed in slot order and integer-only, then the `min` clamp applied last — verify: `effective-stats.test.ts` passes every fixture case, including the out-of-slot and out-of-catalog entries contributing nothing and the stored character being unchanged after the query.
-- [ ] 3.14 Export `getEffectiveStats` and its result type from `packages/kernel/src/index.ts` — verify: `pnpm typecheck` passes and the export name matches the one the progression delta uses.
+- [x] 3.13 `packages/kernel/src/equipment/effective-stats.ts`: the seven-key projection summed in slot order and integer-only, then the `min` clamp applied last — verify: `effective-stats.test.ts` passes every fixture case, including the out-of-slot and out-of-catalog entries contributing nothing and the stored character being unchanged after the query.
+- [x] 3.14 Export `getEffectiveStats` and its result type from `packages/kernel/src/index.ts` — verify: `pnpm typecheck` passes and the export name matches the one the progression delta uses.
 
 ## Step 4: Verification gate
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Character } from '../src/index';
+import type { Character, EquipmentSlot } from '../src/index';
 import { itemCatalog, getItem } from '../src/items/catalog';
 import type { ItemCatalogEntry } from '../src/items/types';
 import { equipItem } from '../src/equipment/equip';
@@ -69,14 +69,14 @@ describe('Static immutable item catalog (item-catalog.json)', () => {
   });
 
   it('catalog-cannot-be-mutated', () => {
-    const c = itemCatalogFixture.default.cases.find(
-      (tc) => tc.id === 'catalog-cannot-be-mutated'
-    )!;
+    const c = itemCatalogFixture.default.cases.find((tc) => tc.id === 'catalog-cannot-be-mutated')!;
     expect(Object.isFrozen(itemCatalog)).toBe(c.expected.catalogIsFrozen);
     for (const entry of itemCatalog) {
       expect(Object.isFrozen(entry)).toBe(c.expected.entriesAreFrozen);
     }
-    expect(itemCatalog.map((e: ItemCatalogEntry) => e.id)).toEqual(c.expected.idsAfterMutationAttempt);
+    expect(itemCatalog.map((e: ItemCatalogEntry) => e.id)).toEqual(
+      c.expected.idsAfterMutationAttempt
+    );
   });
 
   it('lookup-returns-the-matching-entry', () => {
@@ -111,7 +111,7 @@ describe('Equipping an item fills an empty slot (equip.json)', () => {
       const res: EquipmentResult = equipItem(
         char,
         c.input.itemId as unknown as string,
-        c.input.slot as unknown as any
+        c.input.slot as unknown as EquipmentSlot
       );
       expect(res.ok).toBe(c.expected.ok);
       if (res.ok) {
@@ -128,7 +128,7 @@ describe('Equipping into an occupied slot replaces the equipped item (equip-repl
       const res: EquipmentResult = equipItem(
         char,
         c.input.itemId as unknown as string,
-        c.input.slot as unknown as any
+        c.input.slot as unknown as EquipmentSlot
       );
       expect(res.ok).toBe(c.expected.ok);
       if (res.ok) {
@@ -142,7 +142,7 @@ describe('Unequipping an item empties its slot (unequip.json)', () => {
   for (const c of unequipFixture.default.cases) {
     it(c.id, () => {
       const char = c.input.character as unknown as Character;
-      const res: EquipmentResult = unequipItem(char, c.input.slot as unknown as any);
+      const res: EquipmentResult = unequipItem(char, c.input.slot as unknown as EquipmentSlot);
       expect(res.ok).toBe(c.expected.ok);
       if (res.ok) {
         expect(res.value).toEqual(c.expected.value);
@@ -160,10 +160,10 @@ describe('Equip and unequip rejections return stable error codes (equip-rejectio
         res = equipItem(
           char,
           c.input.itemId as unknown as string,
-          c.input.slot as unknown as any
+          c.input.slot as unknown as EquipmentSlot
         );
       } else {
-        res = unequipItem(char, c.input.slot as unknown as any);
+        res = unequipItem(char, c.input.slot as unknown as EquipmentSlot);
       }
       expect(res.ok).toBe(c.expected.ok);
       if (!res.ok) {
