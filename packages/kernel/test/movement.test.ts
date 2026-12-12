@@ -142,6 +142,7 @@ describe('movement/spendMpToMove', () => {
     availableStatPoints: 0,
     spells: [],
     equipment: {},
+    inventory: [],
   });
 
   it('spend-valid-move-succeeds: Valid move succeeds', () => {

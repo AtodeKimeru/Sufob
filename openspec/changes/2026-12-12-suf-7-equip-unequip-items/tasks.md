@@ -34,11 +34,11 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ### 3A Character shape and fixture-compatible migration (design slice 1)
 
-- [ ] 3.1 `packages/kernel/src/character/character.ts`: add `ItemId` and `EquipmentSlot`, narrow `equipment` to the readonly partial slot map, add required `readonly inventory` — verify: `pnpm typecheck` fails only on the literals that must be migrated, which is the compiler enumerating the ripple.
-- [ ] 3.2 `packages/kernel/src/character/creation.ts` returns `equipment: {}` and `inventory: []`; `packages/kernel/src/progression/progression.ts` copies both through `awardXp` — verify: `packages/kernel/test/character-creation.test.ts` asserts both empties and `progression.test.ts` asserts both survive a level-up.
-- [ ] 3.3 Migrate the remaining test literals: `packages/kernel/test/spells.test.ts`, `packages/kernel/test/movement.test.ts`, `packages/kernel/test/combat-harness.ts` — verify: `pnpm test` green with no `.skip` and no `.todo` added.
-- [ ] 3.4 `character-shape.test.ts` passes and every `@ts-expect-error` is consumed — verify: `pnpm typecheck` exits 0.
-- [ ] 3.5 Test review in `2026-12-12-test-review.md`: list every existing test file updated and why, and record any deleted test with a one-line justification — verify: the report accounts for all 5 edited test files; expected deletions are zero.
+- [x] 3.1 `packages/kernel/src/character/character.ts`: add `ItemId` and `EquipmentSlot`, narrow `equipment` to the readonly partial slot map, add required `readonly inventory` — verify: `pnpm typecheck` fails only on the literals that must be migrated, which is the compiler enumerating the ripple.
+- [x] 3.2 `packages/kernel/src/character/creation.ts` returns `equipment: {}` and `inventory: []`; `packages/kernel/src/progression/progression.ts` copies both through `awardXp` — verify: `packages/kernel/test/character-creation.test.ts` asserts both empties and `progression.test.ts` asserts both survive a level-up.
+- [x] 3.3 Migrate the remaining test literals: `packages/kernel/test/spells.test.ts`, `packages/kernel/test/movement.test.ts`, `packages/kernel/test/combat-harness.ts` — verify: `pnpm test` green with no `.skip` and no `.todo` added.
+- [x] 3.4 `character-shape.test.ts` passes and every `@ts-expect-error` is consumed — verify: `pnpm typecheck` exits 0.
+- [x] 3.5 Test review in `2026-12-12-test-review.md`: list every existing test file updated and why, and record any deleted test with a one-line justification — verify: the report accounts for all 5 edited test files; expected deletions are zero.
 
 ### 3B Item catalog
 

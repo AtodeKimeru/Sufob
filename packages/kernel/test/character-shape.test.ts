@@ -45,8 +45,8 @@ describe('Character equipment and inventory shape (character-shape)', () => {
       currentMp: 3,
       availableStatPoints: 0,
       spells: [],
-      // @ts-expect-error helmet is not an EquipmentSlot
       equipment: {
+        // @ts-expect-error helmet is not an EquipmentSlot
         helmet: 'item-sword',
       },
       inventory: [],

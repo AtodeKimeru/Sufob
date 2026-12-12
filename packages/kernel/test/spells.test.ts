@@ -100,6 +100,7 @@ describe('listKnownSpells', () => {
       availableStatPoints: 0,
       spells: ['spell-strike', 'spell-spark'] as const,
       equipment: {} as const,
+      inventory: [] as const,
     };
 
     const result1 = listKnownSpells(character);

@@ -71,6 +71,7 @@ export function buildCharacter(id: string, currentHp: number, currentMp: number)
     availableStatPoints: 0,
     spells: [],
     equipment: {},
+    inventory: [],
   };
 }
 

@@ -6,6 +6,7 @@ export type { CharacterResult } from './character/character';
 export type { CharacterName } from './character/character';
 export type { Character } from './character/character';
 export type { SpellId } from './character/character';
+export type { ItemId, EquipmentSlot } from './character/character';
 
 // Spells (SUF-12)
 export { spellCatalog, getSpell } from './spells/catalog';

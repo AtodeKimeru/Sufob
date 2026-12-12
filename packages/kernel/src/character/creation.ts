@@ -47,6 +47,7 @@ export function createCharacter(name: string): CharacterResult {
     availableStatPoints: 0,
     spells: ['spell-strike'],
     equipment: {},
+    inventory: [],
   };
 
   return { ok: true, value: character };
