@@ -23,6 +23,8 @@ export { hasLineOfSight, hasLoSTrace } from './grid';
 export { computeMovementRange, spendMpToMove } from './movement/movement';
 export type { MovementRangeResult, MoveResult, ReachableCell } from './movement/movement';
 export type { Exit, MapClass, MapRules } from './map/types';
+// Map parser and registry (SUF-48 / ADR-002 F4)
+export { parseTiledMap, createMapRegistry } from './map';
 export { combatantAt, combatantsOnBoard, createCombatBoard, placeCombatant } from './grid/board';
 export type {
   BoardCreationError,
