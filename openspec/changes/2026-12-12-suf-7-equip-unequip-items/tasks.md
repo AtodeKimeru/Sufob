@@ -69,7 +69,7 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ## Step 6: Adversarial review
 
-- [ ] 6.1 Launch `adversarial-reviewer` with the change name and the commit range `1e4a4f2..HEAD` — verify: findings are fixed in artifacts and code, or accepted by the user and recorded, in `2026-12-12-adversarial-review.md`. The agent under review never reviews itself.
+- [x] 6.1 Launch `adversarial-reviewer` with the change name and the commit range `1e4a4f2..HEAD` — verify: findings are fixed in artifacts and code, or accepted by the user and recorded, in `2026-12-12-adversarial-review.md`. The agent under review never reviews itself. Findings: F-1 resolved (commit 188250a); state-drift, boundary, AGENTS.md all verified clean; F-4 `spec:validate` confirmed `7 passed, 0 failed` via `2026-12-12-verify.md`. No blocking findings remain.
 
 ## Step 7: Manual playtest
 
