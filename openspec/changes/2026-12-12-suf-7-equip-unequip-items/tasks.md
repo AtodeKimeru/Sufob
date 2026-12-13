@@ -5,8 +5,8 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ## Step 0: Create the feature branch (MUST BE FIRST)
 
-- [ ] 0.1 Confirm the worktree is on `feature/SUF-7-equip-unequip-items`, created from `main` at `1e4a4f2` — verify: `git branch --show-current` prints `feature/SUF-7-equip-unequip-items` and `git merge-base --is-ancestor main HEAD` exits 0. Never work on `main`.
-- [ ] 0.2 Re-run the baseline gate before the first code change — verify: `pnpm verify` exits 0 with 16 test files / 237 tests and 21 fixture probes; append the run to `2026-12-12-setup-and-intake.md` (the recorded baseline is `/tmp/opencode/suf-7-baseline.log`).
+- [x] 0.1 Confirm the worktree is on `feature/SUF-7-equip-unequip-items`, created from `main` at `1e4a4f2` — verify: `git branch --show-current` prints `feature/SUF-7-equip-unequip-items` and `git merge-base --is-ancestor main HEAD` exits 0. Never work on `main`.
+- [x] 0.2 Re-run the baseline gate before the first code change — verify: `pnpm verify` exits 0 with 16 test files / 237 tests and 21 fixture probes; append the run to `2026-12-12-setup-and-intake.md` (the recorded baseline is `/tmp/opencode/suf-7-baseline.log`).
 
 ## Step 1: Spec deltas and fixtures before code
 
