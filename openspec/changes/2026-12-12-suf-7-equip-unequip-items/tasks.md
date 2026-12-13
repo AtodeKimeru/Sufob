@@ -73,12 +73,12 @@ Every report path below is under `openspec/changes/2026-12-12-suf-7-equip-unequi
 
 ## Step 7: Manual playtest
 
-- [ ] 7.1 Run a headless scripted transition and record command plus output in `2026-12-12-manual-playtest.md`: create a character, equip `item-vest`, query effective stats, equip `item-staff` over `item-sword`, unequip the armor slot, and print `equipment`, `inventory` and the effective stats after each step — verify: the printed sequence matches the spec scenarios step for step, including the displaced id appended last. Playwright is N/A because `packages/view/**` does not change.
+- [x] 7.1 Run a headless scripted transition and record command plus output in `2026-12-12-manual-playtest.md`: create a character, equip `item-vest`, query effective stats, equip `item-staff` over `item-sword`, unequip the armor slot, and print `equipment`, `inventory` and the effective stats after each step — verify: the printed sequence matches the spec scenarios step for step, including the displaced id appended last. Playwright is N/A because `packages/view/**` does not change. Recorded in `2026-12-12-manual-playtest.md`: displaced id `item-sword` appended last after `item-staff` replaces it; unequip deletes slot key and appends `item-vest` last; effective stats summed correctly; no input mutation; Playwright N/A.
 
 ## Step 8: Documentation
 
-- [ ] 8.1 Have simulation-architect amend `docs/adr/ADR-003-persistence-desktop-packaging.md` §D3 so `CharacterSaveV1` carries `inventory` and validates item ids and slots against the catalog — verify: the ADR's key list and validation checks show both changes, and the SUF-36 note in `2026-12-12-verify.md` says SUF-36 stays blocked until this lands.
-- [ ] 8.2 Confirm nothing else is invalidated — verify: no README setup step and no AGENTS.md rule changed, recorded as a one-line N/A with its reason in the Step 4 report.
+- [x] 8.1 Have simulation-architect amend `docs/adr/ADR-003-persistence-desktop-packaging.md` §D3 so `CharacterSaveV1` carries `inventory` and validates item ids and slots against the catalog — verify: the ADR's key list and validation checks show both changes, and the SUF-36 note in `2026-12-12-verify.md` says SUF-36 stays blocked until this lands. Done: `inventory` added to the v1 key list (line 76), Check 7 active (line 110), `SAVE_UNKNOWN_REFERENCE` added (line 133). `pnpm typecheck` exit 0; `pnpm spec:validate` 7 passed, 0 failed. Reported in `2026-12-12-adr-003-amendment.md`.
+- [x] 8.2 Confirm nothing else is invalidated — verify: no README setup step and no AGENTS.md rule changed, recorded as a one-line N/A with its reason in the Step 4 report. Done: `git status` shows only `docs/adr/ADR-003-persistence-desktop-packaging.md` and `tasks.md` modified plus two new report files; no README, no AGENTS.md change. N/A — SUF-7 adds no setup step and changes no AGENTS.md rule.
 
 ## Deviations
 
