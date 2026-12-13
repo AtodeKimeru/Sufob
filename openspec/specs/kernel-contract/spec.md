@@ -603,3 +603,31 @@ Every turn-cycle function SHALL be pure: the same input MUST produce the same re
 - **GIVEN** a character with one item in `inventory` and one item equipped in `"armor"`
 - **WHEN** `equipItem` succeeds for the inventory item's slot
 - **THEN** the returned `equipment` map and `inventory` array are new values, not the input's references
+
+### Requirement: Spell casting (castSpell)
+
+The kernel SHALL provide `castSpell(state, spellId)` returning a new `CombatState` or an error. Success consumes `apCost` from the active combatant, and performs spell logic (for now just validating known spells and AP). Failures: `"spell-not-known"`, `"insufficient-ap"`, `"invalid-combat-state"`.
+
+#### Scenario: Casting a known spell with enough AP succeeds
+
+- **GIVEN** a player with `spell-strike` known and enough AP
+- **WHEN** `castSpell` is called with `spell-strike`
+- **THEN** the player AP is reduced by the cost and the state remains valid
+
+#### Scenario: Casting a spell the active combatant does not know fails
+
+- **GIVEN** a combat state where the active combatant does not list the spell among their known spells
+- **WHEN** `castSpell` is called with that spell id
+- **THEN** it returns `{ ok: false, error: "spell-not-known" }` and the state is unchanged
+
+#### Scenario: Casting a spell with insufficient AP fails
+
+- **GIVEN** a combat state where the active combatant knows the spell but their `currentAp` is below the spell's `apCost`
+- **WHEN** `castSpell` is called with that spell id
+- **THEN** it returns `{ ok: false, error: "insufficient-ap" }` and the state is unchanged
+
+#### Scenario: Casting on an invalid combat state fails
+
+- **GIVEN** a combat state with an invalid `activeIndex`
+- **WHEN** `castSpell` is called with any spell id
+- **THEN** it returns `{ ok: false, error: "invalid-combat-state" }` and no throw

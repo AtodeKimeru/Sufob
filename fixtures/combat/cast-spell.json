@@ -1,0 +1,143 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#spell-casting-castspell",
+  "cases": [
+    {
+      "id": "cast-known-spell-with-enough-ap-success",
+      "description": "Casting a known spell with enough AP succeeds",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": ["spell-strike"]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "castSpell", "spellId": "spell-strike" }],
+      "expected": {
+        "ok": true,
+        "activeAp": 3,
+        "activeId": "player"
+      }
+    },
+    {
+      "id": "cast-catalog-miss-spell-fails",
+      "description": "Casting a spell not in the catalog fails with spell-not-known",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": ["spell-strike"]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "castSpell", "spellId": "spell-nope" }],
+      "expected": {
+        "ok": false,
+        "error": "spell-not-known"
+      }
+    },
+    {
+      "id": "cast-unknown-spell-fails",
+      "description": "Casting a spell the active combatant does not know fails with spell-not-known",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": []
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "castSpell", "spellId": "spell-strike" }],
+      "expected": {
+        "ok": false,
+        "error": "spell-not-known"
+      }
+    },
+    {
+      "id": "cast-spell-insufficient-ap-fails",
+      "description": "Casting a spell with insufficient AP fails with insufficient-ap",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": ["spell-strike"]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "override", "id": "player", "currentAp": 2 },
+        { "op": "castSpell", "spellId": "spell-strike" }
+      ],
+      "expected": {
+        "ok": false,
+        "error": "insufficient-ap"
+      }
+    },
+    {
+      "id": "cast-spell-from-enemy-success",
+      "description": "Enemy can cast a known spell when it's their turn",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": ["spell-strike"]
+      },
+      "action": { "op": "start" },
+      "prelude": [{ "op": "endTurn" }, { "op": "castSpell", "spellId": "spell-strike" }],
+      "expected": {
+        "ok": true,
+        "activeAp": 3,
+        "activeId": "enemy-a"
+      }
+    },
+    {
+      "id": "cast-spell-reduces-ap-by-cost",
+      "description": "AP is reduced by the spell's apCost",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": ["spell-strike"]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "override", "id": "player", "currentAp": 6 },
+        { "op": "castSpell", "spellId": "spell-strike" }
+      ],
+      "expected": {
+        "ok": true,
+        "activeAp": 3
+      }
+    },
+    {
+      "id": "cast-spell-invalid-state-fails",
+      "description": "Casting spell on invalid state returns invalid-combat-state",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "spells": ["spell-strike"]
+      },
+      "action": { "op": "start" },
+      "prelude": [
+        { "op": "override", "activeIndex": 99 },
+        { "op": "castSpell", "spellId": "spell-strike" }
+      ],
+      "expected": {
+        "ok": false,
+        "error": "invalid-combat-state"
+      }
+    }
+  ]
+}
