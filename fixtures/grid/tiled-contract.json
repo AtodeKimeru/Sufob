@@ -1,0 +1,986 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/grid/spec.md#tiled-json-map-rules-parsing-parsetiledmap",
+  "cases": [
+    {
+      "id": "valid-combat-map",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 64,
+            "y": 32,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "exit-2",
+            "type": "exit",
+            "x": 32,
+            "y": 64,
+            "targetMapId": "village",
+            "targetCell": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 16,
+            "y": 16
+          },
+          {
+            "name": "spawn-a-2",
+            "type": "spawn",
+            "team": "a",
+            "x": 48,
+            "y": 48
+          },
+          {
+            "name": "spawn-b-1",
+            "type": "spawn",
+            "team": "b",
+            "x": 80,
+            "y": 80
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "exits": [
+          {
+            "trigger": {
+              "x": 2,
+              "y": 1
+            },
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "trigger": {
+              "x": 1,
+              "y": 2
+            },
+            "targetMapId": "village",
+            "targetCell": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        ],
+        "teamASpawns": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "teamBSpawns": [
+          {
+            "x": 2,
+            "y": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "valid-overworld-map",
+      "input": {
+        "mapId": "village",
+        "mapClass": "overworld",
+        "width": 2,
+        "height": 2,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mapId": "village",
+        "mapClass": "overworld",
+        "width": 2,
+        "height": 2,
+        "exits": [
+          {
+            "trigger": {
+              "x": 0,
+              "y": 0
+            },
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "teamASpawns": [],
+        "teamBSpawns": []
+      }
+    },
+    {
+      "id": "invalid-root-null",
+      "input": {
+        "raw": null
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-structure"
+        }
+      }
+    },
+    {
+      "id": "invalid-root-string",
+      "input": {
+        "raw": "not-a-map"
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-structure"
+        }
+      }
+    },
+    {
+      "id": "invalid-dimensions-too-large",
+      "input": {
+        "mapId": "arena-big",
+        "mapClass": "combat",
+        "width": 257,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-dimensions"
+        }
+      }
+    },
+    {
+      "id": "invalid-dimensions-zero-height",
+      "input": {
+        "mapId": "arena-zero",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 0,
+        "tilewidth": 32,
+        "tileheight": 32
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-dimensions"
+        }
+      }
+    },
+    {
+      "id": "invalid-tile-dimensions",
+      "input": {
+        "mapId": "arena-tiles",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 0,
+        "tileheight": 32
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-dimensions"
+        }
+      }
+    },
+    {
+      "id": "missing-map-id",
+      "input": {
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-property"
+        }
+      }
+    },
+    {
+      "id": "invalid-map-id-slug",
+      "input": {
+        "mapId": "Invalid_Map#1",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-property"
+        }
+      }
+    },
+    {
+      "id": "invalid-map-class",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "dungeon",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-map-property"
+        }
+      }
+    },
+    {
+      "id": "missing-required-layer-collision",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "missing-required-layer"
+        }
+      }
+    },
+    {
+      "id": "missing-required-layer-spawns-combat",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "missing-required-layer"
+        }
+      }
+    },
+    {
+      "id": "invalid-layer-data-length",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-layer-data"
+        }
+      }
+    },
+    {
+      "id": "flip-flags-masked",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 4,
+        "height": 2,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [2147483649, 1073741825, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 64,
+            "y": 0
+          },
+          {
+            "name": "spawn-b-1",
+            "type": "spawn",
+            "team": "b",
+            "x": 96,
+            "y": 0
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "collision": [1, 1, 0, 0, 0, 0, 0, 0],
+        "teamASpawns": [
+          {
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "teamBSpawns": [
+          {
+            "x": 3,
+            "y": 0
+          }
+        ]
+      },
+      "objects": [
+        {
+          "name": "exit-1",
+          "type": "exit",
+          "x": 16,
+          "y": 16,
+          "targetMapId": "forest",
+          "targetCell": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "template-objects-forbidden",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "obj-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "template": "exit.tx"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "template-objects-forbidden"
+        }
+      }
+    },
+    {
+      "id": "non-point-object",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "obj-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "point": false,
+            "width": 16
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "non-point-object"
+        }
+      }
+    },
+    {
+      "id": "point-coord-floor",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 35.8,
+            "y": 64.1
+          },
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "spawn-b-1",
+            "type": "spawn",
+            "team": "b",
+            "x": 64,
+            "y": 64
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "teamASpawns": [
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "teamBSpawns": [
+          {
+            "x": 2,
+            "y": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "object-out-of-bounds",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 2,
+        "height": 2,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 96,
+            "y": 0
+          },
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "object-out-of-bounds"
+        }
+      }
+    },
+    {
+      "id": "duplicate-cell-in-layer",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 16,
+            "y": 16
+          },
+          {
+            "name": "spawn-a-2",
+            "type": "spawn",
+            "team": "a",
+            "x": 31,
+            "y": 31
+          },
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "duplicate-cell-in-layer"
+        }
+      }
+    },
+    {
+      "id": "overlapping-spawn-cells",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 48,
+            "y": 48
+          },
+          {
+            "name": "spawn-b-1",
+            "type": "spawn",
+            "team": "b",
+            "x": 48,
+            "y": 48
+          },
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "overlapping-spawn-cells"
+        }
+      }
+    },
+    {
+      "id": "invalid-exit-properties",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "invalid-exit-properties"
+        }
+      }
+    },
+    {
+      "id": "canonical-sorting",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-b",
+            "type": "exit",
+            "x": 64,
+            "y": 64,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          {
+            "name": "exit-a",
+            "type": "exit",
+            "x": 32,
+            "y": 16,
+            "targetMapId": "village",
+            "targetCell": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "name": "spawn-a-z",
+            "type": "spawn",
+            "team": "a",
+            "x": 48,
+            "y": 48
+          },
+          {
+            "name": "spawn-a-a",
+            "type": "spawn",
+            "team": "a",
+            "x": 16,
+            "y": 16
+          },
+          {
+            "name": "spawn-b-1",
+            "type": "spawn",
+            "team": "b",
+            "x": 80,
+            "y": 80
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "exits": [
+          {
+            "trigger": {
+              "x": 1,
+              "y": 0
+            },
+            "targetMapId": "village",
+            "targetCell": {
+              "x": 2,
+              "y": 2
+            }
+          },
+          {
+            "trigger": {
+              "x": 2,
+              "y": 2
+            },
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "teamASpawns": [
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "teamBSpawns": [
+          {
+            "x": 2,
+            "y": 2
+          }
+        ]
+      }
+    }
+  ]
+}

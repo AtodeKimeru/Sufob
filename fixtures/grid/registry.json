@@ -1,0 +1,290 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/grid/spec.md#map-content-registry-createmapregistry",
+  "cases": [
+    {
+      "id": "valid-two-maps",
+      "input": {
+        "maps": [
+          {
+            "mapId": "village",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": [
+              {
+                "cell": {
+                  "x": 0,
+                  "y": 0
+                },
+                "targetMapId": "forest",
+                "entry": {
+                  "x": 1,
+                  "y": 1
+                }
+              }
+            ]
+          },
+          {
+            "mapId": "forest",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": [
+              {
+                "cell": {
+                  "x": 1,
+                  "y": 1
+                },
+                "targetMapId": "village",
+                "entry": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mapIds": ["village", "forest"]
+      }
+    },
+    {
+      "id": "duplicate-map-id",
+      "input": {
+        "maps": [
+          {
+            "mapId": "arena-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": []
+          },
+          {
+            "mapId": "arena-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "duplicate-map-id",
+          "mapId": "arena-1"
+        }
+      }
+    },
+    {
+      "id": "missing-target-map",
+      "input": {
+        "maps": [
+          {
+            "mapId": "dungeon-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": [
+              {
+                "cell": {
+                  "x": 0,
+                  "y": 0
+                },
+                "targetMapId": "unknown-map",
+                "entry": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "missing-target-map",
+          "mapId": "dungeon-1",
+          "targetMapId": "unknown-map"
+        }
+      }
+    },
+    {
+      "id": "entry-out-of-bounds",
+      "input": {
+        "maps": [
+          {
+            "mapId": "dungeon-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": [
+              {
+                "cell": {
+                  "x": 0,
+                  "y": 0
+                },
+                "targetMapId": "arena-1",
+                "entry": {
+                  "x": 10,
+                  "y": 10
+                }
+              }
+            ]
+          },
+          {
+            "mapId": "arena-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "entry-out-of-bounds",
+          "mapId": "dungeon-1",
+          "cell": {
+            "x": 10,
+            "y": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "entry-blocked",
+      "input": {
+        "maps": [
+          {
+            "mapId": "dungeon-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": [
+              {
+                "cell": {
+                  "x": 0,
+                  "y": 0
+                },
+                "targetMapId": "arena-1",
+                "entry": {
+                  "x": 2,
+                  "y": 2
+                }
+              }
+            ]
+          },
+          {
+            "mapId": "arena-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": [12]
+            },
+            "exits": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "entry-blocked",
+          "mapId": "dungeon-1",
+          "cell": {
+            "x": 2,
+            "y": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "precedence-missing-target-over-blocked",
+      "input": {
+        "maps": [
+          {
+            "mapId": "dungeon-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": []
+            },
+            "exits": [
+              {
+                "cell": {
+                  "x": 0,
+                  "y": 0
+                },
+                "targetMapId": "unknown-map",
+                "entry": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "cell": {
+                  "x": 1,
+                  "y": 1
+                },
+                "targetMapId": "arena-1",
+                "entry": {
+                  "x": 2,
+                  "y": 2
+                }
+              }
+            ]
+          },
+          {
+            "mapId": "arena-1",
+            "width": 5,
+            "height": 5,
+            "collision": {
+              "length": 25,
+              "blocked": [12]
+            },
+            "exits": []
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "missing-target-map",
+          "mapId": "dungeon-1",
+          "targetMapId": "unknown-map"
+        }
+      }
+    }
+  ]
+}
