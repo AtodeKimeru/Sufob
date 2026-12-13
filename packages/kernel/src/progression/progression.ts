@@ -133,6 +133,7 @@ export function awardXp(character: Character, xp: unknown): CharacterResult {
     currentMp: character.currentMp,
     spells: [...character.spells, ...unlockedSpells],
     equipment: character.equipment,
+    inventory: character.inventory,
   };
 
   return { ok: true, value: updatedCharacter };

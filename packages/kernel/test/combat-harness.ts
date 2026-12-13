@@ -79,6 +79,7 @@ export function buildCharacter(
     availableStatPoints: 0,
     spells,
     equipment: {},
+    inventory: [],
   };
 }
 

@@ -21,8 +21,9 @@
           "currentMp": 2,
           "spells": ["spell-01"],
           "equipment": {
-            "weapon": "sword-01"
-          }
+            "weapon": "item-sword"
+          },
+          "inventory": ["item-vest"]
         },
         "xpAmount": 100
       },
@@ -44,8 +45,9 @@
           "currentMp": 2,
           "spells": ["spell-01"],
           "equipment": {
-            "weapon": "sword-01"
-          }
+            "weapon": "item-sword"
+          },
+          "inventory": ["item-vest"]
         }
       }
     },
@@ -68,8 +70,9 @@
           "currentMp": 3,
           "spells": ["spell-01"],
           "equipment": {
-            "weapon": "sword-01"
-          }
+            "weapon": "item-sword"
+          },
+          "inventory": []
         },
         "xpAmount": 50
       },
@@ -91,8 +94,9 @@
           "currentMp": 3,
           "spells": ["spell-01"],
           "equipment": {
-            "weapon": "sword-01"
-          }
+            "weapon": "item-sword"
+          },
+          "inventory": []
         }
       }
     }

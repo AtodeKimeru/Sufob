@@ -20,7 +20,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 50
       },
@@ -41,7 +42,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -63,7 +65,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 100
       },
@@ -84,7 +87,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -106,7 +110,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 150
       },
@@ -127,7 +132,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -149,7 +155,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 400
       },
@@ -170,7 +177,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -192,7 +200,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 150
       },
@@ -213,7 +222,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     }

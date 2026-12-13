@@ -33,6 +33,7 @@ function verifyCharacter(actual: Character, expected: Record<string, unknown>) {
   expect(actual.currentMp).toBe(expected.currentMp);
   expect(actual.spells).toEqual(expected.spells);
   expect(actual.equipment).toEqual(expected.equipment);
+  expect(actual.inventory).toEqual(expected.inventory);
 }
 
 describe('awardXp', () => {

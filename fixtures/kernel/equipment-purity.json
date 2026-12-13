@@ -1,0 +1,156 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#equip-and-unequip-purity",
+  "cases": [
+    {
+      "id": "input-character-is-not-mutated",
+      "description": "After a successful equip the input character still has base attack 10, equipment {} and inventory [item-sword].",
+      "input": {
+        "operation": "equipItem",
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": ["item-sword"]
+        },
+        "itemId": "item-sword",
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": true,
+        "inputProjection": {
+          "attack": 10,
+          "equipment": {},
+          "inventory": ["item-sword"]
+        }
+      }
+    },
+    {
+      "id": "repeated-calls-with-equal-input-produce-identical-results",
+      "description": "Two distinct instances with identical content produce deeply equal results and neither input is mutated.",
+      "input": {
+        "operation": "equipItem",
+        "characters": [
+          {
+            "id": "char-0001",
+            "name": "Aeliana",
+            "level": 1,
+            "experience": 0,
+            "availableStatPoints": 0,
+            "attack": 10,
+            "defense": 10,
+            "speed": 10,
+            "vitality": 10,
+            "maxHp": 10,
+            "currentHp": 7,
+            "maxMp": 3,
+            "currentMp": 2,
+            "spells": ["spell-strike"],
+            "equipment": { "weapon": "item-sword" },
+            "inventory": ["item-vest"]
+          },
+          {
+            "id": "char-0001",
+            "name": "Aeliana",
+            "level": 1,
+            "experience": 0,
+            "availableStatPoints": 0,
+            "attack": 10,
+            "defense": 10,
+            "speed": 10,
+            "vitality": 10,
+            "maxHp": 10,
+            "currentHp": 7,
+            "maxMp": 3,
+            "currentMp": 2,
+            "spells": ["spell-strike"],
+            "equipment": { "weapon": "item-sword" },
+            "inventory": ["item-vest"]
+          }
+        ],
+        "itemId": "item-vest",
+        "slot": "armor"
+      },
+      "expected": {
+        "bothOk": true,
+        "resultsDeepEqual": true,
+        "inputsUnchanged": true
+      }
+    },
+    {
+      "id": "non-string-item-id-does-not-throw",
+      "description": "Item id 42 is not a string: the call returns a failed result instead of throwing.",
+      "input": {
+        "operation": "equipItem",
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": ["item-sword"]
+        },
+        "itemId": 42,
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": false,
+        "didNotThrow": true
+      }
+    },
+    {
+      "id": "success-returns-a-new-equipment-map-and-inventory-array",
+      "description": "The returned equipment map and inventory array are different references from the input character's.",
+      "input": {
+        "operation": "equipItem",
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": { "armor": "item-vest" },
+          "inventory": ["item-ring"]
+        },
+        "itemId": "item-ring",
+        "slot": "accessory"
+      },
+      "expected": {
+        "ok": true,
+        "equipmentIsInputReference": false,
+        "inventoryIsInputReference": false
+      }
+    }
+  ]
+}

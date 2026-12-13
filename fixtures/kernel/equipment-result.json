@@ -1,0 +1,118 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#equip-and-unequip-result-envelope",
+  "cases": [
+    {
+      "id": "successful-equip-returns-value-and-no-error",
+      "description": "A success result carries exactly the keys ok and value; an error key, even one holding undefined, fails.",
+      "input": {
+        "operation": "equipItem",
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": ["item-sword", "item-vest"]
+        },
+        "itemId": "item-sword",
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": { "weapon": "item-sword" },
+          "inventory": ["item-vest"]
+        },
+        "resultKeys": ["ok", "value"]
+      }
+    },
+    {
+      "id": "rejected-equip-returns-error-and-no-value",
+      "description": "A rejection result carries exactly the keys ok and error; a value key, even one holding undefined, fails.",
+      "input": {
+        "operation": "equipItem",
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "itemId": "item-unknown",
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": false,
+        "error": "unknown-item",
+        "resultKeys": ["ok", "error"]
+      }
+    },
+    {
+      "id": "rejected-unequip-returns-error-and-no-value",
+      "description": "A rejection result carries exactly the keys ok and error; a value key, even one holding undefined, fails.",
+      "input": {
+        "operation": "unequipItem",
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "slot": "weapon"
+      },
+      "expected": {
+        "ok": false,
+        "error": "slot-empty",
+        "resultKeys": ["ok", "error"]
+      }
+    }
+  ]
+}

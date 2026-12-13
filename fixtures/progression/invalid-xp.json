@@ -20,7 +20,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 0
       },
@@ -47,7 +48,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": -10
       },
@@ -74,7 +76,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": "NaN"
       },
@@ -101,7 +104,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": "Infinity"
       },
@@ -128,7 +132,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 50.5
       },
@@ -155,7 +160,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 9007199254740992
       },
@@ -182,7 +188,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 1
       },

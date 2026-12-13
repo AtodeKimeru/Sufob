@@ -10,6 +10,10 @@ export type CharacterName = string & { readonly __brand: unique symbol };
 
 export type SpellId = string;
 
+export type ItemId = string;
+
+export type EquipmentSlot = 'weapon' | 'armor' | 'accessory';
+
 export interface Character {
   readonly id: string;
   readonly name: CharacterName;
@@ -25,7 +29,8 @@ export interface Character {
   readonly currentMp: number;
   readonly availableStatPoints: number;
   readonly spells: readonly SpellId[];
-  readonly equipment: Record<string, unknown>;
+  readonly equipment: Readonly<Partial<Record<EquipmentSlot, ItemId>>>;
+  readonly inventory: readonly ItemId[];
 }
 
 export type CharacterResult = { ok: true; value: Character } | { ok: false; error: string };

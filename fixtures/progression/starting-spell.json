@@ -24,7 +24,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     }

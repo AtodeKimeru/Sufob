@@ -1,0 +1,286 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#effective-current-hp-and-mp-are-clamped-to-the-effective-maximum",
+  "cases": [
+    {
+      "id": "current-hp-above-the-effective-maximum-is-clamped",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 15,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": [],
+          "equipment": {},
+          "inventory": []
+        }
+      },
+      "expected": {
+        "effectiveStats": {
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "maxHp": 10,
+          "maxMp": 3,
+          "currentHp": 10,
+          "currentMp": 2
+        },
+        "inputCharacter": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 15,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": [],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "current-mp-above-the-effective-maximum-is-clamped",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 4,
+          "spells": [],
+          "equipment": { "accessory": "item-ring" },
+          "inventory": []
+        }
+      },
+      "expected": {
+        "effectiveStats": {
+          "attack": 10,
+          "defense": 10,
+          "speed": 11,
+          "maxHp": 10,
+          "maxMp": 5,
+          "currentHp": 10,
+          "currentMp": 4
+        }
+      }
+    },
+    {
+      "id": "removing-the-maximum-bonus-clamps-current-mp",
+      "description": "The scenario unequips item-ring before the query. A fixture case is one character snapshot per query, so this case records the post-unequip snapshot (equipment {}) with the stored currentMp still 4; the unequip call's own non-mutation is covered by unequip.json, and current-mp-above-the-effective-maximum-is-clamped is the same base character with the ring still equipped.",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 4,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-ring"]
+        }
+      },
+      "expected": {
+        "effectiveStats": {
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "maxHp": 10,
+          "maxMp": 3,
+          "currentHp": 10,
+          "currentMp": 3
+        },
+        "inputCharacter": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 4,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-ring"]
+        }
+      }
+    },
+    {
+      "id": "clamping-only-applies-above-the-maximum",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 0,
+          "spells": [],
+          "equipment": { "armor": "item-vest" },
+          "inventory": []
+        }
+      },
+      "expected": {
+        "effectiveStats": {
+          "attack": 10,
+          "defense": 13,
+          "speed": 10,
+          "maxHp": 15,
+          "maxMp": 3,
+          "currentHp": 10,
+          "currentMp": 0
+        }
+      }
+    },
+    {
+      "id": "clamping-is-a-query-only-projection",
+      "description": "The scenario unequips item-vest before the query. This case records the post-unequip snapshot (equipment {}) with the stored currentHp still 15, queries twice, and expects the same clamped projection both times.",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 15,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-vest"]
+        },
+        "repeat": 2
+      },
+      "expected": {
+        "effectiveStats": {
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "maxHp": 10,
+          "maxMp": 3,
+          "currentHp": 10,
+          "currentMp": 3
+        },
+        "resultsDeepEqual": true,
+        "inputCharacter": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 15,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": {},
+          "inventory": ["item-vest"]
+        }
+      }
+    },
+    {
+      "id": "re-equipping-restores-the-unclamped-effective-value",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 15,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "armor": "item-vest" },
+          "inventory": []
+        }
+      },
+      "expected": {
+        "effectiveStats": {
+          "attack": 10,
+          "defense": 13,
+          "speed": 10,
+          "maxHp": 15,
+          "maxMp": 3,
+          "currentHp": 15,
+          "currentMp": 3
+        },
+        "inputCharacter": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 15,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": [],
+          "equipment": { "armor": "item-vest" },
+          "inventory": []
+        }
+      }
+    }
+  ]
+}

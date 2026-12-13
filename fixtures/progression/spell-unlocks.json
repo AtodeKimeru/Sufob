@@ -20,7 +20,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 200
       },
@@ -41,7 +42,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike", "spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -63,7 +65,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 1000
       },
@@ -84,7 +87,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike", "spell-spark", "spell-mend"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -106,7 +110,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 3600
       },
@@ -127,7 +132,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike", "spell-spark", "spell-mend", "spell-shove", "spell-burst"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -149,7 +155,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike", "spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 200
       },
@@ -170,7 +177,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-strike", "spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -192,7 +200,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 300
       },
@@ -213,7 +222,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -235,7 +245,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-mend"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 1000
       },
@@ -256,7 +267,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": ["spell-mend", "spell-spark"],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     },
@@ -278,7 +290,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         },
         "xpAmount": 100
       },
@@ -299,7 +312,8 @@
           "maxMp": 3,
           "currentMp": 3,
           "spells": [],
-          "equipment": {}
+          "equipment": {},
+          "inventory": []
         }
       }
     }
