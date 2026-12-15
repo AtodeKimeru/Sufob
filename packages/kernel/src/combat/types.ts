@@ -61,8 +61,61 @@ export type GetActiveCombatantResult =
   | { readonly ok: true; readonly value: Combatant }
   | { readonly ok: false; readonly error: GetActiveCombatantError };
 
-export type SpellCastError = 'spell-not-known' | 'insufficient-ap' | 'invalid-combat-state';
+export type SpellCastError =
+  'spell-not-known' | 'insufficient-ap' | 'invalid-combat-state' | 'invalid-target';
 
 export type SpellCastResult =
   | { readonly ok: true; readonly value: CombatState }
   | { readonly ok: false; readonly error: SpellCastError };
+
+/**
+ * Outcome of a combat, as evaluated by `evaluateCombat`.
+ *
+ * - `player-win`: the player is alive and every non-player combatant is defeated.
+ * - `player-loss`: the player combatant is absent or defeated (this wins precedence,
+ *   so a mutual kill is a loss).
+ * - `ongoing`: anything else.
+ */
+export type CombatOutcome = 'player-win' | 'player-loss' | 'ongoing';
+
+/**
+ * Ordered events emitted by a single enemy AI turn.
+ *
+ * Only `runEnemyTurn` emits these; plain `castSpell` keeps its existing envelope.
+ */
+export type CombatEvent =
+  | {
+      readonly type: 'spell-cast';
+      readonly combatantId: string;
+      readonly spellId: string;
+      readonly targetId: string;
+      readonly apCost: number;
+    }
+  | {
+      readonly type: 'damage';
+      readonly combatantId: string;
+      readonly amount: number;
+      readonly hpAfter: number;
+    }
+  | {
+      readonly type: 'turn-end';
+      readonly fromId: string;
+      readonly toId: string;
+      readonly round: number;
+    }
+  | {
+      readonly type: 'combat-end';
+      readonly outcome: Exclude<CombatOutcome, 'ongoing'>;
+    };
+
+export type EnemyTurnError = 'invalid-combat-state' | 'not-enemy-turn' | 'no-living-combatant';
+
+export type EnemyTurnResult =
+  | {
+      readonly ok: true;
+      readonly value: {
+        readonly state: CombatState;
+        readonly events: readonly CombatEvent[];
+      };
+    }
+  | { readonly ok: false; readonly error: EnemyTurnError };

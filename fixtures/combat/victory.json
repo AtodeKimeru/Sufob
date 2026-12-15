@@ -1,0 +1,107 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-outcome-evaluation-evaluatecombat",
+  "cases": [
+    {
+      "id": "all-enemies-defeated-is-player-win",
+      "description": "A living player with every enemy at 0 HP evaluates to player-win",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "prelude": [{ "op": "override", "id": "enemy-a", "currentHp": 0 }],
+      "action": { "op": "evaluate" },
+      "expected": {
+        "ok": true,
+        "outcome": "player-win"
+      }
+    },
+    {
+      "id": "defeated-player-is-player-loss",
+      "description": "A player at 0 HP with a living enemy evaluates to player-loss",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "prelude": [{ "op": "override", "id": "player", "currentHp": 0 }],
+      "action": { "op": "evaluate" },
+      "expected": {
+        "ok": true,
+        "outcome": "player-loss"
+      }
+    },
+    {
+      "id": "both-sides-defeated-resolves-to-player-loss",
+      "description": "Precedence: player at 0 HP and every enemy at 0 HP evaluates to player-loss",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "prelude": [
+        { "op": "override", "id": "player", "currentHp": 0 },
+        { "op": "override", "id": "enemy-a", "currentHp": 0 }
+      ],
+      "action": { "op": "evaluate" },
+      "expected": {
+        "ok": true,
+        "outcome": "player-loss"
+      }
+    },
+    {
+      "id": "living-player-and-living-enemy-is-ongoing",
+      "description": "Both sides living evaluates to ongoing",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 }]
+      },
+      "action": { "op": "evaluate" },
+      "expected": {
+        "ok": true,
+        "outcome": "ongoing"
+      }
+    },
+    {
+      "id": "one-enemy-dead-one-alive-is-ongoing",
+      "description": "One defeated enemy does not end the fight while another enemy lives",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "prelude": [{ "op": "override", "id": "enemy-a", "currentHp": 0 }],
+      "action": { "op": "evaluate" },
+      "expected": {
+        "ok": true,
+        "outcome": "ongoing"
+      }
+    },
+    {
+      "id": "all-two-enemies-defeated-is-player-win",
+      "description": "Every non-player combatant at 0 HP evaluates to player-win",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 1 },
+          { "id": "enemy-b", "cell": { "x": 2, "y": 0 }, "currentHp": 6, "currentMp": 1 }
+        ]
+      },
+      "prelude": [
+        { "op": "override", "id": "enemy-a", "currentHp": 0 },
+        { "op": "override", "id": "enemy-b", "currentHp": 0 }
+      ],
+      "action": { "op": "evaluate" },
+      "expected": {
+        "ok": true,
+        "outcome": "player-win"
+      }
+    }
+  ]
+}

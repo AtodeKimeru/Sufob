@@ -1,6 +1,11 @@
 import type { Cell } from '@sufob/kernel';
 import { describe, expect, it } from 'vitest';
-import { createOrthogonalProjection, type Projection } from '../src/projection';
+import {
+  createOrthogonalProjection,
+  LAYER_ORDER,
+  type LayerName,
+  type Projection,
+} from '../src/projection';
 
 const config = {
   originX: 0,
@@ -59,5 +64,47 @@ describe('createOrthogonalProjection', () => {
     const back = projection.screenToGrid(screen.x, screen.y);
 
     expect(back).toEqual(cell);
+  });
+
+  it('keeps the ground and entity layer slots ordered', () => {
+    expect(LAYER_ORDER.ground).toBe(0);
+    expect(LAYER_ORDER.entity).toBe(1);
+  });
+
+  it('writes zIndexFor as depthKey * 2 + layer order', () => {
+    const projection = makeProjection();
+    const cell: Cell = { x: 2, y: 3 };
+
+    expect(projection.zIndexFor(cell, 'ground')).toBe(projection.depthKey(cell) * 2);
+    expect(projection.zIndexFor(cell, 'entity')).toBe(projection.depthKey(cell) * 2 + 1);
+  });
+
+  it('gives every cell of a map a unique depth key', () => {
+    const projection = makeProjection();
+    const keys = new Set<number>();
+
+    for (let y = 0; y < config.height; y += 1) {
+      for (let x = 0; x < config.width; x += 1) {
+        keys.add(projection.depthKey({ x, y }));
+      }
+    }
+
+    expect(keys.size).toBe(config.width * config.height);
+  });
+
+  it('gives every cell and layer of a map a unique zIndex', () => {
+    const projection = makeProjection();
+    const layers: readonly LayerName[] = ['ground', 'entity'];
+    const values = new Set<number>();
+
+    for (let y = 0; y < config.height; y += 1) {
+      for (let x = 0; x < config.width; x += 1) {
+        for (const layer of layers) {
+          values.add(projection.zIndexFor({ x, y }, layer));
+        }
+      }
+    }
+
+    expect(values.size).toBe(config.width * config.height * layers.length);
   });
 });

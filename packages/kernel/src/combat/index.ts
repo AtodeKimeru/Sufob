@@ -2,6 +2,8 @@ export { startCombat } from './start-combat';
 export { endTurn } from './end-turn';
 export { getActiveCombatant } from './get-active-combatant';
 export { castSpell } from './cast-spell';
+export { evaluateCombat } from './evaluate-combat';
+export { runEnemyTurn } from './enemy-ai';
 export type {
   Combatant,
   CombatState,
@@ -15,5 +17,9 @@ export type {
   GetActiveCombatantResult,
   SpellCastError,
   SpellCastResult,
+  CombatOutcome,
+  CombatEvent,
+  EnemyTurnError,
+  EnemyTurnResult,
 } from './types';
 export { BASE_AP, BASE_MP } from './types';

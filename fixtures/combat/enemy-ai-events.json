@@ -1,0 +1,154 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#enemy-ai-action-events",
+  "cases": [
+    {
+      "id": "events-damaging-cast-emits-spell-cast-then-damage",
+      "description": "A damaging enemy cast emits spell-cast followed by damage with the HP removed and new HP",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-strike",
+            "targetId": "player",
+            "apCost": 3
+          },
+          { "type": "damage", "combatantId": "player", "amount": 4, "hpAfter": 16 }
+        ]
+      }
+    },
+    {
+      "id": "events-zero-damage-cast-emits-no-damage-event",
+      "description": "spell-mend deals 0 damage, so the cast emits only a spell-cast event",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-mend"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-mend",
+            "targetId": "player",
+            "apCost": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "events-clamped-damage-reports-removed-hp-and-combat-end",
+      "description": "Lethal overkill reports amount 3 and hpAfter 0, then combat-end player-loss",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 3,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "combatants": [
+          { "id": "player", "currentHp": 0 },
+          { "id": "enemy-a", "currentAp": 3, "currentHp": 12 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-strike",
+            "targetId": "player",
+            "apCost": 3
+          },
+          { "type": "damage", "combatantId": "player", "amount": 3, "hpAfter": 0 },
+          { "type": "combat-end", "outcome": "player-loss" }
+        ]
+      }
+    },
+    {
+      "id": "events-end-turn-emits-turn-end-with-new-active-and-round",
+      "description": "An enemy that cannot cast ends its turn, emitting one turn-end event with the wrapped round",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-burst"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }, { "op": "override", "id": "enemy-a", "currentAp": 2 }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "events": [{ "type": "turn-end", "fromId": "enemy-a", "toId": "player", "round": 2 }]
+      }
+    }
+  ]
+}
