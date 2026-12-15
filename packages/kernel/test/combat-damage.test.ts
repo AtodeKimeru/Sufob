@@ -74,4 +74,41 @@ describe('Damage on spell cast — castSpell targeting (fixture cases)', () => {
     // Every projected input field is unchanged (input state was not mutated).
     expect(Harness.projectState({ ok: true, value: before })).toEqual(beforeProjection);
   });
+
+  it('no-target cast is behaviorally byte-for-byte compatible (AP deducted, no HP changes, values preserved)', () => {
+    const input = {
+      map: { width: 3, height: 3, blocked: [] },
+      player: {
+        id: 'player',
+        cell: { x: 0, y: 0 },
+        currentHp: 10,
+        currentMp: 1,
+        spells: ['spell-strike'],
+      },
+      enemies: [{ id: 'enemy-a', cell: { x: 1, y: 0 }, currentHp: 8, currentMp: 1, spells: [] }],
+    };
+
+    const startResult = Harness.runAction(null, { op: 'start' }, input);
+    if (!startResult.ok) {
+      throw new Error(`startCombat failed: ${startResult.error}`);
+    }
+    const before = startResult.value as CombatState;
+    const beforeProjection = Harness.projectState({ ok: true, value: before });
+
+    const result = Harness.runCastSpell(before, 'spell-strike'); // no targetId
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    // AP deducted, no HP changes.
+    const afterActive = result.value.combatants.find((c) => c.id === 'player');
+    expect(afterActive?.currentAp).toBe(
+      before.combatants.find((c) => c.id === 'player')!.currentAp - 3
+    );
+
+    const afterEnemy = result.value.combatants.find((c) => c.id === 'enemy-a');
+    expect(afterEnemy?.character.currentHp).toBe(8); // unchanged
+
+    // Input state not mutated.
+    expect(Harness.projectState({ ok: true, value: before })).toEqual(beforeProjection);
+  });
 });

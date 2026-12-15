@@ -11,8 +11,12 @@
  * only among siblings, so two sibling layers would render every tile before every
  * entity regardless of `zIndex`. `zIndex` is written when an object is created,
  * never per frame.
+ *
+ * Lifecycle: `mount()` must be called before any `render()`; `destroy()` is
+ * terminal — after destroy the controller cannot be re-mounted (a new instance
+ * must be created). This is by design; the view architecture creates the
+ * controller once in `main.tsx`.
  */
-
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import type { FederatedPointerEvent } from 'pixi.js';
 import type { MapRules } from '@sufob/kernel';
@@ -89,7 +93,6 @@ export class CanvasController {
     app.stage.addChild(world);
 
     app.stage.eventMode = 'static';
-    app.stage.hitArea = app.screen;
     app.stage.on('pointerdown', this.#onPointerDown);
 
     container.appendChild(app.canvas);

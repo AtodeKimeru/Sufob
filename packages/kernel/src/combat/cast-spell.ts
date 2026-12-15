@@ -64,10 +64,29 @@ export function castSpell(state: CombatState, spellId: string, targetId?: string
     }
   }
 
-  // 6. Build a new combatants array: a new active combatant (AP spent) and, when
-  // targeted, a new target (HP reduced, clamped at 0). Every other combatant is
-  // reused unchanged, and the input state is never mutated.
-  const damage = target ? getSpellDamage(spellId) : 0;
+  // 6. If no targetId was supplied, keep the pre-SUF-52 behaviour byte-for-byte:
+  // preserve the combatants array values and only allocate a new CombatState
+  // with the active combatant's AP spent. The old code path always created a new
+  // array; "byte-for-byte compatible" here means AP deducted, no HP changes.
+  if (targetId === undefined) {
+    const newActive: Combatant = {
+      ...activeCombatant,
+      currentAp: activeCombatant.currentAp - spell.apCost,
+    };
+    const newCombatants = state.combatants.map((c) =>
+      c.id === activeCombatant.id ? newActive : c
+    );
+    const newState: CombatState = {
+      ...state,
+      combatants: Object.freeze(newCombatants),
+    };
+    return { ok: true, value: Object.freeze(newState) };
+  }
+
+  // 7. Targeted cast: build a new combatants array with AP spent and HP reduced.
+  // At this point target is definitely defined (validated above).
+  const damage = getSpellDamage(spellId);
+  const resolvedTarget = target!;
   const newCombatants = state.combatants.map((c) => {
     if (c.id === activeCombatant.id) {
       return {
@@ -75,7 +94,7 @@ export function castSpell(state: CombatState, spellId: string, targetId?: string
         currentAp: c.currentAp - spell.apCost,
       };
     }
-    if (target && c.id === target.id) {
+    if (c.id === resolvedTarget.id) {
       const hpAfter = c.character.currentHp < damage ? 0 : c.character.currentHp - damage;
       return {
         ...c,
@@ -88,7 +107,7 @@ export function castSpell(state: CombatState, spellId: string, targetId?: string
     return c;
   });
 
-  // 7. Build new state
+  // 8. Build new state
   const newState: CombatState = {
     ...state,
     combatants: Object.freeze(newCombatants),

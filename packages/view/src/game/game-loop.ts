@@ -82,8 +82,11 @@ export function applyCommand(input: LoopInput): LoopResult {
   const commandLine = describeTransition(before, state, labelFor(before, input.command));
   log = appendEntry(log, commandLine.kind, commandLine.text);
 
-  // Enemy phase: bounded by one action and one turn advance per combatant.
-  const limit = state.combatants.length + 1;
+  // Enemy phase: bounded by a safe multiple of combatants.
+  // Each enemy can take multiple actions (casts) before its turn ends.
+  // With 6 AP and 2-AP spells, up to 3 casts + 1 endTurn = 4 steps per enemy.
+  // A safe bound is 4 steps per combatant (covers all realistic AP/spell combinations).
+  const limit = state.combatants.length * 4;
   let steps = 0;
 
   while (steps < limit && evaluateCombat(state) === 'ongoing') {
