@@ -28,6 +28,7 @@ describe('map selection', () => {
       exits: [],
       teamASpawns: [{ x: 1, y: 1 }],
       teamBSpawns: [{ x: 8, y: 8 }],
+      mobGroupAnchors: [],
     })),
   });
 
@@ -256,6 +257,7 @@ describe('engageMonster integration', () => {
         { x: 8, y: 8 },
         { x: 8, y: 9 },
       ],
+      mobGroupAnchors: [],
     })),
   });
 

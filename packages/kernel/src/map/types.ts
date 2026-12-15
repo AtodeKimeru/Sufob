@@ -9,6 +9,7 @@
  */
 
 import type { Cell } from '../grid/cell';
+import type { MobGroupAnchor } from '../world/types';
 
 export type MapClass = 'combat' | 'overworld';
 
@@ -28,4 +29,5 @@ export type MapRules = {
   exits: Exit[];
   teamASpawns: Cell[];
   teamBSpawns: Cell[];
+  mobGroupAnchors: readonly MobGroupAnchor[];
 };

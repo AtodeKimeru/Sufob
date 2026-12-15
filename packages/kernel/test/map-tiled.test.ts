@@ -67,6 +67,7 @@ function mapRulesFromFixture(input: RegistryMapInput): MapRules {
     })),
     teamASpawns: [],
     teamBSpawns: [],
+    mobGroupAnchors: [],
   };
 }
 

@@ -46,6 +46,7 @@ function arenaMapRules(): MapRules {
     exits: [],
     teamASpawns: [{ x: PLAYER_CELL.x, y: PLAYER_CELL.y }],
     teamBSpawns: [{ x: ENEMY_CELL.x, y: ENEMY_CELL.y }],
+    mobGroupAnchors: [],
   };
 }
 

@@ -129,6 +129,7 @@ export function buildMapRules(spec: FixtureMap): MapRules {
     exits: [],
     teamASpawns: [],
     teamBSpawns: [],
+    mobGroupAnchors: [],
   };
 }
 

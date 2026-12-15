@@ -41,6 +41,7 @@ describe('MapRules type (compile-time only)', () => {
       exits: [],
       teamASpawns: [],
       teamBSpawns: [],
+      mobGroupAnchors: [],
     };
     expect(rules.mapClass).toBe('combat');
     expect(rules.width).toBe(10);
@@ -59,6 +60,7 @@ describe('MapRules type (compile-time only)', () => {
       exits: [exit],
       teamASpawns: [{ x: 2, y: 0 }],
       teamBSpawns: [],
+      mobGroupAnchors: [],
     };
     expect(rules.exits[0]?.entry).toEqual({ x: 1, y: 1 });
     expect(rules.teamASpawns).toEqual([{ x: 2, y: 0 }]);

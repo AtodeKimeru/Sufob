@@ -1,0 +1,467 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/world-and-encounters/spec.md#mob-group-respawn-behavior",
+  "cases": [
+    {
+      "id": "unengaged-mob-group-is-available",
+      "input": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": true,
+              "respawnTimer": 0
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        },
+        "groupId": "goblin-camp"
+      },
+      "expected": { "result": true }
+    },
+    {
+      "id": "engaged-mob-group-becomes-unavailable-immediately",
+      "input": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": false,
+              "respawnTimer": 5
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        },
+        "groupId": "goblin-camp"
+      },
+      "expected": { "result": false }
+    },
+    {
+      "id": "respawn-timer-starts-at-anchor-respawn-turns-after-defeat",
+      "input": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": false,
+              "respawnTimer": 5
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        },
+        "groupId": "goblin-camp"
+      },
+      "expected": {
+        "available": false,
+        "respawnTimer": 5
+      }
+    },
+    {
+      "id": "timer-decrements-each-overworld-turn",
+      "input": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": false,
+              "respawnTimer": 3
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": false,
+              "respawnTimer": 2
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        },
+        "events": [
+          {
+            "type": "OverworldStateChanged",
+            "mapId": "overworld-01",
+            "groupId": "goblin-camp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mob-group-becomes-available-when-timer-reaches-0",
+      "input": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": false,
+              "respawnTimer": 1
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": true,
+              "respawnTimer": 0
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        },
+        "events": [
+          {
+            "type": "OverworldStateChanged",
+            "mapId": "overworld-01",
+            "groupId": "goblin-camp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "multiple-mob-groups-track-independent-timers",
+      "input": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": false,
+              "respawnTimer": 2
+            },
+            {
+              "groupId": "orc-patrol",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 6, "y": 3 },
+                "groupId": "arena-02",
+                "monsterTemplateIds": ["orc"],
+                "respawnTurns": 8,
+                "direction": "E"
+              },
+              "available": false,
+              "respawnTimer": 4
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "currentMapId": "overworld-01",
+          "playerPosition": { "x": 5, "y": 5 },
+          "mobGroups": [
+            {
+              "groupId": "goblin-camp",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 1, "y": 2 },
+                "groupId": "arena-01",
+                "monsterTemplateIds": ["goblin"],
+                "respawnTurns": 5,
+                "direction": "S"
+              },
+              "available": true,
+              "respawnTimer": 0
+            },
+            {
+              "groupId": "orc-patrol",
+              "mapId": "overworld-01",
+              "anchor": {
+                "cell": { "x": 6, "y": 3 },
+                "groupId": "arena-02",
+                "monsterTemplateIds": ["orc"],
+                "respawnTurns": 8,
+                "direction": "E"
+              },
+              "available": false,
+              "respawnTimer": 2
+            }
+          ],
+          "currentMapRules": {
+            "mapId": "overworld-01",
+            "mapClass": "overworld",
+            "width": 10,
+            "height": 10,
+            "collision": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "blocksLoS": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+            ],
+            "exits": [],
+            "teamASpawns": [],
+            "teamBSpawns": [],
+            "mobGroupAnchors": []
+          }
+        },
+        "events": [
+          {
+            "type": "OverworldStateChanged",
+            "mapId": "overworld-01",
+            "groupId": "goblin-camp"
+          }
+        ]
+      }
+    }
+  ]
+}

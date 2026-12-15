@@ -1,0 +1,737 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/grid/spec.md#tiled-json-map-rules-parsing-parsetiledmap",
+  "cases": [
+    {
+      "id": "valid-overworld-map-no-mob-groups",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "exits": [
+          {
+            "trigger": { "x": 0, "y": 0 },
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          }
+        ],
+        "teamASpawns": [],
+        "teamBSpawns": [],
+        "mobGroupAnchors": []
+      }
+    },
+    {
+      "id": "valid-overworld-map-with-mob-groups",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-goblin-camp",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin", "goblin-archer"],
+            "respawnTurns": 5,
+            "direction": "S"
+          },
+          {
+            "name": "mob-orc-patrol",
+            "type": "mob-group",
+            "x": 192,
+            "y": 96,
+            "groupId": "orc-patrol",
+            "monsterTemplateIds": ["orc"],
+            "respawnTurns": 8,
+            "direction": "E"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "exits": [
+          {
+            "trigger": { "x": 0, "y": 0 },
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          }
+        ],
+        "teamASpawns": [],
+        "teamBSpawns": [],
+        "mobGroupAnchors": [
+          {
+            "cell": { "x": 1, "y": 2 },
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin", "goblin-archer"],
+            "respawnTurns": 5,
+            "direction": "S"
+          },
+          {
+            "cell": { "x": 6, "y": 3 },
+            "groupId": "orc-patrol",
+            "monsterTemplateIds": ["orc"],
+            "respawnTurns": 8,
+            "direction": "E"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mob-group-non-point-object-rejected",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-bad",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "point": false,
+            "width": 16,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": { "code": "non-point-object" }
+      }
+    },
+    {
+      "id": "mob-group-missing-group-id-rejected",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-bad",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": { "code": "invalid-mob-group-properties" }
+      }
+    },
+    {
+      "id": "mob-group-missing-monster-template-ids-rejected",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-bad",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "respawnTurns": 5
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": { "code": "invalid-mob-group-properties" }
+      }
+    },
+    {
+      "id": "mob-group-empty-monster-template-ids-rejected",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-bad",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": [],
+            "respawnTurns": 5
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": { "code": "invalid-mob-group-properties" }
+      }
+    },
+    {
+      "id": "mob-group-non-positive-respawn-turns-rejected",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-bad",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 0
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": { "code": "invalid-mob-group-properties" }
+      }
+    },
+    {
+      "id": "mob-group-duplicate-cell-rejected",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-1",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5
+          },
+          {
+            "name": "mob-2",
+            "type": "mob-group",
+            "x": 31,
+            "y": 63,
+            "groupId": "orc-patrol",
+            "monsterTemplateIds": ["orc"],
+            "respawnTurns": 8
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "error": { "code": "duplicate-cell-in-layer" }
+      }
+    },
+    {
+      "id": "mob-group-anchors-sorted-by-y-then-x",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-bottom",
+            "type": "mob-group",
+            "x": 96,
+            "y": 192,
+            "groupId": "bottom-group",
+            "monsterTemplateIds": ["slime"],
+            "respawnTurns": 3
+          },
+          {
+            "name": "mob-top",
+            "type": "mob-group",
+            "x": 32,
+            "y": 32,
+            "groupId": "top-group",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5
+          },
+          {
+            "name": "mob-middle",
+            "type": "mob-group",
+            "x": 160,
+            "y": 160,
+            "groupId": "middle-group",
+            "monsterTemplateIds": ["orc"],
+            "respawnTurns": 8
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mobGroupAnchors": [
+          {
+            "cell": { "x": 1, "y": 1 },
+            "groupId": "top-group",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5,
+            "direction": "S"
+          },
+          {
+            "cell": { "x": 5, "y": 5 },
+            "groupId": "middle-group",
+            "monsterTemplateIds": ["orc"],
+            "respawnTurns": 8,
+            "direction": "S"
+          },
+          {
+            "cell": { "x": 3, "y": 6 },
+            "groupId": "bottom-group",
+            "monsterTemplateIds": ["slime"],
+            "respawnTurns": 3,
+            "direction": "S"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mob-group-default-direction-south",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-no-direction",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mobGroupAnchors": [
+          {
+            "cell": { "x": 1, "y": 2 },
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5,
+            "direction": "S"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mob-group-valid-direction-north",
+      "input": {
+        "mapId": "overworld-01",
+        "mapClass": "overworld",
+        "width": 10,
+        "height": 10,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": []
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": []
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "mob-north",
+            "type": "mob-group",
+            "x": 32,
+            "y": 64,
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5,
+            "direction": "N"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mobGroupAnchors": [
+          {
+            "cell": { "x": 1, "y": 2 },
+            "groupId": "goblin-camp",
+            "monsterTemplateIds": ["goblin"],
+            "respawnTurns": 5,
+            "direction": "N"
+          }
+        ]
+      }
+    },
+    {
+      "id": "combat-map-has-empty-mob-group-anchors",
+      "input": {
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "width": 3,
+        "height": 3,
+        "tilewidth": 32,
+        "tileheight": 32,
+        "layers": [
+          {
+            "name": "ground",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "collision",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            "name": "los",
+            "type": "tilelayer",
+            "data": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+          }
+        ],
+        "objects": [
+          {
+            "name": "exit-1",
+            "type": "exit",
+            "x": 16,
+            "y": 16,
+            "targetMapId": "forest",
+            "targetCell": { "x": 0, "y": 0 }
+          },
+          {
+            "name": "spawn-a-1",
+            "type": "spawn",
+            "team": "a",
+            "x": 16,
+            "y": 16
+          },
+          {
+            "name": "spawn-b-1",
+            "type": "spawn",
+            "team": "b",
+            "x": 64,
+            "y": 64
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "mapId": "arena-01",
+        "mapClass": "combat",
+        "mobGroupAnchors": []
+      }
+    }
+  ]
+}
