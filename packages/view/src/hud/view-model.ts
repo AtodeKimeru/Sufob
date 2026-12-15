@@ -15,6 +15,8 @@ export type HudSpell = {
   readonly apCost: number;
   /** AP only: `apCost <= active.currentAp`, per the `combat-view` spec. */
   readonly castable: boolean;
+  /** Icon placeholder for the spell (colored square emoji). */
+  readonly icon: string;
 };
 
 export type HudCombatant = {
@@ -99,11 +101,22 @@ export function buildHudViewModel(
 
   const active = activeResult.value;
   const isPlayerTurn = active.id === state.playerId;
+
+  // Spell ID to colored square emoji mapping (placeholder icons)
+  const spellIconMap: Record<string, string> = {
+    'spell-strike': '🟥',
+    'spell-spark': '🟦',
+    'spell-mend': '🟩',
+    'spell-shove': '🟨',
+    'spell-burst': '🟪',
+  };
+
   const spells: HudSpell[] = listKnownSpells(active.character).map((spell) => ({
     id: spell.id,
     name: spell.name,
     apCost: spell.apCost,
     castable: spell.apCost <= active.currentAp,
+    icon: spellIconMap[spell.id] ?? '⬜',
   }));
 
   return {
