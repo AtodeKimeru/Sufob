@@ -5,6 +5,7 @@ import type { Cell } from '../src/grid/cell';
 import { combatantsOnBoard } from '../src/grid/board';
 
 import * as Combat from '../src/combat';
+import type { CombatEvent, CombatOutcome, Combatant, EnemyTurnResult } from '../src/combat';
 
 export type FixtureMap = {
   width: number;
@@ -17,7 +18,7 @@ export type FixtureMap = {
 
 export type FixturePreludeOp =
   | { op: 'endTurn' }
-  | { op: 'castSpell'; spellId: string }
+  | { op: 'castSpell'; spellId: string; targetId?: string }
   | {
       op: 'override';
       id: string;
@@ -30,7 +31,12 @@ export type FixturePreludeOp =
     };
 
 export type FixtureAction =
-  { op: 'start' } | { op: 'endTurn' } | { op: 'getActive' } | { op: 'castSpell'; spellId: string };
+  | { op: 'start' }
+  | { op: 'endTurn' }
+  | { op: 'getActive' }
+  | { op: 'castSpell'; spellId: string; targetId?: string }
+  | { op: 'evaluate' }
+  | { op: 'enemyTurn' };
 
 export type CombatantProjection = {
   id: string;
@@ -56,6 +62,20 @@ export type StateProjection = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   result?: any;
 } & ({ ok: true; activeId: string } | { ok: false });
+
+export type EvaluationProjection =
+  { ok: true; outcome: CombatOutcome } | { ok: false; error: string };
+
+export type EnemyTurnProjection =
+  | {
+      ok: true;
+      activeId: string;
+      round: number;
+      activeAp: number | undefined;
+      combatants: CombatantProjection[];
+      events: readonly CombatEvent[];
+    }
+  | { ok: false; error: string };
 
 export function buildCharacter(
   id: string,
@@ -237,6 +257,33 @@ export function projectState(
   }
 }
 
+function projectCombatants(combatants: readonly Combatant[]): CombatantProjection[] {
+  return combatants.map((c) => ({
+    id: c.id,
+    currentAp: c.currentAp,
+    currentMp: c.currentMp,
+    currentHp: c.character.currentHp,
+    characterCurrentMp: c.character.currentMp,
+  }));
+}
+
+export function projectEnemyTurn(result: EnemyTurnResult): EnemyTurnProjection {
+  if (!result.ok) {
+    return { ok: false, error: result.error };
+  }
+  const state = result.value.state;
+  const activeId = state.turnOrder[state.activeIndex] ?? '';
+  const activeCombatant = state.combatants.find((c) => c.id === activeId);
+  return {
+    ok: true,
+    activeId,
+    round: state.round,
+    activeAp: activeCombatant?.currentAp,
+    combatants: projectCombatants(state.combatants),
+    events: result.value.events,
+  };
+}
+
 export function applyPrelude(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: any,
@@ -250,7 +297,7 @@ export function applyPrelude(
       if (!result.ok) return result;
       current = result.value;
     } else if (op.op === 'castSpell') {
-      const result = Combat.castSpell(current, op.spellId);
+      const result = Combat.castSpell(current, op.spellId, op.targetId);
       if (!result.ok) return result;
       current = result.value;
     } else if (op.op === 'override') {
@@ -287,9 +334,10 @@ export function applyPrelude(
 export function runCastSpell(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   state: any,
-  spellId: string
+  spellId: string,
+  targetId?: string
 ): ReturnType<typeof Combat.castSpell> {
-  return Combat.castSpell(state, spellId);
+  return Combat.castSpell(state, spellId, targetId);
 }
 
 export function runAction(
@@ -324,7 +372,11 @@ export function runAction(
     case 'getActive':
       return Combat.getActiveCombatant(state);
     case 'castSpell':
-      return Combat.castSpell(state, action.spellId);
+      return Combat.castSpell(state, action.spellId, action.targetId);
+    case 'evaluate':
+      return { ok: true, outcome: Combat.evaluateCombat(state) };
+    case 'enemyTurn':
+      return Combat.runEnemyTurn(state);
     default:
       throw new Error('Unknown action op');
   }

@@ -1,0 +1,383 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#damage-on-spell-cast-castspell-targeting",
+  "cases": [
+    {
+      "id": "targeted-cast-deals-fixed-damage",
+      "description": "Casting spell-strike at a living enemy reduces its HP by 4 and still deducts 3 AP",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "enemy-a" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 3,
+        "combatants": [
+          { "id": "player", "currentAp": 3, "currentHp": 10 },
+          { "id": "enemy-a", "currentAp": 0, "currentHp": 4 }
+        ]
+      }
+    },
+    {
+      "id": "targeted-cast-overkill-clamps-at-zero",
+      "description": "spell-burst (6 damage) at an enemy with 2 HP leaves exactly 0 HP, never negative",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-burst"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 2,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-burst", "targetId": "enemy-a" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 2,
+        "combatants": [
+          { "id": "player", "currentAp": 2, "currentHp": 10 },
+          { "id": "enemy-a", "currentAp": 0, "currentHp": 0 }
+        ]
+      }
+    },
+    {
+      "id": "cast-without-target-deducts-ap-only",
+      "description": "Backward compatibility: omitting targetId still deducts AP and changes no HP",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-strike" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 3,
+        "combatants": [
+          { "id": "player", "currentAp": 3, "currentHp": 10 },
+          { "id": "enemy-a", "currentAp": 0, "currentHp": 8 }
+        ]
+      }
+    },
+    {
+      "id": "spell-spark-deals-three-damage",
+      "description": "spell-spark costs 3 AP and deals 3 damage",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-spark"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-spark", "targetId": "enemy-a" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 3,
+        "combatants": [
+          { "id": "player", "currentAp": 3, "currentHp": 10 },
+          { "id": "enemy-a", "currentAp": 0, "currentHp": 9 }
+        ]
+      }
+    },
+    {
+      "id": "spell-shove-deals-two-damage",
+      "description": "spell-shove costs 2 AP and deals 2 damage",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-shove"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-shove", "targetId": "enemy-a" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 4,
+        "combatants": [
+          { "id": "player", "currentAp": 4, "currentHp": 10 },
+          { "id": "enemy-a", "currentAp": 0, "currentHp": 10 }
+        ]
+      }
+    },
+    {
+      "id": "spell-mend-deals-zero-damage",
+      "description": "spell-mend costs 4 AP and deals 0 damage; healing is out of scope",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-mend"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-mend", "targetId": "enemy-a" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "activeAp": 2,
+        "combatants": [
+          { "id": "player", "currentAp": 2, "currentHp": 10 },
+          { "id": "enemy-a", "currentAp": 0, "currentHp": 12 }
+        ]
+      }
+    },
+    {
+      "id": "cast-at-defeated-target-rejected",
+      "description": "Targeting a combatant at 0 HP is rejected with invalid-target",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "prelude": [{ "op": "override", "id": "enemy-a", "currentHp": 0 }],
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "enemy-a" },
+      "expected": {
+        "ok": false,
+        "error": "invalid-target"
+      }
+    },
+    {
+      "id": "cast-at-unknown-target-rejected",
+      "description": "Targeting an id that names no combatant is rejected with invalid-target",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "ghost" },
+      "expected": {
+        "ok": false,
+        "error": "invalid-target"
+      }
+    },
+    {
+      "id": "cast-at-self-rejected",
+      "description": "Targeting the active combatant itself is rejected with invalid-target",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "player" },
+      "expected": {
+        "ok": false,
+        "error": "invalid-target"
+      }
+    },
+    {
+      "id": "insufficient-ap-wins-over-invalid-target",
+      "description": "Error order: insufficient-ap is reported before invalid-target",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "prelude": [
+        { "op": "override", "id": "player", "currentAp": 2 },
+        { "op": "override", "id": "enemy-a", "currentHp": 0 }
+      ],
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "enemy-a" },
+      "expected": {
+        "ok": false,
+        "error": "insufficient-ap"
+      }
+    },
+    {
+      "id": "unknown-spell-wins-over-invalid-target",
+      "description": "Error order: spell-not-known is reported before invalid-target",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "ghost" },
+      "expected": {
+        "ok": false,
+        "error": "spell-not-known"
+      }
+    },
+    {
+      "id": "enemy-cast-damages-player",
+      "description": "An active enemy casting at the player reduces the player's HP by the fixed damage",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "castSpell", "spellId": "spell-strike", "targetId": "player" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "activeAp": 3,
+        "combatants": [
+          { "id": "player", "currentAp": 6, "currentHp": 6 },
+          { "id": "enemy-a", "currentAp": 3, "currentHp": 8 }
+        ]
+      }
+    }
+  ]
+}

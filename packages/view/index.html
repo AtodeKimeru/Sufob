@@ -4,9 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SUFOB</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0b0e11;
+        color: #e8eef5;
+        font-family: system-ui, sans-serif;
+      }
+      #canvas-root {
+        position: absolute;
+        inset: 0;
+      }
+      #hud-root {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #hud-root > * {
+        pointer-events: auto;
+      }
+    </style>
   </head>
   <body>
     <div id="canvas-root"></div>
     <div id="hud-root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

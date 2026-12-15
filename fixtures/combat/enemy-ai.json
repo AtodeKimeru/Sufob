@@ -1,0 +1,525 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#deterministic-enemy-ai-turn-runenemyturn",
+  "cases": [
+    {
+      "id": "enemy-casts-affordable-spell-at-player",
+      "description": "An active enemy with 6 AP casts spell-strike at the player: player loses 4 HP, enemy pays 3 AP",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "round": 1,
+        "combatants": [
+          { "id": "player", "currentHp": 16 },
+          { "id": "enemy-a", "currentAp": 3, "currentHp": 12 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-strike",
+            "targetId": "player",
+            "apCost": 3
+          },
+          { "type": "damage", "combatantId": "player", "amount": 4, "hpAfter": 16 }
+        ]
+      }
+    },
+    {
+      "id": "enemy-picks-highest-damage-affordable-spell",
+      "description": "With spell-shove, spell-strike and spell-burst known, the enemy casts spell-burst (6 damage)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-shove", "spell-strike", "spell-burst"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "combatants": [
+          { "id": "player", "currentHp": 14 },
+          { "id": "enemy-a", "currentAp": 2, "currentHp": 12 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-burst",
+            "targetId": "player",
+            "apCost": 4
+          },
+          { "type": "damage", "combatantId": "player", "amount": 6, "hpAfter": 14 }
+        ]
+      }
+    },
+    {
+      "id": "enemy-skips-unaffordable-spell",
+      "description": "With 3 AP and spell-mend (4 AP) plus spell-shove (2 AP) known, the enemy casts spell-shove",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-mend", "spell-shove"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }, { "op": "override", "id": "enemy-a", "currentAp": 3 }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "combatants": [
+          { "id": "player", "currentHp": 18 },
+          { "id": "enemy-a", "currentAp": 1, "currentHp": 12 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-shove",
+            "targetId": "player",
+            "apCost": 2
+          },
+          { "type": "damage", "combatantId": "player", "amount": 2, "hpAfter": 18 }
+        ]
+      }
+    },
+    {
+      "id": "enemy-casts-zero-damage-spell",
+      "description": "An enemy whose only known spell is spell-mend casts it and deals 0 damage",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-mend"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "combatants": [
+          { "id": "player", "currentHp": 20 },
+          { "id": "enemy-a", "currentAp": 2, "currentHp": 12 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-mend",
+            "targetId": "player",
+            "apCost": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "enemy-ends-turn-when-no-spell-affordable",
+      "description": "An enemy with 2 AP that knows only spell-burst (4 AP) ends its turn; control wraps to the player and the round advances",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-burst"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }, { "op": "override", "id": "enemy-a", "currentAp": 2 }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "round": 2,
+        "combatants": [
+          { "id": "player", "currentAp": 6, "currentHp": 20 },
+          { "id": "enemy-a", "currentAp": 2, "currentHp": 12 }
+        ],
+        "events": [{ "type": "turn-end", "fromId": "enemy-a", "toId": "player", "round": 2 }]
+      }
+    },
+    {
+      "id": "enemy-without-spells-ends-turn",
+      "description": "An enemy that knows no spell ends its turn without changing HP",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": []
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "round": 2,
+        "combatants": [
+          { "id": "player", "currentAp": 6, "currentHp": 20 },
+          { "id": "enemy-a", "currentHp": 12 }
+        ],
+        "events": [{ "type": "turn-end", "fromId": "enemy-a", "toId": "player", "round": 2 }]
+      }
+    },
+    {
+      "id": "enemy-with-non-catalog-spell-ends-turn",
+      "description": "A known spell id absent from the catalog is not castable; the enemy ends its turn",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-nope"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "player",
+        "round": 2,
+        "combatants": [
+          { "id": "player", "currentHp": 20 },
+          { "id": "enemy-a", "currentHp": 12 }
+        ],
+        "events": [{ "type": "turn-end", "fromId": "enemy-a", "toId": "player", "round": 2 }]
+      }
+    },
+    {
+      "id": "enemy-targets-player-not-other-enemy",
+      "description": "An active enemy casts at the player even when another enemy has the lower id",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "spells": []
+          },
+          {
+            "id": "enemy-b",
+            "cell": { "x": 2, "y": 0 },
+            "currentHp": 10,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }, { "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-b",
+        "round": 1,
+        "combatants": [
+          { "id": "player", "currentHp": 16 },
+          { "id": "enemy-a", "currentHp": 8 },
+          { "id": "enemy-b", "currentAp": 3, "currentHp": 10 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-b",
+            "spellId": "spell-strike",
+            "targetId": "player",
+            "apCost": 3
+          },
+          { "type": "damage", "combatantId": "player", "amount": 4, "hpAfter": 16 }
+        ]
+      }
+    },
+    {
+      "id": "enemy-with-no-living-opponent-ends-turn",
+      "description": "With the player at 0 HP the enemy has no living opponent and endTurn fails with no-living-combatant",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "override", "id": "player", "currentHp": 0 }, { "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": false,
+        "error": "no-living-combatant"
+      }
+    },
+    {
+      "id": "enemy-turn-rejected-when-player-active",
+      "description": "runEnemyTurn on a state whose active combatant is the player fails with not-enemy-turn",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": ["spell-strike"]
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": false,
+        "error": "not-enemy-turn"
+      }
+    },
+    {
+      "id": "enemy-turn-rejected-on-invalid-state",
+      "description": "A state with an out-of-range activeIndex fails with invalid-combat-state before the turn check",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "override", "activeIndex": 99 }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": false,
+        "error": "invalid-combat-state"
+      }
+    },
+    {
+      "id": "enemy-turn-determinism-enemy-order-a",
+      "description": "Baseline: enemies supplied as [enemy-a, enemy-b]; enemy-a decides and damages the player",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          },
+          {
+            "id": "enemy-b",
+            "cell": { "x": 2, "y": 0 },
+            "currentHp": 10,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "round": 1,
+        "combatants": [
+          { "id": "player", "currentHp": 16 },
+          { "id": "enemy-a", "currentAp": 3, "currentHp": 12 },
+          { "id": "enemy-b", "currentAp": 0, "currentHp": 10 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-strike",
+            "targetId": "player",
+            "apCost": 3
+          },
+          { "type": "damage", "combatantId": "player", "amount": 4, "hpAfter": 16 }
+        ]
+      }
+    },
+    {
+      "id": "enemy-turn-determinism-enemy-order-b",
+      "description": "Permuted input: enemies supplied as [enemy-b, enemy-a] yields the same active enemy, HP and events as order-a",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 20,
+          "currentMp": 1,
+          "spells": []
+        },
+        "enemies": [
+          {
+            "id": "enemy-b",
+            "cell": { "x": 2, "y": 0 },
+            "currentHp": 10,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          },
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 12,
+            "currentMp": 1,
+            "spells": ["spell-strike"]
+          }
+        ]
+      },
+      "prelude": [{ "op": "endTurn" }],
+      "action": { "op": "enemyTurn" },
+      "expected": {
+        "ok": true,
+        "activeId": "enemy-a",
+        "round": 1,
+        "combatants": [
+          { "id": "player", "currentHp": 16 },
+          { "id": "enemy-a", "currentAp": 3, "currentHp": 12 },
+          { "id": "enemy-b", "currentAp": 0, "currentHp": 10 }
+        ],
+        "events": [
+          {
+            "type": "spell-cast",
+            "combatantId": "enemy-a",
+            "spellId": "spell-strike",
+            "targetId": "player",
+            "apCost": 3
+          },
+          { "type": "damage", "combatantId": "player", "amount": 4, "hpAfter": 16 }
+        ]
+      }
+    }
+  ]
+}

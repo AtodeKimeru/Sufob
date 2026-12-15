@@ -47,8 +47,16 @@ export type {
   PlacementResult,
 } from './grid/board';
 
-// Combat (SUF-33)
-export { startCombat } from './combat';
+// Combat (SUF-33, SUF-52)
+export {
+  startCombat,
+  endTurn,
+  getActiveCombatant,
+  castSpell,
+  evaluateCombat,
+  runEnemyTurn,
+} from './combat';
+export { BASE_AP, BASE_MP } from './combat';
 export type {
   Combatant,
   CombatState,
@@ -56,5 +64,14 @@ export type {
   StartCombatInput,
   StartCombatError,
   StartCombatResult,
+  EndTurnError,
+  EndTurnResult,
+  GetActiveCombatantError,
+  GetActiveCombatantResult,
+  SpellCastError,
+  SpellCastResult,
+  CombatOutcome,
+  CombatEvent,
+  EnemyTurnError,
+  EnemyTurnResult,
 } from './combat';
-export { BASE_AP, BASE_MP } from './combat';
