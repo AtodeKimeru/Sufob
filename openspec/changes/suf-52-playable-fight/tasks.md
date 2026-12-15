@@ -61,4 +61,4 @@
 
 ## 10. Documentation (Step 8)
 
-- [ ] 10.1 No ADR needed (this is an MVP slice; full damage/range is deferred to `combat-rules`, recorded in `design.md`). Update `README` run instructions only if the dev-server step changed. Record "no doc change required" with reason in the archive report.
+- [x] 10.1 No ADR needed (this is an MVP slice; full damage/range is deferred to `combat-rules`, recorded in `design.md`). Update `README` run instructions only if the dev-server step changed. Record "no doc change required" with reason in the archive report. (README run instructions unchanged: `pnpm install && pnpm verify` (gate) and `pnpm dev` (view dev server) already document the fight test; no new command was added.)
