@@ -1,6 +1,6 @@
 {
   "fixtureVersion": 1,
-  "spec": "openspec/specs/grid/spec.md#tiled-json-map-rules-parsing-parsetiledmap",
+  "spec": "openspec/specs/world-and-encounters/spec.md#overworld-map-class-contract",
   "cases": [
     {
       "id": "valid-overworld-map-no-mob-groups",
