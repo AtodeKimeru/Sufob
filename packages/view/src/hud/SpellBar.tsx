@@ -50,7 +50,7 @@ export function SpellBar({
             onClick={() => onSelectSpell(spell.id)}
             style={buttonStyle(spell.id === selectedSpellId, buttonDisabled)}
           >
-            {spell.name} · {spell.apCost} AP
+            {spell.icon} {spell.name} · {spell.apCost} AP
           </button>
         );
       })}

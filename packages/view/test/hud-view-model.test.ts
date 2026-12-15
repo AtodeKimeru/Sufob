@@ -131,4 +131,19 @@ describe('buildHudViewModel', () => {
     expect(view.canIssueCommands).toBe(false);
     expect(view.combatants).toHaveLength(malformed.combatants.length);
   });
+
+  it('gives each known spell a non-empty icon placeholder', () => {
+    const view = buildHudViewModel(threeApState(), null);
+
+    expect(view.spells).toHaveLength(2);
+    for (const spell of view.spells) {
+      expect(spell.icon).toBeTypeOf('string');
+      expect(spell.icon.length).toBeGreaterThan(0);
+    }
+    // Verify specific mappings for the spells in threeApState
+    const strike = view.spells.find((spell) => spell.id === 'spell-strike');
+    const mend = view.spells.find((spell) => spell.id === 'spell-mend');
+    expect(strike?.icon).toBe('🟥');
+    expect(mend?.icon).toBe('🟩');
+  });
 });

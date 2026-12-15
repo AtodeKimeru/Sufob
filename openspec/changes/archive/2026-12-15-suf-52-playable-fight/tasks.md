@@ -53,7 +53,7 @@
 
 ## 8. Adversarial review (Step 6)
 
-- [ ] 8.1 Launch `adversarial-reviewer` with the commit range and change name; record findings in `reports/2026-12-15-adversarial-review.md`. Blocking until fixed or accepted.
+- [x] 8.1 Launch `adversarial-reviewer` with the commit range and change name; record findings in `reports/2026-12-15-adversarial-review.md`. Blocking until fixed or accepted.
 
 ## 9. Manual playtest (Step 7)
 
