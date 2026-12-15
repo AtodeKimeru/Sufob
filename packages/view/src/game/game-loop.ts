@@ -17,7 +17,7 @@ import {
   getActiveCombatant,
   runEnemyTurn,
 } from '@sufob/kernel';
-import type { CombatOutcome, CombatState } from '@sufob/kernel';
+import type { CombatOutcome, CombatState, CombatEvent } from '@sufob/kernel';
 import type { KernelCombatCommand } from '../input/commands';
 import { appendEntry, describeTransition } from './log';
 import type { LogEntry } from './log';
@@ -57,6 +57,11 @@ function labelFor(state: CombatState, command: KernelCombatCommand): string {
   return command.kind === 'castSpell'
     ? `${name} casts ${command.spellId}`
     : `${name} ends their turn`;
+}
+
+/** True if the enemy turn events indicate the turn was already ended (contains turn-end). */
+function turnWasEnded(events: readonly CombatEvent[]): boolean {
+  return events.some((e) => e.type === 'turn-end');
 }
 
 export function applyCommand(input: LoopInput): LoopResult {
@@ -115,26 +120,20 @@ export function applyCommand(input: LoopInput): LoopResult {
       break;
     }
 
-    // The enemy turn may already have ended itself (no affordable spell).
-    const nextActive = getActiveCombatant(state);
-    if (!nextActive.ok) {
-      log = appendEntry(log, 'error', `Enemy phase aborted: ${nextActive.error}`);
-      break;
+    // If runEnemyTurn did not already end the turn (no turn-end event),
+    // we must advance the turn manually to give the next combatant a chance.
+    if (!turnWasEnded(enemyTurn.value.events)) {
+      const beforeAdvance = state;
+      const advanced = endTurn(state);
+      if (!advanced.ok) {
+        log = appendEntry(log, 'error', `Turn advance rejected: ${advanced.error}`);
+        break;
+      }
+      state = advanced.value;
+      const advanceLine = describeTransition(beforeAdvance, state, 'Turn ends');
+      log = appendEntry(log, 'turn', advanceLine.text);
+      steps += 1;
     }
-    if (nextActive.value.id === state.playerId) {
-      continue;
-    }
-
-    const beforeAdvance = state;
-    const advanced = endTurn(state);
-    if (!advanced.ok) {
-      log = appendEntry(log, 'error', `Turn advance rejected: ${advanced.error}`);
-      break;
-    }
-    state = advanced.value;
-    const advanceLine = describeTransition(beforeAdvance, state, 'Turn ends');
-    log = appendEntry(log, 'turn', advanceLine.text);
-    steps += 1;
   }
 
   const outcome = evaluateCombat(state);
