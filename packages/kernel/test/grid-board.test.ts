@@ -52,6 +52,7 @@ function buildMapRules(
     exits: [],
     teamASpawns: [],
     teamBSpawns: [],
+    mobGroupAnchors: [],
   };
 }
 

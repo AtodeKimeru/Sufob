@@ -8,10 +8,12 @@
 import type { Cell } from '../grid/cell';
 import { cellInBounds } from '../grid/cell';
 import type { Exit, MapRules } from './types';
+import type { MobGroupAnchor } from '../world/types';
 
 const MAX_DIMENSION = 256;
 const FLIP_MASK = 0x0fffffff;
 const MAP_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const MOB_GROUP_ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 type ParseTiledMapError =
   | 'invalid-map-structure'
@@ -24,7 +26,8 @@ type ParseTiledMapError =
   | 'invalid-exit-properties'
   | 'object-out-of-bounds'
   | 'duplicate-cell-in-layer'
-  | 'overlapping-spawn-cells';
+  | 'overlapping-spawn-cells'
+  | 'invalid-mob-group-properties';
 
 type ParseTiledMapResult =
   { ok: true; value: MapRules } | { ok: false; error: { code: ParseTiledMapError } };
@@ -108,6 +111,56 @@ function parsePoint(
   return { x: Math.floor(x / tilewidth), y: Math.floor(y / tileheight) };
 }
 
+function parseMobGroupAnchor(
+  obj: Record<string, unknown>,
+  tilewidth: number,
+  tileheight: number
+): MobGroupAnchor | 'template' | 'nonpoint' | 'invalid-props' | undefined {
+  if (obj['template'] !== undefined) return 'template';
+  const point = obj['point'];
+  const widthProp = obj['width'];
+  const heightProp = obj['height'];
+  if (
+    point === false ||
+    (widthProp !== undefined && widthProp !== 0) ||
+    (heightProp !== undefined && heightProp !== 0)
+  ) {
+    return 'nonpoint';
+  }
+  const x = obj['x'];
+  const y = obj['y'];
+  if (typeof x !== 'number' || typeof y !== 'number') return undefined;
+
+  const groupId = obj['groupId'];
+  const monsterTemplateIds = obj['monsterTemplateIds'];
+  const respawnTurns = obj['respawnTurns'];
+  const direction = obj['direction'];
+
+  if (
+    typeof groupId !== 'string' ||
+    !MOB_GROUP_ID_RE.test(groupId) ||
+    !Array.isArray(monsterTemplateIds) ||
+    monsterTemplateIds.length === 0 ||
+    !monsterTemplateIds.every((id) => typeof id === 'string' && MOB_GROUP_ID_RE.test(id)) ||
+    !isPositiveInteger(respawnTurns)
+  ) {
+    return 'invalid-props';
+  }
+
+  const dir: 'N' | 'E' | 'S' | 'W' =
+    direction === 'N' || direction === 'E' || direction === 'S' || direction === 'W'
+      ? direction
+      : 'S';
+
+  return {
+    cell: { x: Math.floor(x / tilewidth), y: Math.floor(y / tileheight) },
+    groupId,
+    monsterTemplateIds: monsterTemplateIds as readonly string[],
+    respawnTurns: respawnTurns as number,
+    direction: dir,
+  };
+}
+
 function parseTiledMap(raw: unknown): ParseTiledMapResult {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return fail('invalid-map-structure');
@@ -169,6 +222,7 @@ function parseTiledMap(raw: unknown): ParseTiledMapResult {
   const exitObjects = allObjects.filter((o) => o['type'] === 'exit');
   const spawnObjectsA = allObjects.filter((o) => o['type'] === 'spawn' && o['team'] === 'a');
   const spawnObjectsB = allObjects.filter((o) => o['type'] === 'spawn' && o['team'] === 'b');
+  const mobGroupObjects = allObjects.filter((o) => o['type'] === 'mob-group');
 
   const exits: Exit[] = [];
   const seenCells = new Set<string>();
@@ -230,11 +284,31 @@ function parseTiledMap(raw: unknown): ParseTiledMapResult {
     spawnsB.push(pt);
   }
 
+  // Parse mob-group objects (only on overworld maps)
+  const mobGroupAnchors: MobGroupAnchor[] = [];
+  const mobGroupCells = new Set<string>();
+
+  for (const obj of mobGroupObjects) {
+    const anchor = parseMobGroupAnchor(obj, tilewidth, tileheight);
+    if (anchor === 'template') return fail('template-objects-forbidden');
+    if (anchor === 'nonpoint') return fail('non-point-object');
+    if (anchor === 'invalid-props') return fail('invalid-mob-group-properties');
+    if (anchor === undefined) return fail('non-point-object');
+    if (!cellInBounds(anchor.cell, { width, height })) return fail('object-out-of-bounds');
+    const key = cellKey(anchor.cell);
+    if (mobGroupCells.has(key)) return fail('duplicate-cell-in-layer');
+    mobGroupCells.add(key);
+    mobGroupAnchors.push(anchor);
+  }
+
+  // Overworld maps don't require spawns; combat maps do
   if (mapClass === 'combat' && (spawnsA.length === 0 || spawnsB.length === 0))
     return fail('missing-required-layer');
+
   exits.sort((a, b) => a.trigger.y - b.trigger.y || a.trigger.x - b.trigger.x);
   spawnsA.sort((a, b) => a.y - b.y || a.x - b.x);
   spawnsB.sort((a, b) => a.y - b.y || a.x - b.x);
+  mobGroupAnchors.sort((a, b) => a.cell.y - b.cell.y || a.cell.x - b.cell.x);
 
   return {
     ok: true,
@@ -248,6 +322,7 @@ function parseTiledMap(raw: unknown): ParseTiledMapResult {
       exits,
       teamASpawns: spawnsA,
       teamBSpawns: spawnsB,
+      mobGroupAnchors: Object.freeze(mobGroupAnchors),
     },
   };
 }

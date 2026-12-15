@@ -1,0 +1,187 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/world-and-encounters/spec.md#mob-group-spawn-candidate-selection---lookup-and-filtering",
+  "cases": [
+    {
+      "id": "selects-spawn-candidates-from-target-combat-map",
+      "input": {
+        "combatMap": {
+          "mapId": "arena-01",
+          "mapClass": "combat",
+          "width": 6,
+          "height": 6,
+          "collision": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "blocksLoS": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "exits": [],
+          "teamASpawns": [
+            { "x": 1, "y": 1 },
+            { "x": 2, "y": 1 },
+            { "x": 1, "y": 2 }
+          ],
+          "teamBSpawns": [{ "x": 4, "y": 4 }],
+          "mobGroupAnchors": []
+        },
+        "anchor": {
+          "cell": { "x": 1, "y": 2 },
+          "groupId": "arena-01",
+          "monsterTemplateIds": ["goblin", "goblin-archer", "goblin-shaman"],
+          "respawnTurns": 5,
+          "direction": "S"
+        },
+        "partyLevel": 1
+      },
+      "expected": [
+        { "x": 1, "y": 1 },
+        { "x": 1, "y": 2 },
+        { "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "id": "clamps-to-available-free-cells-when-fewer-than-monster-count",
+      "input": {
+        "combatMap": {
+          "mapId": "arena-01",
+          "mapClass": "combat",
+          "width": 6,
+          "height": 6,
+          "collision": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "blocksLoS": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "exits": [],
+          "teamASpawns": [
+            { "x": 1, "y": 1 },
+            { "x": 2, "y": 1 }
+          ],
+          "teamBSpawns": [{ "x": 4, "y": 4 }],
+          "mobGroupAnchors": []
+        },
+        "anchor": {
+          "cell": { "x": 1, "y": 2 },
+          "groupId": "arena-01",
+          "monsterTemplateIds": ["goblin", "goblin-archer", "goblin-shaman"],
+          "respawnTurns": 5,
+          "direction": "S"
+        },
+        "partyLevel": 1
+      },
+      "expected": [
+        { "x": 1, "y": 1 },
+        { "x": 2, "y": 1 }
+      ]
+    },
+    {
+      "id": "returns-empty-when-target-combat-map-not-found",
+      "input": {
+        "combatMap": {
+          "mapId": "nonexistent-map",
+          "mapClass": "combat",
+          "width": 6,
+          "height": 6,
+          "collision": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "blocksLoS": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "exits": [],
+          "teamASpawns": [],
+          "teamBSpawns": [],
+          "mobGroupAnchors": []
+        },
+        "anchor": {
+          "cell": { "x": 1, "y": 2 },
+          "groupId": "nonexistent-map",
+          "monsterTemplateIds": ["goblin"],
+          "respawnTurns": 5,
+          "direction": "S"
+        },
+        "partyLevel": 1
+      },
+      "expected": []
+    },
+    {
+      "id": "returns-empty-when-target-map-has-no-team-a-spawns",
+      "input": {
+        "combatMap": {
+          "mapId": "arena-no-spawns",
+          "mapClass": "combat",
+          "width": 6,
+          "height": 6,
+          "collision": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "blocksLoS": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "exits": [],
+          "teamASpawns": [],
+          "teamBSpawns": [{ "x": 4, "y": 4 }],
+          "mobGroupAnchors": []
+        },
+        "anchor": {
+          "cell": { "x": 1, "y": 2 },
+          "groupId": "arena-no-spawns",
+          "monsterTemplateIds": ["goblin"],
+          "respawnTurns": 5,
+          "direction": "S"
+        },
+        "partyLevel": 1
+      },
+      "expected": []
+    },
+    {
+      "id": "filters-out-collision-blocked-spawn-cells",
+      "input": {
+        "combatMap": {
+          "mapId": "arena-01",
+          "mapClass": "combat",
+          "width": 6,
+          "height": 6,
+          "collision": [
+            0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0
+          ],
+          "blocksLoS": [
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0
+          ],
+          "exits": [],
+          "teamASpawns": [
+            { "x": 1, "y": 1 },
+            { "x": 2, "y": 1 },
+            { "x": 1, "y": 2 }
+          ],
+          "teamBSpawns": [{ "x": 4, "y": 4 }],
+          "mobGroupAnchors": []
+        },
+        "anchor": {
+          "cell": { "x": 1, "y": 2 },
+          "groupId": "arena-01",
+          "monsterTemplateIds": ["goblin", "goblin-archer", "goblin-shaman"],
+          "respawnTurns": 5,
+          "direction": "S"
+        },
+        "partyLevel": 1
+      },
+      "expected": [
+        { "x": 1, "y": 2 },
+        { "x": 2, "y": 1 }
+      ]
+    }
+  ]
+}
