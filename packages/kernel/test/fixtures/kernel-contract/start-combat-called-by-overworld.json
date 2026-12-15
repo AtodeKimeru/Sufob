@@ -1,0 +1,27 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#start-combat-called-by-overworld",
+  "cases": [
+    {
+      "id": "overworld-calls-startcombat-with-expected-shape",
+      "description": "engageMonster calls startCombat with the expected parameter shape from the delta spec",
+      "input": {
+        "combatStateShape": {
+          "round": 1,
+          "activeIndex": 0,
+          "playerId": "char-0001",
+          "combatants": [
+            { "id": "char-0001", "currentAp": 6, "currentMp": 3 },
+            { "id": "goblin-1", "currentAp": 0, "currentMp": 0 }
+          ],
+          "board": { "mapId": "forest-combat-1" }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "called": true,
+        "parameterShapeValid": true
+      }
+    }
+  ]
+}

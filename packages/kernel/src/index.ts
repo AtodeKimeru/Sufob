@@ -75,3 +75,19 @@ export type {
   EnemyTurnError,
   EnemyTurnResult,
 } from './combat';
+
+// Overworld Phase (SUF-14)
+export {
+  selectCombatMap,
+  selectPlayerSpawn,
+  selectEnemySpawns,
+  engageMonster,
+} from './overworld-phase';
+export type {
+  OverworldState,
+  MonsterGroup,
+  EngageMonster,
+  MapRegistry,
+  EngageMonsterError,
+  EngageMonsterResult,
+} from './overworld-phase';

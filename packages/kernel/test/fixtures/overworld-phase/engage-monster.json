@@ -1,0 +1,65 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/overworld-phase/spec.md#overworldstate-type",
+  "cases": [
+    {
+      "id": "overworldstate-constructible",
+      "description": "OverworldState is constructible with valid player, mapId, and monsterGroups",
+      "input": {
+        "player": {
+          "id": "char-0001",
+          "name": "Hero",
+          "level": 1,
+          "experience": 0,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 5,
+          "speed": 8,
+          "vitality": 12,
+          "maxHp": 100,
+          "currentHp": 100,
+          "maxMp": 50,
+          "currentMp": 50,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "currentMapId": "forest",
+        "monsterGroups": [
+          {
+            "id": "goblin-pack-1",
+            "cell": { "x": 5, "y": 5 },
+            "enemies": [
+              {
+                "id": "goblin-1",
+                "name": "Goblin",
+                "level": 1,
+                "experience": 0,
+                "availableStatPoints": 0,
+                "attack": 8,
+                "defense": 3,
+                "speed": 6,
+                "vitality": 8,
+                "maxHp": 30,
+                "currentHp": 30,
+                "maxMp": 10,
+                "currentMp": 10,
+                "spells": ["spell-strike"],
+                "equipment": {},
+                "inventory": []
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "player": { "id": "char-0001", "name": "Hero" },
+        "currentMapId": "forest",
+        "monsterGroups": [
+          { "id": "goblin-pack-1", "cell": { "x": 5, "y": 5 }, "enemies": [{ "id": "goblin-1" }] }
+        ]
+      }
+    }
+  ]
+}

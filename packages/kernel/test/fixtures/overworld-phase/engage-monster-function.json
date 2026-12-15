@@ -1,0 +1,138 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/overworld-phase/spec.md#engage-monster-produces-combatstate",
+  "cases": [
+    {
+      "id": "successful-engagement-creates-combatstate",
+      "description": "Successful engagement returns CombatState with round 1, player 6 AP / 3 MP, enemies on team B spawns",
+      "input": {
+        "state": {
+          "player": {
+            "id": "char-0001",
+            "name": "Hero",
+            "level": 1,
+            "experience": 0,
+            "availableStatPoints": 0,
+            "attack": 10,
+            "defense": 5,
+            "speed": 8,
+            "vitality": 12,
+            "maxHp": 100,
+            "currentHp": 100,
+            "maxMp": 50,
+            "currentMp": 50,
+            "spells": ["spell-strike"],
+            "equipment": {},
+            "inventory": []
+          },
+          "currentMapId": "forest",
+          "monsterGroups": [
+            {
+              "id": "goblin-pack-1",
+              "cell": { "x": 5, "y": 5 },
+              "enemies": [
+                {
+                  "id": "goblin-1",
+                  "name": "Goblin",
+                  "level": 1,
+                  "experience": 0,
+                  "availableStatPoints": 0,
+                  "attack": 8,
+                  "defense": 3,
+                  "speed": 6,
+                  "vitality": 8,
+                  "maxHp": 30,
+                  "currentHp": 30,
+                  "maxMp": 10,
+                  "currentMp": 10,
+                  "spells": ["spell-strike"],
+                  "equipment": {},
+                  "inventory": []
+                }
+              ]
+            }
+          ]
+        },
+        "command": { "type": "engage-monster", "monsterGroupId": "goblin-pack-1" },
+        "mapRegistry": {
+          "maps": [
+            {
+              "mapId": "forest-combat-1",
+              "mapClass": "combat",
+              "width": 10,
+              "height": 10,
+              "collision": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "blocksLoS": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "exits": [],
+              "teamASpawns": [
+                { "x": 1, "y": 1 },
+                { "x": 1, "y": 2 }
+              ],
+              "teamBSpawns": [
+                { "x": 8, "y": 8 },
+                { "x": 8, "y": 9 }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "value": {
+          "round": 1,
+          "activeIndex": 0,
+          "playerId": "char-0001",
+          "combatants": [
+            { "id": "char-0001", "currentAp": 6, "currentMp": 3 },
+            { "id": "goblin-1", "currentAp": 0, "currentMp": 0 }
+          ],
+          "board": { "mapId": "forest-combat-1" }
+        }
+      }
+    },
+    {
+      "id": "monster-group-not-found-returns-error",
+      "description": "Non-existent monsterGroupId returns monster-group-not-found error",
+      "input": {
+        "state": {
+          "player": { "id": "char-0001", "name": "Hero" },
+          "currentMapId": "forest",
+          "monsterGroups": [{ "id": "goblin-pack-1", "cell": { "x": 5, "y": 5 }, "enemies": [] }]
+        },
+        "command": { "type": "engage-monster", "monsterGroupId": "non-existent" },
+        "mapRegistry": { "maps": [] }
+      },
+      "expected": { "ok": false, "error": "monster-group-not-found" }
+    },
+    {
+      "id": "no-combat-map-returns-error",
+      "description": "Registry with no combat maps returns no-combat-map error",
+      "input": {
+        "state": {
+          "player": { "id": "char-0001", "name": "Hero" },
+          "currentMapId": "plains",
+          "monsterGroups": [
+            { "id": "goblin-pack-1", "cell": { "x": 5, "y": 5 }, "enemies": [{ "id": "goblin-1" }] }
+          ]
+        },
+        "command": { "type": "engage-monster", "monsterGroupId": "goblin-pack-1" },
+        "mapRegistry": {
+          "maps": [
+            {
+              "mapId": "plains-overworld",
+              "mapClass": "overworld",
+              "width": 10,
+              "height": 10,
+              "collision": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "blocksLoS": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "exits": [],
+              "teamASpawns": [],
+              "teamBSpawns": []
+            }
+          ]
+        }
+      },
+      "expected": { "ok": false, "error": "no-combat-map" }
+    }
+  ]
+}

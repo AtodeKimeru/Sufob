@@ -1,0 +1,17 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/overworld-phase/spec.md#engagemonster-command-type",
+  "cases": [
+    {
+      "id": "engage-monster-carries-only-id",
+      "description": "EngageMonster command contains exactly type and monsterGroupId",
+      "input": {
+        "monsterGroupId": "goblin-pack-1"
+      },
+      "expected": {
+        "type": "engage-monster",
+        "monsterGroupId": "goblin-pack-1"
+      }
+    }
+  ]
+}
