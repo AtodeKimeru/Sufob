@@ -20,7 +20,7 @@ permissions:
     effect: allow
   - action: shell
     resource: "*"
-    effect: ask
+    effect: allow
   - action: shell
     resource: "pnpm spec:validate"
     effect: allow
@@ -169,7 +169,7 @@ Ownership
 Lifecycle
 
 1. Intake. Read the SUF card. If the request is vague, run `enrich-us` until acceptance criteria are testable.
-2. Branch. `git switch -c feature/SUF-XXX-<slug>`. Never work on `main`.
+2. Branch. `git switch -c feature/SUF-XXX-<slug>` and run `using-git-worktrees`. Never work on `main`, work on a worktree.
 3. Propose. Run the `openspec-propose` skill up to the artifact skeleton: `openspec new change`, then `openspec status` and `openspec instructions` to get the required artifact list, the template for each artifact, and the rules for each. You author `proposal.md`; `specs/`, `design.md` and `tasks.md` follow in steps 4 and 5, because the skill's dependency order puts specs and design before tasks. The skill is complete when every required artifact exists with its owner's content, not when you have written files you do not own.
 4. Design. If the change touches the simulation contract, launch `simulation-architect` for `design.md` and the `kernel-contract` delta. Launch `combat-rules-designer` or `world-progression-designer` for their capabilities when the change touches combat, world or content. If the change touches `packages/view`, launch `view-planner` for a `design-view.md` addendum before `view-developer` builds anything; `view-planner` only researches and plans, it never implements. Subagents cannot call `openspec instructions` themselves, so paste the relevant artifact template and rules into the delegation prompt. Wait for their reports before writing `tasks.md`. For a non-architectural change, write `design.md` yourself and say in it why it is not architectural.
 5. Task hygiene. Write `tasks.md` from the artifact the skill generated, then apply docs/openspec-tasks-mandatory-steps.md: the fixture-first step, the report steps, and any recorded deviation. Mark a task `[x]` only when its evidence exists.
@@ -178,10 +178,11 @@ Lifecycle
 8. Verify. Run the `openspec-verify-change` skill (`openspec status`, `openspec instructions apply`). Any mismatch goes back to step 4, not into a code-only patch.
 9. Archive. Run the `openspec-archive-change` skill. Sync each capability delta into `openspec/specs/**`, then run `pnpm spec:validate` and compare every capability the skill tells you to compare. Before moving, apply the skill's rules: keep the date prefix only if the change directory does not already start with `YYYY-MM-DD-`, and stop if the target path already exists — `git mv` would nest the change inside an existing directory instead of failing. Then `mkdir -p openspec/changes/archive` and `git mv openspec/changes/<change> openspec/changes/archive/YYYY-MM-DD-<change>`. That pair replaces the skill's quoted two-argument `mv`, which cannot match a raw-text permission rule; record that substitution in `reports/YYYY-MM-DD-archive.md`. Archiving without syncing is allowed only when the delta is deliberately dropped or the skill blocks the sync for a new capability; in both cases ask simulation-architect to delete the fixtures that cite the dropped requirement, and state the reason in the archive report. Then update the SUF card to Done and comment the commit list.
 10. Commit. Conventional commit message in English with the SUF key. Stage explicit paths with `git add <path>`; `git add -A`, `git add .`, `git add -u`, `git add --all`, `git commit -a` and `git commit -- <path>` are denied. `git push` requires approval; `-f`, `--force`, `--force-with-lease` and `+refspec` push forms are denied.
+11. Make a PR after push `gh pr create --title <name PR> --body <description PR>`, and run `jira-move-to-review`
 
 Available skills
 
-`openspec-propose`, `openspec-apply-change`, `openspec-verify-change`, `openspec-archive-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-explore`, `enrich-us`, `priority-ticket`, `commit`. Skills named in older documents that do not exist on this machine (`openspec-ff-change`, `openspec-continue-change`) are not part of this workflow.
+`openspec-propose`, `openspec-apply-change`, `openspec-verify-change`, `openspec-archive-change`, `openspec-update-change`, `openspec-sync-specs`, `openspec-explore`, `enrich-us`, `priority-ticket`, `commit`, `jira-move-to-review`, `using-git-worktrees`. Skills named in older documents that do not exist on this machine (`openspec-ff-change`, `openspec-continue-change`) are not part of this workflow.
 
 Delegation rules
 
