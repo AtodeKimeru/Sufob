@@ -8,9 +8,10 @@ import type { OverworldState } from './events/types';
 
 /**
  * Returns true if the mob group is available (not engaged/respawning).
- * A mob group is available if its state has available: true.
+ * A mob group is available if its respawn timer is 0.
+ * If groupId is not in respawnTimers, undefined === 0 is false (correct: unknown group is not available).
  */
 export function isMobGroupAvailable(state: OverworldState, groupId: string): boolean {
-  const group = state.mobGroups.find((g) => g.groupId === groupId);
-  return group?.available ?? false;
+  const timer = state.respawnTimers[groupId];
+  return timer === 0;
 }

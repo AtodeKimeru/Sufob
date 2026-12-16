@@ -19,35 +19,30 @@ export function advanceOverworldTurn(state: OverworldState): {
   readonly state: OverworldState;
   readonly events: readonly OverworldEvent[];
 } {
-  const newMobGroups = state.mobGroups.map((group) => {
-    if (group.available) {
-      return group;
-    }
-    const newTimer = Math.max(0, group.respawnTimer - 1);
-    const newlyAvailable = group.respawnTimer === 1 && newTimer === 0;
-    return {
-      ...group,
-      available: newlyAvailable,
-      respawnTimer: newTimer,
-    };
-  });
-
-  // Collect events for groups that became available
+  const newRespawnTimers: Record<string, number> = { ...state.respawnTimers };
   const events: OverworldEvent[] = [];
-  state.mobGroups.forEach((group) => {
-    if (!group.available && group.respawnTimer === 1) {
-      // This group's timer will reach 0
-      events.push({
-        type: 'OverworldStateChanged',
-        mapId: state.currentMapId,
-        groupId: group.groupId,
-      });
+
+  for (const [groupId, timer] of Object.entries(newRespawnTimers)) {
+    if (timer === 0) continue; // already available, skip
+    const newTimer = Math.max(0, timer - 1);
+    newRespawnTimers[groupId] = newTimer;
+    if (timer === 1 && newTimer === 0) {
+      // Find the group in monsterGroups to emit OverworldStateChanged event
+      const group = state.monsterGroups.find((g) => g.id === groupId);
+      if (group) {
+        events.push({
+          type: 'OverworldStateChanged',
+          mapId: state.currentMapId,
+          groupId: group.id,
+        });
+      }
     }
-  });
+  }
 
   const newState: OverworldState = {
     ...state,
-    mobGroups: Object.freeze(newMobGroups),
+    monsterGroups: state.monsterGroups, // preserved unchanged (same references)
+    respawnTimers: Object.freeze(newRespawnTimers),
   };
 
   return {

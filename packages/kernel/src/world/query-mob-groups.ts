@@ -7,25 +7,26 @@
 import type { OverworldState } from './events/types';
 import type { MobGroupView } from './events/types';
 
-/**
- * Returns all mob groups on the specified map as MobGroupView objects.
- * Only anchors on the specified mapId are returned, sorted by (cell.y, cell.x).
- * Available groups show respawnTurnsRemaining: null; unavailable show the remaining integer turns.
- */
 export function queryMobGroups(
   overworldState: OverworldState,
   mapId: string
 ): readonly MobGroupView[] {
-  const groups = overworldState.mobGroups
-    .filter((g) => g.mapId === mapId)
-    .sort((a, b) => a.anchor.cell.y - b.anchor.cell.y || a.anchor.cell.x - b.anchor.cell.x)
-    .map((g) => ({
-      groupId: g.groupId,
-      cell: g.anchor.cell,
-      available: g.available,
-      respawnTurnsRemaining: g.available ? null : g.respawnTimer,
-      monsterTemplateIds: g.anchor.monsterTemplateIds,
-    }));
+  if (mapId !== overworldState.currentMapId) {
+    return [];
+  }
+
+  const groups = overworldState.monsterGroups
+    .map((g) => {
+      const timer = overworldState.respawnTimers[g.id] ?? 0;
+      return {
+        groupId: g.id,
+        cell: g.cell,
+        available: timer === 0,
+        respawnTurnsRemaining: timer === 0 ? null : timer,
+        monsterTemplateIds: g.enemies.map((e) => e.templateId ?? ''),
+      };
+    })
+    .sort((a, b) => a.cell.y - b.cell.y || a.cell.x - b.cell.x);
 
   return Object.freeze(groups);
 }

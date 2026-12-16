@@ -134,6 +134,14 @@ export function awardXp(character: Character, xp: unknown): CharacterResult {
     spells: [...character.spells, ...unlockedSpells],
     equipment: character.equipment,
     inventory: character.inventory,
+    // Preserve SUF-10 fields
+    templateId: character.templateId,
+    team: character.team,
+    isPlayer: character.isPlayer,
+    currentAp: character.currentAp,
+    currentWp: character.currentWp,
+    spellXp: character.spellXp,
+    position: character.position,
   };
 
   return { ok: true, value: updatedCharacter };

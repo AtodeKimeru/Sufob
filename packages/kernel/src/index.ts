@@ -76,6 +76,10 @@ export type {
   EnemyTurnResult,
 } from './combat';
 
+// Monsters (SUF-10)
+export { getMonsterTemplate, createMonsterCharacter, monsterTemplates } from './monsters';
+export type { MonsterTemplate, BaseStats } from './monsters';
+
 // Overworld Phase (SUF-14)
 export {
   selectCombatMap,

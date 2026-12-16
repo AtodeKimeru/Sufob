@@ -1,39 +1,64 @@
 /**
- * Create initial overworld state — ADR-002 §5 F8 / OpenSpec change `suf-49-overworld-mob-groups`
+ * Create initial overworld state — ADR-002 §5 F8 / OpenSpec change `suf-10-see-monster-groups-map`
  *
- * Creates an initial OverworldState from a map registry, start map, and start cell.
+ * Creates an initial OverworldState from map rules, player character, and monster templates.
+ * Constructs MonsterGroup.enemies from each anchor's monsterTemplateIds via
+ * instantiateMonsterCharacter using the injected monsterTemplates catalog.
+ * Returns error envelope if any templateId is not found in monsterTemplates.
  */
 
-import type { MapRegistry } from '../map/tiled';
-import type { Cell } from '../grid/cell';
+import type { MapRules } from '../map/types';
+import type { Character } from '../character/character';
 import type { OverworldState } from './events/types';
+import type { MonsterGroup } from './types';
+import type { MonsterTemplate } from '../monsters/templates';
+import { instantiateMonsterCharacter } from '../monsters/templates';
 
 /**
- * Creates an initial OverworldState from the map registry, starting map, and starting cell.
- * Initializes all mob groups from the start map's anchors as available (respawnTimer: 0).
+ * Creates an initial OverworldState from map rules, player character, and monster templates.
+ * Constructs MonsterGroup.enemies from each anchor's monsterTemplateIds via
+ * instantiateMonsterCharacter, using the injected monsterTemplates catalog.
+ * Anchors are processed in (y, x) ascending order regardless of parse-time ordering.
+ * Returns error envelope if any templateId is not found in monsterTemplates.
  */
 export function createOverworldState(
-  mapRegistry: MapRegistry,
-  startMapId: string,
-  startCell: Cell
-): OverworldState {
-  const startMapRules = mapRegistry.get(startMapId);
-  if (!startMapRules) {
-    throw new Error(`Start map ${startMapId} not found in registry`);
+  mapRules: MapRules,
+  player: Character,
+  monsterTemplates: Map<string, MonsterTemplate>
+): { ok: true; value: OverworldState } | { ok: false; error: 'unknown-monster-template' } {
+  const monsterGroups: MonsterGroup[] = [];
+  const respawnTimers: Record<string, number> = {};
+
+  const sortedAnchors = [...mapRules.mobGroupAnchors].sort(
+    (a, b) => a.cell.y - b.cell.y || a.cell.x - b.cell.x
+  );
+
+  for (const anchor of sortedAnchors) {
+    const enemies: Character[] = [];
+    let index = 0;
+    for (const templateId of anchor.monsterTemplateIds) {
+      const template = monsterTemplates.get(templateId);
+      if (!template) {
+        return { ok: false, error: 'unknown-monster-template' };
+      }
+      enemies.push(instantiateMonsterCharacter(template, `${anchor.groupId}-${index}`));
+      index++;
+    }
+    monsterGroups.push({
+      id: anchor.groupId,
+      cell: anchor.cell,
+      enemies: Object.freeze(enemies),
+    });
+    respawnTimers[anchor.groupId] = 0;
   }
 
-  const mobGroups = startMapRules.mobGroupAnchors.map((anchor) => ({
-    groupId: anchor.groupId,
-    mapId: startMapId,
-    anchor,
-    available: true,
-    respawnTimer: 0,
-  }));
-
-  return Object.freeze({
-    currentMapId: startMapId,
-    playerPosition: startCell,
-    mobGroups: Object.freeze(mobGroups),
-    currentMapRules: startMapRules,
-  });
+  return {
+    ok: true,
+    value: Object.freeze({
+      player,
+      currentMapId: mapRules.mapId,
+      monsterGroups: Object.freeze(monsterGroups),
+      respawnTimers: Object.freeze(respawnTimers),
+    }),
+  };
 }

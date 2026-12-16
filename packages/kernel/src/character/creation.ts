@@ -48,6 +48,14 @@ export function createCharacter(name: string): CharacterResult {
     spells: ['spell-strike'],
     equipment: {},
     inventory: [],
+    // SUF-10: Player character defaults
+    templateId: undefined,
+    team: 'A',
+    isPlayer: true,
+    currentAp: 6,
+    currentWp: 4,
+    spellXp: {},
+    position: { x: 0, y: 0 },
   };
 
   return { ok: true, value: character };

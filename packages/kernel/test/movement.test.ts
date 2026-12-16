@@ -126,6 +126,16 @@ describe('movement/computeMovementRange', () => {
 });
 
 describe('movement/spendMpToMove', () => {
+  const baseCharacterFields = {
+    templateId: undefined as string | undefined,
+    team: 'A' as 'A' | 'B',
+    isPlayer: true,
+    currentAp: 6,
+    currentWp: 4,
+    spellXp: {} as Record<string, number>,
+    position: { x: 0, y: 0 },
+  };
+
   const createCharacter = (currentMp: number): Character => ({
     id: 'char-1',
     name: 'TestChar' as CharacterName,
@@ -143,6 +153,7 @@ describe('movement/spendMpToMove', () => {
     spells: [],
     equipment: {},
     inventory: [],
+    ...baseCharacterFields,
   });
 
   it('spend-valid-move-succeeds: Valid move succeeds', () => {

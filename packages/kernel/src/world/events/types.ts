@@ -5,43 +5,12 @@
  */
 
 import type { Cell } from '../../grid/cell';
-import type { MobGroupAnchor } from '../types';
 
 /**
- * MobGroupState tracks the dynamic state of a single mob group in the overworld.
+ * OverworldState is defined by the `overworld-phase` spec; re-exported here for
+ * world/encounters consumers.
  */
-export type MobGroupState = {
-  readonly groupId: string;
-  readonly mapId: string;
-  readonly anchor: MobGroupAnchor;
-  readonly available: boolean;
-  readonly respawnTimer: number; // 0 when available, >0 when respawning
-};
-
-/**
- * OverworldState holds the complete state of the overworld map.
- */
-export type OverworldState = {
-  readonly currentMapId: string;
-  readonly playerPosition: Cell;
-  readonly mobGroups: readonly MobGroupState[];
-  readonly currentMapRules: {
-    readonly mapId: string;
-    readonly mapClass: 'combat' | 'overworld';
-    readonly width: number;
-    readonly height: number;
-    readonly collision: Uint8Array;
-    readonly blocksLoS: Uint8Array;
-    readonly exits: readonly {
-      readonly trigger: Cell;
-      readonly targetMapId: string;
-      readonly entry: Cell;
-    }[];
-    readonly teamASpawns: readonly Cell[];
-    readonly teamBSpawns: readonly Cell[];
-    readonly mobGroupAnchors: readonly MobGroupAnchor[];
-  };
-};
+export type { OverworldState } from '../../overworld-phase/types';
 
 /**
  * MobGroupView is the public view of a mob group for queries.

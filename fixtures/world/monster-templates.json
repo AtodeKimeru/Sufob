@@ -1,0 +1,212 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/monster-templates/spec.md#monster-template-catalog-defines-base-stats-and-spells",
+  "cases": [
+    {
+      "id": "goblin-template",
+      "input": {
+        "templateId": "goblin"
+      },
+      "expected": {
+        "id": "goblin",
+        "level": 1,
+        "stats": {
+          "hp": 30,
+          "mp": 10,
+          "ap": 6,
+          "wp": 4,
+          "mpMax": 10,
+          "apMax": 6,
+          "wpMax": 4,
+          "initiative": 5,
+          "prospecting": 10,
+          "wisdom": 5,
+          "vitality": 5,
+          "strength": 6,
+          "intelligence": 4,
+          "chance": 5,
+          "agility": 8,
+          "range": 1,
+          "dodgeAp": 2,
+          "dodgeMp": 1,
+          "tackleBlock": 1,
+          "tackleEvade": 2,
+          "damageBonus": 1,
+          "damageReduction": 1,
+          "criticalDamageBonus": 1,
+          "criticalResistance": 1,
+          "pushDamageBonus": 1,
+          "pushDamageReduction": 1,
+          "neutralResistance": 1,
+          "earthResistance": 5,
+          "fireResistance": 1,
+          "waterResistance": 1,
+          "airResistance": 1,
+          "neutralDamageBonus": 1,
+          "earthDamageBonus": 1,
+          "fireDamageBonus": 1,
+          "waterDamageBonus": 1,
+          "airDamageBonus": 1
+        },
+        "spells": ["spell-strike"]
+      }
+    },
+    {
+      "id": "goblin-archer-template",
+      "input": {
+        "templateId": "goblin-archer"
+      },
+      "expected": {
+        "id": "goblin-archer",
+        "level": 1,
+        "stats": {
+          "hp": 25,
+          "mp": 8,
+          "ap": 6,
+          "wp": 4,
+          "mpMax": 8,
+          "apMax": 6,
+          "wpMax": 4,
+          "initiative": 7,
+          "prospecting": 10,
+          "wisdom": 4,
+          "vitality": 4,
+          "strength": 4,
+          "intelligence": 5,
+          "chance": 6,
+          "agility": 10,
+          "range": 4,
+          "dodgeAp": 3,
+          "dodgeMp": 2,
+          "tackleBlock": 1,
+          "tackleEvade": 3,
+          "damageBonus": 1,
+          "damageReduction": 1,
+          "criticalDamageBonus": 2,
+          "criticalResistance": 1,
+          "pushDamageBonus": 1,
+          "pushDamageReduction": 1,
+          "neutralResistance": 1,
+          "earthResistance": 1,
+          "fireResistance": 1,
+          "waterResistance": 1,
+          "airResistance": 5,
+          "neutralDamageBonus": 1,
+          "earthDamageBonus": 1,
+          "fireDamageBonus": 1,
+          "waterDamageBonus": 1,
+          "airDamageBonus": 2
+        },
+        "spells": ["spell-strike", "spell-spark"]
+      }
+    },
+    {
+      "id": "orc-template",
+      "input": {
+        "templateId": "orc"
+      },
+      "expected": {
+        "id": "orc",
+        "level": 2,
+        "stats": {
+          "hp": 60,
+          "mp": 8,
+          "ap": 5,
+          "wp": 3,
+          "mpMax": 8,
+          "apMax": 5,
+          "wpMax": 3,
+          "initiative": 3,
+          "prospecting": 5,
+          "wisdom": 4,
+          "vitality": 10,
+          "strength": 10,
+          "intelligence": 3,
+          "chance": 4,
+          "agility": 4,
+          "range": 1,
+          "dodgeAp": 1,
+          "dodgeMp": 1,
+          "tackleBlock": 3,
+          "tackleEvade": 1,
+          "damageBonus": 3,
+          "damageReduction": 2,
+          "criticalDamageBonus": 1,
+          "criticalResistance": 2,
+          "pushDamageBonus": 2,
+          "pushDamageReduction": 2,
+          "neutralResistance": 10,
+          "earthResistance": 5,
+          "fireResistance": 1,
+          "waterResistance": 1,
+          "airResistance": 1,
+          "neutralDamageBonus": 1,
+          "earthDamageBonus": 3,
+          "fireDamageBonus": 1,
+          "waterDamageBonus": 1,
+          "airDamageBonus": 1
+        },
+        "spells": ["spell-strike", "spell-burst"]
+      }
+    },
+    {
+      "id": "slime-template",
+      "input": {
+        "templateId": "slime"
+      },
+      "expected": {
+        "id": "slime",
+        "level": 1,
+        "stats": {
+          "hp": 45,
+          "mp": 5,
+          "ap": 4,
+          "wp": 2,
+          "mpMax": 5,
+          "apMax": 4,
+          "wpMax": 2,
+          "initiative": 2,
+          "prospecting": 5,
+          "wisdom": 3,
+          "vitality": 8,
+          "strength": 3,
+          "intelligence": 6,
+          "chance": 3,
+          "agility": 3,
+          "range": 1,
+          "dodgeAp": 1,
+          "dodgeMp": 1,
+          "tackleBlock": 2,
+          "tackleEvade": 1,
+          "damageBonus": 1,
+          "damageReduction": 2,
+          "criticalDamageBonus": 1,
+          "criticalResistance": 1,
+          "pushDamageBonus": 1,
+          "pushDamageReduction": 3,
+          "neutralResistance": 5,
+          "earthResistance": 10,
+          "fireResistance": 5,
+          "waterResistance": 10,
+          "airResistance": 5,
+          "neutralDamageBonus": 1,
+          "earthDamageBonus": 2,
+          "fireDamageBonus": 1,
+          "waterDamageBonus": 2,
+          "airDamageBonus": 1
+        },
+        "spells": ["spell-strike"]
+      }
+    },
+    {
+      "id": "unknown-template-returns-undefined",
+      "input": {
+        "templateId": "unknown"
+      },
+      "expected": {
+        "ok": false,
+        "error": "not-found"
+      }
+    }
+  ]
+}

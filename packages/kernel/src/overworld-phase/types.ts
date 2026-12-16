@@ -26,6 +26,7 @@ export type OverworldState = {
   readonly player: Character;
   readonly currentMapId: string;
   readonly monsterGroups: readonly MonsterGroup[];
+  readonly respawnTimers: Readonly<Record<string, number>>;
 };
 
 /**
