@@ -9,3 +9,12 @@ export { astar, type PathResult } from './astar';
 export { reachable, type ReachableResult } from './reachable';
 export type { CornerPolicy, LoSResult } from './los';
 export { hasLineOfSight, hasLoSTrace } from './los';
+export type { CombatBoard, BoardCreationError, PlacementError, CombatantOnBoard } from './board';
+export {
+  createCombatBoard,
+  placeCombatant,
+  combatantAt,
+  combatantsOnBoard,
+  isCellBlocked,
+  moveCombatant,
+} from './board';

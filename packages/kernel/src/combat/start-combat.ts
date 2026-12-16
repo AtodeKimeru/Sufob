@@ -66,7 +66,11 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   // Step 6: Place the player
   const playerPlacement = placeCombatant(board, player.character.id, player.cell);
   if (!playerPlacement.ok) {
-    const error = playerPlacement.error as Exclude<PlacementError, 'unknown-board'>;
+    // combatant-not-at-origin is only from moveCombatant, never from placeCombatant
+    const error = playerPlacement.error as Exclude<
+      PlacementError,
+      'unknown-board' | 'combatant-not-at-origin'
+    >;
     return { ok: false, error };
   }
   const boardAfterPlayer = playerPlacement.value;
@@ -81,7 +85,11 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   for (const enemy of enemiesSorted) {
     const enemyResult = placeCombatant(currentBoard, enemy.character.id, enemy.cell);
     if (!enemyResult.ok) {
-      const error = enemyResult.error as Exclude<PlacementError, 'unknown-board'>;
+      // combatant-not-at-origin is only from moveCombatant, never from placeCombatant
+      const error = enemyResult.error as Exclude<
+        PlacementError,
+        'unknown-board' | 'combatant-not-at-origin'
+      >;
       return { ok: false, error };
     }
     currentBoard = enemyResult.value;
@@ -96,19 +104,21 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
 
   // Build combatants array (player first, then enemies in turn order)
   // Player is always first in the array
+  // Per spec: sync currentMp from character sheet, then override player to BASE_MP (3)
   const playerCombatant: Combatant = {
     id: player.character.id,
     character: player.character,
     currentAp: BASE_AP,
-    currentMp: BASE_MP,
+    currentMp: BASE_MP, // overridden to 3 regardless of sheet
   };
 
   // Build enemy combatants in turn order (skipping player id which is first)
+  // Enemies keep synced MP from character sheet (not overridden to 0)
   const enemyCombatants: Combatant[] = enemiesSorted.map((e) => ({
     id: e.character.id,
     character: e.character,
     currentAp: 0,
-    currentMp: 0,
+    currentMp: e.character.currentMp, // synced from character sheet
   }));
 
   // Create the combatants array in the same order as turnOrder

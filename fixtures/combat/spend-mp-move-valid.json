@@ -1,0 +1,38 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "Valid move spends MP, position + currentMp updated, character.currentMp unchanged.",
+  "cases": [
+    {
+      "id": "spend-mp-move-valid-2-steps",
+      "description": "Active combatant moves 2 steps, spends 2 MP, position updated",
+      "input": {
+        "map": { "width": 5, "height": 5, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 4, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "action": { "op": "start" },
+        "path": [
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 1 }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "activeId": "player",
+          "activeMp": 1,
+          "combatants": [
+            { "id": "player", "currentMp": 1, "characterCurrentMp": 3 },
+            { "id": "enemy-a", "currentMp": 1, "characterCurrentMp": 1 }
+          ],
+          "boardOccupants": [
+            { "id": "player", "cell": { "x": 3, "y": 1 } },
+            { "id": "enemy-a", "cell": { "x": 4, "y": 1 } }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -304,7 +304,7 @@ The kernel SHALL define readonly `Combatant` as `{ id, character, currentAp, cur
 
 ### Requirement: Combat initialization (startCombat)
 
-The kernel SHALL provide `startCombat({ mapRules, player, enemies })` returning a new `CombatState` or an error. Success sets round 1, active index 0, player 6 AP and 3 MP, other combatants 0 AP and 0 MP, and builds the board from `mapRules` and the placements. First failure wins: `no-enemies`, `invalid-combatant-id`, `duplicate-combatant-id`, `player-defeated`, the `createCombatBoard` errors, then `out-of-bounds`, `blocked-cell`, `occupied-cell`, placing player and enemies ascending by id.
+The kernel SHALL provide `startCombat({ mapRules, player, enemies })` returning a new `CombatState` or an error. Success sets round 1, active index 0, player 6 AP and 3 MP, other combatants 0 AP and 0 MP, and builds the board from `mapRules` and the placements. First failure wins: `no-enemies`, `invalid-combatant-id`, `duplicate-combatant-id`, `player-defeated`, the `createCombatBoard` errors, then `out-of-bounds`, `blocked-cell`, `occupied-cell`, placing player and enemies ascending by id. On success, `startCombat` SHALL set each combatant's `currentMp` from their `character.currentMp` value, then override the player's `currentMp` to 3. This sync establishes `Combatant.currentMp` as the authoritative per-turn MP resource for the combat session.
 
 #### Scenario: A valid input starts combat on the player's turn
 
@@ -390,6 +390,18 @@ The kernel SHALL provide `startCombat({ mapRules, player, enemies })` returning 
 - **WHEN** `startCombat` is called
 - **THEN** it returns `{ ok: false, error: "invalid-map-class" }`, proving board creation runs before placement
 
+#### Scenario: Player combatant MP is synced from character sheet and overridden to 3 at combat start
+
+- **GIVEN** a player character with `currentMp: 1` and a living enemy
+- **WHEN** `startCombat` is called
+- **THEN** the player combatant's `currentMp` is 3 (not 1), and the enemy combatant's `currentMp` is 0
+
+#### Scenario: Enemy combatant MP is synced from character sheet at combat start
+
+- **GIVEN** an enemy character with `currentMp: 2` and a living player
+- **WHEN** `startCombat` is called
+- **THEN** the enemy combatant's `currentMp` is 2 (the value from character sheet)
+
 ### Requirement: Deterministic turn order
 
 The kernel SHALL build `turnOrder` as the player id followed by every enemy id ascending, compared by UTF-16 code unit (`<`/`>`), never `localeCompare`. `combatants` MUST use the same order. The order MUST contain every combatant, defeated or not, and MUST be identical for any permutation of the `enemies` input. Defeat is evaluated only when a turn is advanced.
@@ -420,7 +432,7 @@ The kernel SHALL build `turnOrder` as the player id followed by every enemy id a
 
 ### Requirement: Turn advance (endTurn)
 
-The kernel SHALL provide `endTurn(state)` returning a new state or a closed error. From one step after `activeIndex`, scanning at most `turnOrder.length - 1` steps with wraparound, it SHALL activate the first combatant whose `character.currentHp > 0` and refresh only it to 6 AP and 3 MP, absolutely. The round SHALL increase by 1 exactly when the scan wraps past the last index. With no other living combatant it MUST return `no-living-combatant`; a malformed state returns `invalid-combat-state`.
+The kernel SHALL provide `endTurn(state)` returning a new state or a closed error. From one step after `activeIndex`, scanning at most `turnOrder.length - 1` steps with wraparound, it SHALL activate the first combatant whose `character.currentHp > 0` and refresh only it to 6 AP and 3 MP, absolutely. The round SHALL increase by 1 exactly when the scan wraps past the last index. With no other living combatant it MUST return `no-living-combatant`; a malformed state returns `invalid-combat-state`. On success, `endTurn` SHALL sync the outgoing active combatant's `currentMp` back to their `character.currentMp` before advancing, so the character sheet reflects combat MP expenditure.
 
 #### Scenario: Ending a turn passes control to the next living combatant
 
@@ -469,6 +481,12 @@ The kernel SHALL provide `endTurn(state)` returning a new state or a closed erro
 - **GIVEN** a started combat with a recorded projection of its `activeIndex`, `round` and combatant AP/MP
 - **WHEN** `endTurn` returns successfully
 - **THEN** the input state's `activeIndex`, `round` and combatant AP/MP values are unchanged
+
+#### Scenario: Outgoing active combatant MP is synced back to character sheet
+
+- **GIVEN** a started combat where the player has spent 2 MP (combatant `currentMp: 1`, character sheet `currentMp: 3`)
+- **WHEN** `endTurn` is called and advances to an enemy
+- **THEN** the player's `character.currentMp` becomes 1 (the combatant's remaining MP), and the new active enemy has 3 MP
 
 ### Requirement: Active combatant (getActiveCombatant)
 
@@ -845,6 +863,76 @@ The kernel SHALL provide `runEnemyTurn(state)` returning `{ ok: true, value: { s
 - **GIVEN** two deeply equal states whose active combatant is an enemy
 - **WHEN** `runEnemyTurn` is called on each
 - **THEN** the two `events` arrays are deeply equal, element by element
+
+### Requirement: Combat movement operation (spendMpToMoveInCombat)
+
+The kernel SHALL provide `spendMpToMoveInCombat(state, path)` returning a new `CombatState` or an error. `path` is a `Cell[]` of adjacent cells from the active combatant's current position to a target cell. The function SHALL validate that the active combatant has sufficient `currentMp` for the path length (each step costs 1 MP), that each step is to a free, in-bounds, non-blocked cell, and that the path is contiguous. On success it SHALL deduct the path length from the active combatant's `currentMp`, move the combatant along the path on the board, and return the new state. Errors, first wins: `invalid-combat-state`, `not-active-combatant-turn` (only the active combatant may move), `insufficient-mp`, `invalid-path` (non-contiguous, out-of-bounds, blocked, or occupied intermediate cells), `target-occupied` (final cell occupied). The function MUST NOT modify `character.currentMp` directly; only `Combatant.currentMp` changes. The input state MUST NOT be mutated.
+
+#### Scenario: Active combatant moves along a valid path spending MP
+
+- **GIVEN** a started combat where the player is active at `{ x: 1, y: 1 }` with `currentMp: 3`, and the path `[{ x: 2, y: 1 }, { x: 3, y: 1 }]` is free
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }, { x: 3, y: 1 }])` is called
+- **THEN** it returns `{ ok: true }`, the player combatant is now at `{ x: 3, y: 1 }`, and their `currentMp` is 1
+
+#### Scenario: Movement with insufficient MP is rejected
+
+- **GIVEN** a started combat where the player is active at `{ x: 1, y: 1 }` with `currentMp: 1`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }, { x: 3, y: 1 }])` is called
+- **THEN** it returns `{ ok: false, error: "insufficient-mp" }`, the player position and MP are unchanged
+
+#### Scenario: Non-contiguous path is rejected
+
+- **GIVEN** a started combat where the player is active at `{ x: 1, y: 1 }` with `currentMp: 3`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 3, y: 1 }])` is called (skipping cells)
+- **THEN** it returns `{ ok: false, error: "invalid-path" }`, the player position and MP are unchanged
+
+#### Scenario: Path through blocked cell is rejected
+
+- **GIVEN** a started combat where the player is active at `{ x: 1, y: 1 }` with `currentMp: 3`, and `collision` marks `{ x: 2, y: 1 }` as blocked
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }, { x: 3, y: 1 }])` is called
+- **THEN** it returns `{ ok: false, error: "invalid-path" }`, the player position and MP are unchanged
+
+#### Scenario: Path through occupied cell is rejected
+
+- **GIVEN** a started combat where the player is active at `{ x: 1, y: 1 }` with `currentMp: 3`, and an enemy occupies `{ x: 2, y: 1 }`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }, { x: 3, y: 1 }])` is called
+- **THEN** it returns `{ ok: false, error: "invalid-path" }`, the player position and MP are unchanged
+
+#### Scenario: Final cell occupied is rejected as target-occupied
+
+- **GIVEN** a started combat where the player is active at `{ x: 1, y: 1 }` with `currentMp: 3`, and an enemy occupies `{ x: 3, y: 1 }`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }, { x: 3, y: 1 }])` is called
+- **THEN** it returns `{ ok: false, error: "target-occupied" }`, the player position and MP are unchanged
+
+#### Scenario: Out-of-bounds step in path is rejected
+
+- **GIVEN** a 3×3 board, player active at `{ x: 1, y: 1 }` with `currentMp: 3`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }, { x: 3, y: 1 }])` is called
+- **THEN** it returns `{ ok: false, error: "invalid-path" }`, the player position and MP are unchanged
+
+#### Scenario: Movement only allowed on active combatant's turn
+
+- **GIVEN** a started combat where `"enemy-a"` is the active combatant with `currentMp: 3`, and the player is at `{ x: 1, y: 1 }` with `currentMp: 3`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }])` is called for the player
+- **THEN** it returns `{ ok: false, error: "not-active-combatant-turn" }`, no position or MP change
+
+#### Scenario: Invalid combat state is rejected
+
+- **GIVEN** a state with `activeIndex: 99` and `turnOrder` of length 2
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }])` is called
+- **THEN** it returns `{ ok: false, error: "invalid-combat-state" }` with no throw
+
+#### Scenario: Movement is pure and returns new combatants array
+
+- **GIVEN** a started combat projected to active combatant position and MP
+- **WHEN** `spendMpToMoveInCombat` succeeds
+- **THEN** the returned `combatants` array is a different reference, and the input state's combatant position and MP are unchanged
+
+#### Scenario: Character.currentMp is not modified by combat movement
+
+- **GIVEN** a started combat where the player is active with `character.currentMp: 3` and combatant `currentMp: 3`
+- **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }])` succeeds
+- **THEN** the combatant's `currentMp` is 2, and `character.currentMp` is still 3
 
 ### Requirement: startCombat called by overworld phase with encounter-derived data
 The `startCombat` function SHALL be called by the overworld phase's `engageMonster` function with `mapRules` from the selected combat map, the player character from `OverworldState.player`, and enemies from `MonsterGroup.enemies`. The call site is deterministic: combat map selected by prefix match or registry order, player placed on first free team A spawn, enemies placed on team B spawns in ascending id order. This requirement documents the call contract for traceability; it does not change `startCombat` behavior.

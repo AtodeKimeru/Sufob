@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "start-player-first-round-one",
-      "description": "A valid combat starts with player first, round 1, player 6/3 AP/MP, enemies 0/0",
+      "description": "A valid combat starts with player first, round 1, player 6/3 AP/MP, enemies synced from character sheet",
       "input": {
         "map": { "width": 3, "height": 3, "blocked": [] },
         "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
@@ -30,7 +30,7 @@
             {
               "id": "enemy-a",
               "currentAp": 0,
-              "currentMp": 0,
+              "currentMp": 1,
               "currentHp": 8,
               "characterCurrentMp": 1
             }
@@ -309,7 +309,7 @@
             {
               "id": "enemy-a",
               "currentAp": 0,
-              "currentMp": 0,
+              "currentMp": 1,
               "currentHp": 8,
               "characterCurrentMp": 1
             }

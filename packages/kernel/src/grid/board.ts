@@ -31,6 +31,7 @@ export type PlacementError =
   | 'out-of-bounds'
   | 'blocked-cell'
   | 'occupied-cell'
+  | 'combatant-not-at-origin'
   | 'duplicate-combatant-id';
 
 export type CombatBoardResult =
@@ -156,4 +157,70 @@ export function combatantsOnBoard(board: CombatBoard): CombatantOnBoard[] {
     }
   }
   return result;
+}
+
+/**
+ * Returns `true` if the cell is blocked (collision === 1) on this board.
+ * Returns `false` for out-of-bounds or unknown-board cells.
+ */
+export function isCellBlocked(board: CombatBoard, cell: Cell): boolean {
+  const state = boardState.get(board);
+  if (state === undefined) {
+    return false;
+  }
+  if (!cellInBounds(cell, board.bounds)) {
+    return false;
+  }
+  return state.collision[cellIndex(cell, board.bounds)] === 1;
+}
+
+/**
+ * Moves a combatant from `fromCell` to `toCell` on the board.
+ *
+ * Validates in order:
+ * 1. board known → `unknown-board`
+ * 2. combatantId non-empty → `invalid-combatant-id`
+ * 3. fromCell in bounds → `out-of-bounds`
+ * 4. fromCell occupied by `combatantId` → otherwise not movable
+ * 5. toCell in bounds → `out-of-bounds`
+ * 6. toCell not blocked → `blocked-cell`
+ * 7. toCell not occupied by another combatant → `occupied-cell`
+ *
+ * Returns a new board with the origin cleared and the target occupied.
+ * The input board is never modified.
+ */
+export function moveCombatant(
+  board: CombatBoard,
+  combatantId: string,
+  fromCell: Cell,
+  toCell: Cell
+): PlacementResult {
+  const state = boardState.get(board);
+  if (state === undefined) {
+    return { ok: false, error: 'unknown-board' };
+  }
+  if (combatantId === '') {
+    return { ok: false, error: 'invalid-combatant-id' };
+  }
+  if (!cellInBounds(fromCell, board.bounds)) {
+    return { ok: false, error: 'out-of-bounds' };
+  }
+  const fromIndex = cellIndex(fromCell, board.bounds);
+  if (state.occupants[fromIndex] !== combatantId) {
+    return { ok: false, error: 'combatant-not-at-origin' };
+  }
+  if (!cellInBounds(toCell, board.bounds)) {
+    return { ok: false, error: 'out-of-bounds' };
+  }
+  const toIndex = cellIndex(toCell, board.bounds);
+  if (state.collision[toIndex] === 1) {
+    return { ok: false, error: 'blocked-cell' };
+  }
+  if (toIndex !== fromIndex && state.occupants[toIndex] !== undefined) {
+    return { ok: false, error: 'occupied-cell' };
+  }
+  const occupants = state.occupants.slice();
+  occupants[fromIndex] = undefined;
+  occupants[toIndex] = combatantId;
+  return { ok: true, value: makeBoard(board.bounds, board.mapId, state.collision, occupants) };
 }

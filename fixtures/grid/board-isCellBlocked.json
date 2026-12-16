@@ -1,0 +1,44 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "isCellBlocked(board, cell) returns true for collision cells, false for free/out-of-bounds/unknown board.",
+  "cases": [
+    {
+      "id": "is-cell-blocked-returns-true-for-collision",
+      "description": "Cell with collision=1 returns true",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [0] },
+        "cell": { "x": 0, "y": 0 }
+      },
+      "expected": { "ok": true, "result": true }
+    },
+    {
+      "id": "is-cell-blocked-returns-false-for-free",
+      "description": "Cell with collision=0 returns false",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [0] },
+        "cell": { "x": 1, "y": 0 }
+      },
+      "expected": { "ok": true, "result": false }
+    },
+    {
+      "id": "is-cell-blocked-returns-false-for-out-of-bounds",
+      "description": "Out of bounds cell returns false (not blocked, just invalid)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [0] },
+        "cell": { "x": 5, "y": 0 }
+      },
+      "expected": { "ok": true, "result": false }
+    },
+    {
+      "id": "is-cell-blocked-returns-false-for-unknown-board",
+      "description": "Unknown board returns false (conservative: not blocked)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "cell": { "x": 0, "y": 0 },
+        "unknownBoard": true
+      },
+      "expected": { "ok": true, "result": false }
+    }
+  ]
+}

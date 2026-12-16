@@ -1,0 +1,28 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "Error type taxonomy for spendMpToMoveInCombat — first-wins error precedence.",
+  "cases": [
+    {
+      "id": "spend-mp-error-types-union",
+      "description": "SpendMpToMoveInCombatError contains exactly the five error codes in first-wins order",
+      "input": {},
+      "expected": {
+        "typeUnion": [
+          "invalid-combat-state",
+          "not-active-combatant-turn",
+          "insufficient-mp",
+          "invalid-path",
+          "target-occupied"
+        ],
+        "firstWinsOrder": [
+          "invalid-combat-state",
+          "not-active-combatant-turn",
+          "insufficient-mp",
+          "invalid-path",
+          "target-occupied"
+        ]
+      }
+    }
+  ]
+}

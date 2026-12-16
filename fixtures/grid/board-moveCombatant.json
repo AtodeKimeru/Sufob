@@ -1,0 +1,90 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "moveCombatant(board, combatantId, fromCell, toCell) — origin validation, bounds, blocking, occupancy, returns new board.",
+  "cases": [
+    {
+      "id": "move-combatant-success",
+      "description": "Combatant moves from origin to target, origin cleared",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "combatantId": "c1",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 1, "y": 0 }
+      },
+      "expected": {
+        "ok": true,
+        "result": { "occupantsAt": { "c1": { "x": 1, "y": 0 }, "originEmpty": true } }
+      }
+    },
+    {
+      "id": "move-combatant-unknown-board",
+      "description": "Unknown board returns unknown-board",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "combatantId": "c1",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 1, "y": 0 },
+        "unknownBoard": true
+      },
+      "expected": { "ok": false, "error": "unknown-board" }
+    },
+    {
+      "id": "move-combatant-empty-id",
+      "description": "Empty combatant id returns invalid-combatant-id",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "combatantId": "",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 1, "y": 0 }
+      },
+      "expected": { "ok": false, "error": "invalid-combatant-id" }
+    },
+    {
+      "id": "move-combatant-not-at-origin",
+      "description": "From cell not occupied by combatantId returns combatant-not-at-origin",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "combatantId": "c1",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 1, "y": 0 },
+        "combatantAtOrigin": "c2"
+      },
+      "expected": { "ok": false, "error": "combatant-not-at-origin" }
+    },
+    {
+      "id": "move-combatant-to-out-of-bounds",
+      "description": "Target out of bounds returns out-of-bounds",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "combatantId": "c1",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 5, "y": 0 }
+      },
+      "expected": { "ok": false, "error": "out-of-bounds" }
+    },
+    {
+      "id": "move-combatant-to-blocked",
+      "description": "Target cell blocked returns blocked-cell",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [3] },
+        "combatantId": "c1",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 0, "y": 1 }
+      },
+      "expected": { "ok": false, "error": "blocked-cell" }
+    },
+    {
+      "id": "move-combatant-to-occupied",
+      "description": "Target cell occupied by another combatant returns occupied-cell",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "combatantId": "c1",
+        "fromCell": { "x": 0, "y": 0 },
+        "toCell": { "x": 1, "y": 0 },
+        "combatantAtTarget": "c2"
+      },
+      "expected": { "ok": false, "error": "occupied-cell" }
+    }
+  ]
+}

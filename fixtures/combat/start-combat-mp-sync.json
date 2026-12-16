@@ -1,0 +1,43 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-initialization-startcombat",
+  "description": "MP sync on startCombat: player overridden to BASE_MP, enemies synced from character sheet.",
+  "cases": [
+    {
+      "id": "start-combat-mp-sync-player-override",
+      "description": "Player currentMp synced from sheet then overridden to 3 (BASE_MP)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 2 }]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "combatants": [
+            { "id": "player", "currentMp": 3, "characterCurrentMp": 1 },
+            { "id": "enemy-a", "currentMp": 2, "characterCurrentMp": 2 }
+          ]
+        }
+      }
+    },
+    {
+      "id": "start-combat-mp-sync-enemy-synced",
+      "description": "Enemy currentMp synced from character sheet (not overridden)",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 0, "y": 0 }, "currentHp": 10, "currentMp": 1 },
+        "enemies": [{ "id": "enemy-a", "cell": { "x": 1, "y": 0 }, "currentHp": 8, "currentMp": 2 }]
+      },
+      "expected": {
+        "ok": true,
+        "result": {
+          "combatants": [
+            { "id": "player", "currentMp": 3, "characterCurrentMp": 1 },
+            { "id": "enemy-a", "currentMp": 2, "characterCurrentMp": 2 }
+          ]
+        }
+      }
+    }
+  ]
+}

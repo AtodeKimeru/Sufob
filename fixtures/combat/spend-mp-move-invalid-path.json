@@ -1,0 +1,68 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "invalid-path errors: non-contiguous, blocked, occupied intermediate, out-of-bounds.",
+  "cases": [
+    {
+      "id": "spend-mp-invalid-path-non-contiguous",
+      "description": "Path skips cells (non-adjacent steps) -> invalid-path",
+      "input": {
+        "map": { "width": 5, "height": 5, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 4, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "path": [{ "x": 3, "y": 1 }]
+      },
+      "expected": { "ok": false, "error": "invalid-path" }
+    },
+    {
+      "id": "spend-mp-invalid-path-blocked-cell",
+      "description": "Path step on blocked cell -> invalid-path",
+      "input": {
+        "map": { "width": 5, "height": 5, "blocked": [7] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 4, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "path": [
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 1 }
+        ]
+      },
+      "expected": { "ok": false, "error": "invalid-path" }
+    },
+    {
+      "id": "spend-mp-invalid-path-occupied-intermediate",
+      "description": "Intermediate cell occupied by another combatant -> invalid-path",
+      "input": {
+        "map": { "width": 5, "height": 5, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 2, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "path": [
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 1 }
+        ]
+      },
+      "expected": { "ok": false, "error": "invalid-path" }
+    },
+    {
+      "id": "spend-mp-invalid-path-out-of-bounds",
+      "description": "Path step out of bounds -> invalid-path",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 2, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "path": [
+          { "x": 2, "y": 1 },
+          { "x": 3, "y": 1 }
+        ]
+      },
+      "expected": { "ok": false, "error": "invalid-path" }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ export { getActiveCombatant } from './get-active-combatant';
 export { castSpell } from './cast-spell';
 export { evaluateCombat } from './evaluate-combat';
 export { runEnemyTurn } from './enemy-ai';
+export { spendMpToMoveInCombat } from './spend-mp-to-move-in-combat';
 export type {
   Combatant,
   CombatState,
@@ -17,6 +18,8 @@ export type {
   GetActiveCombatantResult,
   SpellCastError,
   SpellCastResult,
+  SpendMpToMoveInCombatError,
+  SpendMpToMoveInCombatResult,
   CombatOutcome,
   CombatEvent,
   EnemyTurnError,
