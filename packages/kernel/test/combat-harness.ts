@@ -81,7 +81,8 @@ export function buildCharacter(
   id: string,
   currentHp: number,
   currentMp: number,
-  spells: readonly string[] = []
+  spells: readonly string[] = [],
+  overrides: Partial<Character> = {}
 ): Character {
   return {
     id,
@@ -100,6 +101,15 @@ export function buildCharacter(
     spells,
     equipment: {},
     inventory: [],
+    // SUF-10 defaults
+    templateId: undefined,
+    team: 'A',
+    isPlayer: true,
+    currentAp: 6,
+    currentWp: 4,
+    spellXp: {},
+    position: { x: 0, y: 0 },
+    ...overrides,
   };
 }
 

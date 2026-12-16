@@ -1,0 +1,9 @@
+=== scoped validate (after remediation) ===
+Change 'suf-10-see-monster-groups-map' is valid
+⚠ [WARNING] monster-templates/spec.md: ADDED "Monster template catalog defines base stats and spells": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] monster-templates/spec.md: ADDED "Create monster character from template with deterministic instance id": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] world-and-encounters/spec.md: ADDED "Create overworld state constructs MonsterGroup with enemies from templates": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] world-and-encounters/spec.md: MODIFIED "Mob group respawn behavior": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] world-and-encounters/spec.md: MODIFIED "Query mob groups command": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] world-and-encounters/spec.md: MODIFIED "Engage mob group command - success and errors": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] world-and-encounters/spec.md: MODIFIED "Overworld state advancement": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.

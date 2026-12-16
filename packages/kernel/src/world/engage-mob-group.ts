@@ -7,6 +7,7 @@
 import type { OverworldState } from './events/types';
 import type { Character } from '../character/character';
 import type { MapRegistry } from '../map/tiled';
+import type { MapRules } from '../map/types';
 import type { EngageResultEnvelope } from './events/types';
 import { selectSpawnCandidates } from './select-spawn-candidates';
 import type { OverworldEvent } from './events/types';
@@ -30,70 +31,54 @@ export function engageMobGroup(
   // Error precedence: not-found → unavailable → combat-map → spawns → player
 
   // 1. Check mob-group-not-found
-  const groupIndex = state.mobGroups.findIndex((g) => g.groupId === groupId && g.mapId === mapId);
+  const groupIndex = state.monsterGroups.findIndex((g) => g.id === groupId);
   if (groupIndex === -1) {
-    return {
-      result: { ok: false, error: 'mob-group-not-found' },
-      state,
-      events: [],
-    };
+    return { result: { ok: false, error: 'mob-group-not-found' }, state, events: [] };
   }
 
-  const group = state.mobGroups[groupIndex];
+  const group = state.monsterGroups[groupIndex];
   if (!group) {
-    return {
-      result: { ok: false, error: 'mob-group-not-found' },
-      state,
-      events: [],
-    };
+    return { result: { ok: false, error: 'mob-group-not-found' }, state, events: [] };
   }
 
   // 2. Check mob-group-unavailable
-  if (!group.available) {
-    return {
-      result: { ok: false, error: 'mob-group-unavailable' },
-      state,
-      events: [],
-    };
+  const timer = state.respawnTimers[group.id] ?? 0;
+  if (timer !== 0) {
+    return { result: { ok: false, error: 'mob-group-unavailable' }, state, events: [] };
   }
 
-  // 3. Check combat-map-not-found
-  const combatMap = registry.get(group.anchor.groupId);
+  // 3. Look up the overworld anchor (for respawnTurns) and resolve the combat map
+  // as the first registered map whose mapClass is 'combat'. MobGroupAnchor.groupId
+  // is the group name, never a map id.
+  const overworldMap = registry.get(mapId);
+  const anchor = overworldMap?.mobGroupAnchors.find((a) => a.groupId === groupId);
+
+  const combatMap = registry
+    .list()
+    .map((id) => registry.get(id))
+    .find((m): m is MapRules => m !== undefined && m.mapClass === 'combat');
   if (!combatMap) {
-    return {
-      result: { ok: false, error: 'combat-map-not-found' },
-      state,
-      events: [],
-    };
+    return { result: { ok: false, error: 'combat-map-not-found' }, state, events: [] };
   }
 
-  // 4. Check no-spawn-candidates
-  const spawnCandidates = selectSpawnCandidates(combatMap, group.anchor);
+  // 4. Check no-spawn-candidates (pass enemyCount instead of anchor)
+  const spawnCandidates = selectSpawnCandidates(combatMap, group.enemies.length);
   if (spawnCandidates.length === 0) {
-    return {
-      result: { ok: false, error: 'no-spawn-candidates' },
-      state,
-      events: [],
-    };
+    return { result: { ok: false, error: 'no-spawn-candidates' }, state, events: [] };
   }
 
   // 5. Check player-defeated
   if (playerCharacter.currentHp <= 0) {
-    return {
-      result: { ok: false, error: 'player-defeated' },
-      state,
-      events: [],
-    };
+    return { result: { ok: false, error: 'player-defeated' }, state, events: [] };
   }
 
-  // Success: mark group as unavailable, return combat setup data
-  const newMobGroups = state.mobGroups.map((g, i) =>
-    i === groupIndex ? { ...g, available: false, respawnTimer: g.anchor.respawnTurns } : g
-  );
+  // Success: set respawn timer to anchor.respawnTurns, mark group unavailable
+  const respawnTurns = anchor?.respawnTurns ?? 0;
+  const newRespawnTimers = { ...state.respawnTimers, [group.id]: respawnTurns };
 
   const newState: OverworldState = {
     ...state,
-    mobGroups: Object.freeze(newMobGroups),
+    respawnTimers: Object.freeze(newRespawnTimers),
   };
 
   const playerStartCell = combatMap.teamASpawns[0] ?? { x: 0, y: 0 };

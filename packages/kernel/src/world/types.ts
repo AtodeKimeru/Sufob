@@ -18,3 +18,9 @@ export type MobGroupAnchor = {
   readonly respawnTurns: number;
   readonly direction: 'N' | 'E' | 'S' | 'W';
 };
+
+/**
+ * MonsterGroup is defined by the `overworld-phase` spec; re-exported here for
+ * world/encounters consumers.
+ */
+export type { MonsterGroup } from '../overworld-phase/types';

@@ -84,6 +84,16 @@ describe('listKnownSpells', () => {
   }
 
   it('query does not mutate the character', () => {
+    const baseCharacterFields = {
+      templateId: undefined as string | undefined,
+      team: 'A' as 'A' | 'B',
+      isPlayer: true,
+      currentAp: 6,
+      currentWp: 4,
+      spellXp: {} as Record<string, number>,
+      position: { x: 0, y: 0 },
+    };
+
     const character = {
       id: 'char-001',
       name: 'Test' as CharacterName,
@@ -101,6 +111,7 @@ describe('listKnownSpells', () => {
       spells: ['spell-strike', 'spell-spark'] as const,
       equipment: {} as const,
       inventory: [] as const,
+      ...baseCharacterFields,
     };
 
     const result1 = listKnownSpells(character);

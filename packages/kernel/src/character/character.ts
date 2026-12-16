@@ -31,6 +31,14 @@ export interface Character {
   readonly spells: readonly SpellId[];
   readonly equipment: Readonly<Partial<Record<EquipmentSlot, ItemId>>>;
   readonly inventory: readonly ItemId[];
+  // SUF-10: Monster template instantiation fields
+  readonly templateId: string | undefined;
+  readonly team: 'A' | 'B';
+  readonly isPlayer: boolean;
+  readonly currentAp: number;
+  readonly currentWp: number;
+  readonly spellXp: Readonly<Record<string, number>>;
+  readonly position: { x: number; y: number };
 }
 
 export type CharacterResult = { ok: true; value: Character } | { ok: false; error: string };

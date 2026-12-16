@@ -176,6 +176,16 @@ describe('spawn selection', () => {
 });
 
 describe('engageMonster integration', () => {
+  const baseCharacterFields = {
+    templateId: undefined as string | undefined,
+    team: 'A' as 'A' | 'B',
+    isPlayer: true,
+    currentAp: 6,
+    currentWp: 4,
+    spellXp: {} as Record<string, number>,
+    position: { x: 0, y: 0 },
+  };
+
   const makeCharacter = (overrides: Partial<Character> = {}): Character => ({
     id: 'player',
     name: 'Hero' as Character['name'],
@@ -193,6 +203,7 @@ describe('engageMonster integration', () => {
     spells: ['fireball'],
     equipment: {},
     inventory: [],
+    ...baseCharacterFields,
     ...overrides,
   });
 
@@ -213,6 +224,13 @@ describe('engageMonster integration', () => {
     spells: [],
     equipment: {},
     inventory: [],
+    templateId: 'goblin',
+    team: 'B' as 'A' | 'B',
+    isPlayer: false,
+    currentAp: 6,
+    currentWp: 4,
+    spellXp: {},
+    position: { x: 0, y: 0 },
   });
 
   const makeMonsterGroup = (
@@ -233,6 +251,7 @@ describe('engageMonster integration', () => {
     player,
     currentMapId: mapId,
     monsterGroups: groups,
+    respawnTimers: {},
   });
 
   const makeRegistry = (

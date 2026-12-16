@@ -6,19 +6,15 @@
 
 import type { Cell } from '../grid/cell';
 import type { MapRules } from '../map/types';
-import type { MobGroupAnchor } from './types';
 
 /**
  * Selects spawn candidates for a mob group from the target combat map.
- * Returns the anchor's teamASpawns from the target combat map (looked up via MapRegistry using anchor.groupId as mapId),
- * filtered to free cells (no collision, in bounds), sorted by (y, x) ascending.
- * The number of candidates returned equals the length of anchor.monsterTemplateIds, clamped to available free cells.
- * If the target combat map is not found or has no spawns, returns an empty array.
+ * Returns the combat map's teamASpawns, filtered to free cells (no collision, in bounds),
+ * sorted by (y, x) ascending.
+ * The number of candidates returned equals enemyCount, clamped to available free cells.
+ * If the combat map has no spawns, returns an empty array.
  */
-export function selectSpawnCandidates(
-  combatMap: MapRules,
-  anchor: MobGroupAnchor
-): readonly Cell[] {
+export function selectSpawnCandidates(combatMap: MapRules, enemyCount: number): readonly Cell[] {
   // Get teamASpawns from the combat map
   const spawnCandidates = combatMap.teamASpawns;
   if (spawnCandidates.length === 0) {
@@ -42,7 +38,7 @@ export function selectSpawnCandidates(
   // Sort by (y, x) ascending
   freeCandidates.sort((a, b) => a.y - b.y || a.x - b.x);
 
-  // Clamp to monsterTemplateIds length
-  const count = Math.min(freeCandidates.length, anchor.monsterTemplateIds.length);
+  // Clamp to enemyCount
+  const count = Math.min(freeCandidates.length, enemyCount);
   return Object.freeze(freeCandidates.slice(0, count));
 }

@@ -1,6 +1,16 @@
 import { describe, it } from 'vitest';
 import type { Character, CharacterName } from '../src/index';
 
+const baseCharacterFields = {
+  templateId: undefined as string | undefined,
+  team: 'A' as 'A' | 'B',
+  isPlayer: true,
+  currentAp: 6,
+  currentWp: 4,
+  spellXp: {} as Record<string, number>,
+  position: { x: 0, y: 0 },
+};
+
 describe('Character equipment and inventory shape (character-shape)', () => {
   it('equipment accepts every defined slot and inventory is typed', () => {
     // Valid character literal
@@ -25,6 +35,7 @@ describe('Character equipment and inventory shape (character-shape)', () => {
         accessory: 'item-ring',
       },
       inventory: ['item-staff'],
+      ...baseCharacterFields,
     };
     void char;
   });
@@ -50,6 +61,7 @@ describe('Character equipment and inventory shape (character-shape)', () => {
         helmet: 'item-sword',
       },
       inventory: [],
+      ...baseCharacterFields,
     };
     void char;
   });
@@ -75,6 +87,7 @@ describe('Character equipment and inventory shape (character-shape)', () => {
         weapon: 42,
       },
       inventory: [],
+      ...baseCharacterFields,
     };
     void char;
   });
@@ -97,6 +110,7 @@ describe('Character equipment and inventory shape (character-shape)', () => {
       spells: [],
       equipment: {},
       inventory: ['item-sword'],
+      ...baseCharacterFields,
     };
 
     // @ts-expect-error push does not exist on readonly ItemId[]
