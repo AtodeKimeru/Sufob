@@ -66,7 +66,11 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   // Step 6: Place the player
   const playerPlacement = placeCombatant(board, player.character.id, player.cell);
   if (!playerPlacement.ok) {
-    const error = playerPlacement.error as Exclude<PlacementError, 'unknown-board'>;
+    // combatant-not-at-origin is only from moveCombatant, never from placeCombatant
+    const error = playerPlacement.error as Exclude<
+      PlacementError,
+      'unknown-board' | 'combatant-not-at-origin'
+    >;
     return { ok: false, error };
   }
   const boardAfterPlayer = playerPlacement.value;
@@ -81,7 +85,11 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
   for (const enemy of enemiesSorted) {
     const enemyResult = placeCombatant(currentBoard, enemy.character.id, enemy.cell);
     if (!enemyResult.ok) {
-      const error = enemyResult.error as Exclude<PlacementError, 'unknown-board'>;
+      // combatant-not-at-origin is only from moveCombatant, never from placeCombatant
+      const error = enemyResult.error as Exclude<
+        PlacementError,
+        'unknown-board' | 'combatant-not-at-origin'
+      >;
       return { ok: false, error };
     }
     currentBoard = enemyResult.value;

@@ -1,0 +1,37 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "not-active-combatant-turn error when combatantId is not the active combatant.",
+  "cases": [
+    {
+      "id": "spend-mp-not-active-combatant-turn",
+      "description": "Trying to move enemy-a when player is active → not-active-combatant-turn",
+      "input": {
+        "map": { "width": 5, "height": 5, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 4, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "action": { "op": "start" },
+        "path": [{ "x": 3, "y": 1 }],
+        "combatantId": "enemy-a"
+      },
+      "expected": { "ok": false, "error": "not-active-combatant-turn" }
+    },
+    {
+      "id": "spend-mp-active-combatant-explicit-allowed",
+      "description": "Explicitly passing active combatant's id is allowed",
+      "input": {
+        "map": { "width": 5, "height": 5, "blocked": [] },
+        "player": { "id": "player", "cell": { "x": 1, "y": 1 }, "currentHp": 10, "currentMp": 3 },
+        "enemies": [
+          { "id": "enemy-a", "cell": { "x": 4, "y": 1 }, "currentHp": 8, "currentMp": 1 }
+        ],
+        "action": { "op": "start" },
+        "path": [{ "x": 2, "y": 1 }],
+        "combatantId": "player"
+      },
+      "expected": { "ok": true }
+    }
+  ]
+}

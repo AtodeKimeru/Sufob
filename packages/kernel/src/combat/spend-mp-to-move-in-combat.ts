@@ -43,23 +43,27 @@ function getPathStep(path: readonly Cell[], index: number): Cell {
 
 export function spendMpToMoveInCombat(
   state: CombatState,
-  path: readonly Cell[]
+  path: readonly Cell[],
+  combatantId?: string
 ): SpendMpToMoveInCombatResult {
   // 1. invalid-combat-state
   if (!isValidCombatState(state)) {
     return { ok: false, error: 'invalid-combat-state' };
   }
 
-  // 2. not-active-combatant-turn — with (state, path) signature, we always
-  //    move the active combatant; this error is reserved for future API
-  //    completeness (e.g., overload with combatantId parameter).
-  //    Kept in union per spec, not reachable via current signature.
-
-  // Get the active combatant
+  // 2. not-active-combatant-turn
+  // If combatantId is provided, validate it's the active combatant's turn
+  // If not provided, default to the active combatant (backward compatible)
   const activeId = state.turnOrder[state.activeIndex];
   if (activeId === undefined) {
     return { ok: false, error: 'invalid-combat-state' };
   }
+  const moverId = combatantId ?? activeId;
+  if (moverId !== activeId) {
+    return { ok: false, error: 'not-active-combatant-turn' };
+  }
+
+  // Get the active combatant
   const activeCombatant = state.combatants.find((c) => c.id === activeId);
   if (!activeCombatant) {
     return { ok: false, error: 'invalid-combat-state' };

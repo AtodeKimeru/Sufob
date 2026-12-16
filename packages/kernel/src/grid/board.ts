@@ -31,6 +31,7 @@ export type PlacementError =
   | 'out-of-bounds'
   | 'blocked-cell'
   | 'occupied-cell'
+  | 'combatant-not-at-origin'
   | 'duplicate-combatant-id';
 
 export type CombatBoardResult =
@@ -206,7 +207,7 @@ export function moveCombatant(
   }
   const fromIndex = cellIndex(fromCell, board.bounds);
   if (state.occupants[fromIndex] !== combatantId) {
-    return { ok: false, error: 'occupied-cell' };
+    return { ok: false, error: 'combatant-not-at-origin' };
   }
   if (!cellInBounds(toCell, board.bounds)) {
     return { ok: false, error: 'out-of-bounds' };

@@ -1,0 +1,23 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "SpendMpToMoveInCombatResult tagged union shape validation.",
+  "cases": [
+    {
+      "id": "spend-mp-result-ok",
+      "description": "ok: true contains CombatState value",
+      "input": {},
+      "expected": {
+        "shape": { "ok": true, "value": "CombatState" }
+      }
+    },
+    {
+      "id": "spend-mp-result-error",
+      "description": "ok: false contains SpendMpToMoveInCombatError",
+      "input": {},
+      "expected": {
+        "shape": { "ok": false, "error": "SpendMpToMoveInCombatError" }
+      }
+    }
+  ]
+}

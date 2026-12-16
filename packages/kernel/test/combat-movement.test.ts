@@ -209,6 +209,34 @@ describe('Combat movement — spendMpToMoveInCombat (spec scenarios)', () => {
     });
   });
 
+  describe('Not active combatant turn rejected', () => {
+    it('rejects with not-active-combatant-turn when combatantId is not the active combatant', () => {
+      const state = buildState();
+      // Try to move 'enemy-a' when 'player' is active
+      const result = Harness.runAction(
+        state,
+        { op: 'move', path: [{ x: 3, y: 1 }], combatantId: 'enemy-a' },
+        {}
+      );
+
+      expect(result.ok).toBe(false);
+      if (result.ok) return;
+      expect(result.error).toBe('not-active-combatant-turn');
+    });
+
+    it('allows move when combatantId matches the active combatant (explicit)', () => {
+      const state = buildState();
+      // Explicitly pass the active combatant's id
+      const result = Harness.runAction(
+        state,
+        { op: 'move', path: [{ x: 2, y: 1 }], combatantId: 'player' },
+        {}
+      );
+
+      expect(result.ok).toBe(true);
+    });
+  });
+
   describe('Purity: new combatants array reference, input unchanged', () => {
     it('returns new combatants array; input state combatant MP and position unchanged', () => {
       const state = buildState();
