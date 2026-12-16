@@ -68,6 +68,17 @@ export type SpellCastResult =
   | { readonly ok: true; readonly value: CombatState }
   | { readonly ok: false; readonly error: SpellCastError };
 
+export type SpendMpToMoveInCombatError =
+  | 'invalid-combat-state'
+  | 'not-active-combatant-turn'
+  | 'insufficient-mp'
+  | 'invalid-path'
+  | 'target-occupied';
+
+export type SpendMpToMoveInCombatResult =
+  | { readonly ok: true; readonly value: CombatState }
+  | { readonly ok: false; readonly error: SpendMpToMoveInCombatError };
+
 /**
  * Outcome of a combat, as evaluated by `evaluateCombat`.
  *

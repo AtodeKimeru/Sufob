@@ -44,7 +44,7 @@
         "combatants": [
           { "id": "player", "currentAp": 6, "currentMp": 3 },
           { "id": "enemy-a", "currentAp": 6, "currentMp": 3 },
-          { "id": "enemy-b", "currentAp": 0, "currentMp": 0 }
+          { "id": "enemy-b", "currentAp": 0, "currentMp": 1 }
         ]
       }
     },

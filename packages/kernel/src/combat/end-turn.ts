@@ -84,6 +84,8 @@ export function endTurn(state: CombatState): EndTurnResult {
     return { ok: false, error: 'invalid-combat-state' };
   }
 
+  const outgoingId = state.turnOrder[state.activeIndex];
+
   // Find next living combatant
   const next = findNextLiving(state.turnOrder, state.combatants, state.activeIndex);
 
@@ -92,10 +94,21 @@ export function endTurn(state: CombatState): EndTurnResult {
   }
 
   const { index: newActiveIndex, wrapped } = next;
+  const newActiveId = state.turnOrder[newActiveIndex];
 
-  // Build new combatants array with only the new active combatant refreshed
+  // Build new combatants array:
+  // 1. Sync outgoing active combatant's currentMp back to character sheet.
+  // 2. Refresh the new active combatant to BASE_AP / BASE_MP.
+  // 3. All other combatants unchanged.
   const newCombatants = state.combatants.map((c) => {
-    if (c.id === state.turnOrder[newActiveIndex]) {
+    if (c.id === outgoingId) {
+      // Sync MP back to character sheet before leaving turn
+      return {
+        ...c,
+        character: { ...c.character, currentMp: c.currentMp },
+      };
+    }
+    if (c.id === newActiveId) {
       return refreshCombatant(c);
     }
     return c;

@@ -96,19 +96,21 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
 
   // Build combatants array (player first, then enemies in turn order)
   // Player is always first in the array
+  // Per spec: sync currentMp from character sheet, then override player to BASE_MP (3)
   const playerCombatant: Combatant = {
     id: player.character.id,
     character: player.character,
     currentAp: BASE_AP,
-    currentMp: BASE_MP,
+    currentMp: BASE_MP, // overridden to 3 regardless of sheet
   };
 
   // Build enemy combatants in turn order (skipping player id which is first)
+  // Enemies keep synced MP from character sheet (not overridden to 0)
   const enemyCombatants: Combatant[] = enemiesSorted.map((e) => ({
     id: e.character.id,
     character: e.character,
     currentAp: 0,
-    currentMp: 0,
+    currentMp: e.character.currentMp, // synced from character sheet
   }));
 
   // Create the combatants array in the same order as turnOrder
