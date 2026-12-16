@@ -104,12 +104,12 @@ export function startCombat(input: StartCombatInput): StartCombatResult {
 
   // Build combatants array (player first, then enemies in turn order)
   // Player is always first in the array
-  // Per spec: sync currentMp from character sheet, then override player to BASE_MP (3)
+  // Per spec: currentMp sync from character sheet, then override player to BASE_MP (3)
   const playerCombatant: Combatant = {
     id: player.character.id,
     character: player.character,
     currentAp: BASE_AP,
-    currentMp: BASE_MP, // overridden to 3 regardless of sheet
+    currentMp: BASE_MP, // overridden to 3 per spec: sync from character sheet then override
   };
 
   // Build enemy combatants in turn order (skipping player id which is first)
