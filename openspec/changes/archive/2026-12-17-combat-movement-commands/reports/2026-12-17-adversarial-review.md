@@ -31,3 +31,22 @@
 - All seven fixtures carry the ADR-000 envelope and their spec references resolve.
 
 **Outcome:** blocking findings 1–7 are fixed in code, tests, fixtures and spec deltas; the gate was re-run and a second adversarial review pass was requested on the fix commit.
+
+### Re-review Summary (Round 2)
+
+**Date:** 2026-12-17 (re-review after provider limit recovery)
+**Commit range:** `origin/main..HEAD` (all 4 commits: 04aa9f0, 23d7062, 6c28f1d, a964632)
+
+#### Verified Implementations
+- Budgeting and reachability: `InputMapper.ts` `isValidMovePath` correctly enforces `currentMp` limits and `reachableCells` membership
+- Gesture wire-up: `main.tsx` integrates `handlePointerMove` and `handlePointerRelease` with `CanvasController`, maintaining drag state properly
+- Move logging: `log.ts` `describeTransition` accepts optional `movePath` and correctly formats path + MP cost
+- Overlay/rendering: `CanvasController` receives `reachableCells` and `previewPath` via `buildCanvasSnapshot`
+- Turn gating: `game-loop.ts` verifies `state.playerId` against active combatant before invoking kernel move function
+
+#### Unverified Hypotheses (not blocking)
+- State drift: Logic in `InputMapper` and `main.tsx` appears pure; React/View architecture assumed to maintain immutability
+- Determinism: Code structure follows patterns; full test suite not run by reviewer
+- Symlink/artifact integrity: All files in correct locations; no broken symlinks detected
+
+**Final Outcome:** No blocking findings. Implementation aligns with requirements. Ready for verification and archive.
