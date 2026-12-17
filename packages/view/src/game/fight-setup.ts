@@ -33,8 +33,7 @@ export type FightSetupResult =
 function arenaMapRules(): MapRules {
   const cellCount = ARENA_WIDTH * ARENA_HEIGHT;
   const collision = new Uint8Array(cellCount);
-  collision[2 * ARENA_WIDTH + 2] = 1;
-  collision[4 * ARENA_WIDTH + 3] = 1;
+  collision[2 * ARENA_WIDTH + 2] = 1; // Pillar at (2,2)
 
   return {
     mapId: 'arena-test-01',

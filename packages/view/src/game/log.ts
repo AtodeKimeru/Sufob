@@ -11,7 +11,7 @@
 
 import type { CombatState } from '@sufob/kernel';
 
-export type LogKind = 'cast' | 'turn' | 'damage' | 'error' | 'outcome' | 'info';
+export type LogKind = 'cast' | 'move' | 'turn' | 'damage' | 'error' | 'outcome' | 'info';
 
 export type LogEntry = {
   readonly seq: number;
@@ -41,6 +41,7 @@ function nameOf(state: CombatState, id: string | undefined): string {
  *
  * Kind precedence, derived only from observable facts:
  * - any combatant's AP decreased → `'cast'` (somebody paid for a spell),
+ * - else any combatant's MP decreased → `'move'` (somebody moved),
  * - else any combatant's HP changed → `'damage'`,
  * - else the active combatant or the round changed → `'turn'`,
  * - else `'info'`.
@@ -53,6 +54,7 @@ export function describeTransition(
   const facts: string[] = [];
   let hpChanged = false;
   let apSpent = false;
+  let mpSpent = false;
 
   for (const afterCombatant of after.combatants) {
     const beforeCombatant = before.combatants.find(
@@ -84,6 +86,14 @@ export function describeTransition(
         `${afterCombatant.character.name} AP ${beforeCombatant.currentAp} → ${afterCombatant.currentAp}`
       );
     }
+    if (beforeCombatant.currentMp !== afterCombatant.currentMp) {
+      if (afterCombatant.currentMp < beforeCombatant.currentMp) {
+        mpSpent = true;
+      }
+      facts.push(
+        `${afterCombatant.character.name} MP ${beforeCombatant.currentMp} → ${afterCombatant.currentMp}`
+      );
+    }
   }
 
   const activeBefore = before.turnOrder[before.activeIndex];
@@ -101,6 +111,8 @@ export function describeTransition(
   let kind: LogKind = 'info';
   if (apSpent) {
     kind = 'cast';
+  } else if (mpSpent) {
+    kind = 'move';
   } else if (hpChanged) {
     kind = 'damage';
   } else if (activeChanged || roundChanged) {

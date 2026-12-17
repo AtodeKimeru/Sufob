@@ -37,7 +37,13 @@ export type { MovementRangeResult, MoveResult, ReachableCell } from './movement/
 export type { Exit, MapClass, MapRules } from './map/types';
 // Map parser and registry (SUF-48 / ADR-002 F4)
 export { parseTiledMap, createMapRegistry } from './map';
-export { combatantAt, combatantsOnBoard, createCombatBoard, placeCombatant } from './grid/board';
+export {
+  combatantAt,
+  combatantsOnBoard,
+  createCombatBoard,
+  placeCombatant,
+  isCellBlocked,
+} from './grid/board';
 export type {
   BoardCreationError,
   CombatantOnBoard,
@@ -55,6 +61,7 @@ export {
   castSpell,
   evaluateCombat,
   runEnemyTurn,
+  spendMpToMoveInCombat,
 } from './combat';
 export { BASE_AP, BASE_MP } from './combat';
 export type {
@@ -74,6 +81,7 @@ export type {
   CombatEvent,
   EnemyTurnError,
   EnemyTurnResult,
+  SpendMpToMoveInCombatResult,
 } from './combat';
 
 // Monsters (SUF-10)

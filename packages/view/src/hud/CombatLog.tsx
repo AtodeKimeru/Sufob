@@ -23,6 +23,7 @@ const panelStyle: CSSProperties = {
 
 const KIND_COLOR: Readonly<Record<LogKind, string>> = {
   cast: '#8fc7ff',
+  move: '#8fffa0',
   turn: '#c8b46a',
   damage: '#ff9b8f',
   error: '#ff7b7b',

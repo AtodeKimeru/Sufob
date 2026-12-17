@@ -7,8 +7,8 @@
  * mapper, one canvas render and one React render per dispatch.
  */
 
-import { combatantAt } from '@sufob/kernel';
-import type { CombatState } from '@sufob/kernel';
+import { combatantAt, combatantsOnBoard, getActiveCombatant } from '@sufob/kernel';
+import type { Cell, CombatState } from '@sufob/kernel';
 import { createRoot } from 'react-dom/client';
 import { CanvasController } from './canvas/CanvasController';
 import { buildCanvasSnapshot } from './canvas/snapshot';
@@ -43,11 +43,12 @@ let status: HudStatus = { kind: 'starting' };
 let state: CombatState | null = null;
 let log: readonly LogEntry[] = [];
 let selectedSpellId: string | null = null;
+let previewTarget: Cell | null = null;
 let projection: Projection | null = null;
 let controller: CanvasController | null = null;
 
 function renderHud(): void {
-  const view = state === null ? null : buildHudViewModel(state, selectedSpellId);
+  const view = state === null ? null : buildHudViewModel(state, selectedSpellId, previewTarget);
 
   hudRoot.render(
     <HudRoot
@@ -62,13 +63,26 @@ function renderHud(): void {
 }
 
 function canIssueCommands(current: CombatState): boolean {
-  return buildHudViewModel(current, selectedSpellId).canIssueCommands;
+  return buildHudViewModel(current, selectedSpellId, previewTarget).canIssueCommands;
 }
 
 function inputContext(current: CombatState): InputContext | null {
   const activeProjection = projection;
   if (activeProjection === null) {
     return null;
+  }
+
+  const viewModel = buildHudViewModel(current, selectedSpellId, previewTarget);
+
+  // Get the active combatant's cell
+  const activeResult = getActiveCombatant(current);
+  let activeCell: Cell = { x: 0, y: 0 };
+  if (activeResult.ok) {
+    const activeCombatant = activeResult.value;
+    const onBoard = combatantsOnBoard(current.board).find((c) => c.id === activeCombatant.id);
+    if (onBoard !== undefined) {
+      activeCell = onBoard.cell;
+    }
   }
 
   return {
@@ -86,6 +100,12 @@ function inputContext(current: CombatState): InputContext | null {
         living: occupant !== undefined && occupant.character.currentHp > 0,
       };
     },
+    // Movement fields (computed by view model)
+    reachableCells: new Set(viewModel.reachableCells.map((c) => `${c.x},${c.y}`)),
+    activeCell,
+    movementMode: previewTarget !== null ? 'preview' : 'idle',
+    previewTarget,
+    previewPath: viewModel.previewPath,
   };
 }
 
@@ -109,8 +129,14 @@ function dispatch(command: CombatCommand): void {
   const result = applyCommand({ state: current, log, command });
   state = result.state;
   log = result.log;
+  // Clear preview after any command execution
+  previewTarget = null;
 
-  canvas.render(buildCanvasSnapshot(result.state));
+  // Recompute view model for new state to get reachable/preview
+  const viewModel = buildHudViewModel(result.state, selectedSpellId, previewTarget);
+  canvas.render(
+    buildCanvasSnapshot(result.state, [...viewModel.reachableCells], [...viewModel.previewPath])
+  );
   renderHud();
 }
 
@@ -133,10 +159,51 @@ function handlePick(point: { readonly x: number; readonly y: number }): void {
   }
 
   const mapping = mapPointer(point.x, point.y, ctx);
-  if (mapping === null || mapping.command === null) {
+  if (mapping === null) {
+    return;
+  }
+
+  const cell = mapping.cell;
+
+  if (mapping.command === null) {
+    // Handle preview updates
+    if (ctx.movementMode === 'idle' && isReachable(cell, ctx.reachableCells)) {
+      // Enter preview mode
+      previewTarget = cell;
+      renderHud();
+      updateCanvasPreview();
+    } else if (
+      ctx.movementMode === 'preview' &&
+      ctx.previewTarget !== null &&
+      !cellsEqual(cell, ctx.previewTarget)
+    ) {
+      // Cancel or new preview
+      previewTarget = cell;
+      renderHud();
+      updateCanvasPreview();
+    } else if (
+      ctx.movementMode === 'preview' &&
+      ctx.previewTarget !== null &&
+      cellsEqual(cell, ctx.previewTarget)
+    ) {
+      // Confirmed - move command was dispatched, preview cleared by dispatch
+      previewTarget = null;
+    }
     return;
   }
   dispatch(mapping.command);
+}
+
+function updateCanvasPreview(): void {
+  const current = state;
+  const canvas = controller;
+  if (current === null || canvas === null) {
+    return;
+  }
+  const viewModel = buildHudViewModel(current, selectedSpellId, previewTarget);
+  canvas.render(
+    buildCanvasSnapshot(current, [...viewModel.reachableCells], [...viewModel.previewPath])
+  );
 }
 
 function handleKeyDown(event: KeyboardEvent): void {
@@ -156,6 +223,14 @@ function handleKeyDown(event: KeyboardEvent): void {
   // Space scrolls the page by default; only suppress it when it maps to a command.
   event.preventDefault();
   dispatch(command);
+}
+
+function cellsEqual(a: Cell, b: Cell): boolean {
+  return a.x === b.x && a.y === b.y;
+}
+
+function isReachable(cell: Cell, reachableCells: Set<string>): boolean {
+  return reachableCells.has(`${cell.x},${cell.y}`);
 }
 
 function describeError(error: unknown): string {
@@ -201,7 +276,7 @@ async function boot(): Promise<void> {
   controller = canvasController;
   status = { kind: 'ready' };
 
-  canvasController.render(buildCanvasSnapshot(initialState));
+  canvasController.render(buildCanvasSnapshot(initialState, [], []));
   renderHud();
 
   window.addEventListener('keydown', handleKeyDown);
