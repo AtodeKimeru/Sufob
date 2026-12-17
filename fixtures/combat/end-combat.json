@@ -1,0 +1,189 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-termination-endcombat",
+  "cases": [
+    {
+      "id": "player-win-mp-synced-xp-awarded",
+      "description": "On player win, MP synced from combatants into characters, XP awarded, CombatEnded event returned",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 3,
+          "currentAp": 6
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 0,
+            "currentMp": 1,
+            "currentAp": 6
+          }
+        ]
+      },
+      "action": { "op": "endCombat", "outcome": "player-win", "xp": 50 },
+      "expected": {
+        "ok": true,
+        "outcome": "player-win",
+        "playerCharacter": { "id": "player", "characterCurrentMp": 3, "experience": 50 },
+        "combatants": [
+          { "id": "player", "currentMp": 3, "characterCurrentMp": 3 },
+          { "id": "enemy-a", "currentMp": 1, "characterCurrentMp": 1 }
+        ],
+        "event": { "type": "combat-end", "outcome": "player-win" }
+      }
+    },
+    {
+      "id": "player-loss-mp-synced-no-xp",
+      "description": "On player loss, MP synced from combatants into characters, no XP awarded, CombatEnded event returned",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 3,
+          "currentAp": 6
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "currentAp": 6
+          }
+        ]
+      },
+      "prelude": [{ "op": "override", "id": "player", "currentHp": 0 }],
+      "action": { "op": "endCombat", "outcome": "player-loss", "xp": 100 },
+      "expected": {
+        "ok": true,
+        "outcome": "player-loss",
+        "playerCharacter": { "id": "player", "characterCurrentMp": 3, "experience": 0 },
+        "combatants": [
+          { "id": "player", "currentMp": 3, "characterCurrentMp": 3 },
+          { "id": "enemy-a", "currentMp": 1, "characterCurrentMp": 1 }
+        ],
+        "event": { "type": "combat-end", "outcome": "player-loss" }
+      }
+    },
+    {
+      "id": "ongoing-outcome-rejected",
+      "description": "An ongoing outcome returns invalid-outcome error",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 3,
+          "currentAp": 6
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 8,
+            "currentMp": 1,
+            "currentAp": 6
+          }
+        ]
+      },
+      "action": { "op": "endCombat", "outcome": "ongoing", "xp": 100 },
+      "expected": {
+        "ok": false,
+        "error": "invalid-outcome"
+      }
+    },
+    {
+      "id": "xp-rejection-propagates-no-throw",
+      "description": "Invalid XP amount propagates awardXp error without throwing",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 3,
+          "currentAp": 6
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 0,
+            "currentMp": 1,
+            "currentAp": 6
+          }
+        ]
+      },
+      "action": { "op": "endCombat", "outcome": "player-win", "xp": -50 },
+      "expected": {
+        "ok": false,
+        "error": "XP amount must be positive"
+      }
+    },
+    {
+      "id": "input-state-not-mutated",
+      "description": "Input state is never mutated by endCombat",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 3,
+          "currentAp": 6
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 0,
+            "currentMp": 1,
+            "currentAp": 6
+          }
+        ]
+      },
+      "action": { "op": "endCombat", "outcome": "player-win", "xp": 50 },
+      "expected": {
+        "ok": true,
+        "outcome": "player-win"
+      },
+      "immutable": true
+    },
+    {
+      "id": "fresh-immutable-result",
+      "description": "Result contains fresh arrays and objects not === to input",
+      "input": {
+        "map": { "width": 3, "height": 3, "blocked": [] },
+        "player": {
+          "id": "player",
+          "cell": { "x": 0, "y": 0 },
+          "currentHp": 10,
+          "currentMp": 3,
+          "currentAp": 6
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "cell": { "x": 1, "y": 0 },
+            "currentHp": 0,
+            "currentMp": 1,
+            "currentAp": 6
+          }
+        ]
+      },
+      "action": { "op": "endCombat", "outcome": "player-win", "xp": 50 },
+      "expected": {
+        "ok": true,
+        "outcome": "player-win"
+      },
+      "fresh": true
+    }
+  ]
+}

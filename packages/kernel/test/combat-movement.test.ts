@@ -336,3 +336,126 @@ describe('Combat movement — spendMpToMoveInCombat (spec scenarios)', () => {
     });
   });
 });
+
+describe('Integration: startCombat → spendMpToMoveInCombat → endCombat loop', () => {
+  function buildState(
+    overrides: Partial<
+      Harness.FixtureMap & {
+        player: Record<string, unknown>;
+        enemies: Record<string, unknown>[];
+      } & { map?: Harness.FixtureMap }
+    > = {}
+  ) {
+    const input = {
+      map: { width: 5, height: 5, blocked: [] },
+      player: { id: 'player', cell: { x: 1, y: 1 }, currentHp: 10, currentMp: 3 },
+      enemies: [{ id: 'enemy-a', cell: { x: 4, y: 1 }, currentHp: 8, currentMp: 1 }],
+      ...overrides,
+    };
+    const result = Harness.runAction(null, { op: 'start' }, input);
+    if (!result.ok) throw new Error(`startCombat failed: ${result.error}`);
+    return result.value;
+  }
+
+  describe('player-win: MP synced, XP awarded', () => {
+    it('completes full loop and awards XP', () => {
+      let state = buildState({
+        player: { id: 'player', cell: { x: 1, y: 1 }, currentHp: 10, currentMp: 3 },
+        enemies: [{ id: 'enemy-a', cell: { x: 4, y: 1 }, currentHp: 8, currentMp: 1 }],
+      });
+
+      // Player moves (spends 1 MP)
+      const moveResult = Harness.runAction(
+        state,
+        {
+          op: 'move',
+          path: [{ x: 2, y: 1 }],
+        },
+        {}
+      );
+      expect(moveResult.ok).toBe(true);
+      if (!moveResult.ok) return;
+      state = moveResult.value;
+
+      // Enemy defeated - override HP to 0 to simulate victory
+      state = Harness.applyPrelude(state, [{ op: 'override', id: 'enemy-a', currentHp: 0 }]);
+
+      // End combat with player-win
+      const endResult = Harness.runAction(
+        state,
+        { op: 'endCombat', outcome: 'player-win', xp: 50 },
+        {}
+      );
+      expect(endResult.ok).toBe(true);
+      if (!endResult.ok) return;
+
+      // Verify MP synced back to character sheets
+      expect(endResult.value.playerCharacter.currentMp).toBe(2); // player had 2 MP remaining
+      expect(
+        endResult.value.combatants.find((c: { readonly id: string }) => c.id === 'player')!
+          .character.currentMp
+      ).toBe(2);
+      expect(
+        endResult.value.combatants.find((c: { readonly id: string }) => c.id === 'enemy-a')!
+          .character.currentMp
+      ).toBe(1);
+
+      // Verify XP awarded
+      expect(endResult.value.playerCharacter.experience).toBe(50);
+
+      // Verify event
+      expect(endResult.value.event).toEqual({ type: 'combat-end', outcome: 'player-win' });
+    });
+  });
+
+  describe('player-loss: MP synced, no XP', () => {
+    it('completes full loop without XP award', () => {
+      let state = buildState({
+        player: { id: 'player', cell: { x: 1, y: 1 }, currentHp: 10, currentMp: 3 },
+        enemies: [{ id: 'enemy-a', cell: { x: 4, y: 1 }, currentHp: 8, currentMp: 1 }],
+      });
+
+      // Player moves (spends 1 MP)
+      const moveResult = Harness.runAction(
+        state,
+        {
+          op: 'move',
+          path: [{ x: 2, y: 1 }],
+        },
+        {}
+      );
+      expect(moveResult.ok).toBe(true);
+      if (!moveResult.ok) return;
+      state = moveResult.value;
+
+      // Player defeated - override HP to 0
+      state = Harness.applyPrelude(state, [{ op: 'override', id: 'player', currentHp: 0 }]);
+
+      // End combat with player-loss
+      const endResult = Harness.runAction(
+        state,
+        { op: 'endCombat', outcome: 'player-loss', xp: 50 },
+        {}
+      );
+      expect(endResult.ok).toBe(true);
+      if (!endResult.ok) return;
+
+      // Verify MP synced back to character sheets
+      expect(endResult.value.playerCharacter.currentMp).toBe(2);
+      expect(
+        endResult.value.combatants.find((c: { readonly id: string }) => c.id === 'player')!
+          .character.currentMp
+      ).toBe(2);
+      expect(
+        endResult.value.combatants.find((c: { readonly id: string }) => c.id === 'enemy-a')!
+          .character.currentMp
+      ).toBe(1);
+
+      // Verify NO XP awarded (experience stays at 0)
+      expect(endResult.value.playerCharacter.experience).toBe(0);
+
+      // Verify event
+      expect(endResult.value.event).toEqual({ type: 'combat-end', outcome: 'player-loss' });
+    });
+  });
+});

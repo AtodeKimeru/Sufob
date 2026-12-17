@@ -37,7 +37,8 @@ export type FixtureAction =
   | { op: 'castSpell'; spellId: string; targetId?: string }
   | { op: 'evaluate' }
   | { op: 'enemyTurn' }
-  | { op: 'move'; path: Cell[]; combatantId?: string };
+  | { op: 'move'; path: Cell[]; combatantId?: string }
+  | { op: 'endCombat'; outcome: 'player-win' | 'player-loss' | 'ongoing'; xp: number };
 
 export type CombatantProjection = {
   id: string;
@@ -391,6 +392,8 @@ export function runAction(
       return Combat.runEnemyTurn(state);
     case 'move':
       return Combat.spendMpToMoveInCombat(state, action.path, action.combatantId);
+    case 'endCombat':
+      return Combat.endCombat({ state, outcome: action.outcome, xp: action.xp });
     default:
       throw new Error('Unknown action op');
   }
