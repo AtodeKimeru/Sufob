@@ -55,6 +55,8 @@ describe('applyCommand move', () => {
     expect(result.log[0]).toMatchObject({ kind: 'move' });
     expect(result.log[0]?.text).toContain('Player moves');
     expect(result.log[0]?.text).toContain('MP 3 → 1');
+    expect(result.log[0]?.text).toContain('path (1,1)→(1,0)');
+    expect(result.log[0]?.text).toContain('cost 2 MP');
     expect(state).toEqual(before);
   });
 

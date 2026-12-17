@@ -64,6 +64,7 @@ describe('InputMapper movement - two-click mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'idle',
       previewTarget: null,
       previewPath: [],
@@ -103,6 +104,7 @@ describe('InputMapper movement - two-click mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'preview',
       previewTarget,
       previewPath,
@@ -150,6 +152,7 @@ describe('InputMapper movement - two-click mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'preview',
       previewTarget,
       previewPath,
@@ -159,6 +162,84 @@ describe('InputMapper movement - two-click mode', () => {
 
     expect(mapping).not.toBeNull();
     expect(mapping!.cell).toEqual(otherTarget);
+    expect(mapping!.command).toBeNull();
+  });
+
+  it('second click on target with an empty previewPath → command null', () => {
+    const activeCell = PLAYER_CELL;
+    const rules = makeGridRules(activeCell);
+    const reachableResult = reachable(activeCell, 3, {
+      bounds: rules,
+      collision,
+      occupancy: new Map([[ENEMY_CELL.y * 6 + ENEMY_CELL.x, true]]),
+    });
+    const reachableCells = new Set(reachableResult.value!.cells.map((c) => `${c.x},${c.y}`));
+
+    const previewTarget: Cell = { x: 1, y: 3 };
+    expect(reachableCells.has('1,3')).toBe(true);
+
+    const point = centreOf(previewTarget);
+
+    const ctx: InputContext = {
+      projection,
+      playerId: 'player-1',
+      selectedSpellId: null,
+      occupantAt,
+      reachableCells,
+      activeCell,
+      currentMp: 3,
+      movementMode: 'preview',
+      previewTarget,
+      previewPath: [],
+    };
+
+    const mapping = mapPointer(point.x, point.y, ctx);
+
+    expect(mapping).not.toBeNull();
+    expect(mapping!.cell).toEqual(previewTarget);
+    expect(mapping!.command).toBeNull();
+  });
+
+  it('second click on an unreachable previewTarget → command null', () => {
+    const activeCell = PLAYER_CELL;
+    const rules = makeGridRules(activeCell);
+    const reachableResult = reachable(activeCell, 3, {
+      bounds: rules,
+      collision,
+      occupancy: new Map([[ENEMY_CELL.y * 6 + ENEMY_CELL.x, true]]),
+    });
+    const reachableCells = new Set(reachableResult.value!.cells.map((c) => `${c.x},${c.y}`));
+
+    const previewTarget: Cell = { x: 4, y: 0 };
+    expect(reachableCells.has('4,0')).toBe(false);
+    // Contiguous path ending at the unreachable target (length 5 > currentMp too).
+    const previewPath: Cell[] = [
+      { x: 1, y: 1 },
+      { x: 2, y: 1 },
+      { x: 3, y: 1 },
+      { x: 4, y: 1 },
+      { x: 4, y: 0 },
+    ];
+
+    const point = centreOf(previewTarget);
+
+    const ctx: InputContext = {
+      projection,
+      playerId: 'player-1',
+      selectedSpellId: null,
+      occupantAt,
+      reachableCells,
+      activeCell,
+      currentMp: 3,
+      movementMode: 'preview',
+      previewTarget,
+      previewPath,
+    };
+
+    const mapping = mapPointer(point.x, point.y, ctx);
+
+    expect(mapping).not.toBeNull();
+    expect(mapping!.cell).toEqual(previewTarget);
     expect(mapping!.command).toBeNull();
   });
 });
@@ -195,6 +276,7 @@ describe('InputMapper movement - click-drag mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'dragging',
       previewTarget: null,
       previewPath: draggedPath, // The dragged path is passed as previewPath
@@ -238,6 +320,7 @@ describe('InputMapper movement - click-drag mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'dragging',
       previewTarget: null,
       previewPath: invalidDraggedPath,
@@ -247,6 +330,49 @@ describe('InputMapper movement - click-drag mode', () => {
 
     expect(mapping).not.toBeNull();
     expect(mapping!.cell).toEqual(invalidDraggedPath[invalidDraggedPath.length - 1]);
+    expect(mapping!.command).toBeNull();
+  });
+
+  it('release with a contiguous reachable path longer than currentMp → command null', () => {
+    const activeCell = PLAYER_CELL;
+    const rules = makeGridRules(activeCell);
+    const reachableResult = reachable(activeCell, 3, {
+      bounds: rules,
+      collision,
+      occupancy: new Map([[ENEMY_CELL.y * 6 + ENEMY_CELL.x, true]]),
+    });
+    const reachableCells = new Set(reachableResult.value!.cells.map((c) => `${c.x},${c.y}`));
+
+    // Contiguous from (1,2), every cell reachable, but length 4 > currentMp 3.
+    const draggedPath: Cell[] = [
+      { x: 1, y: 3 },
+      { x: 0, y: 3 },
+      { x: 0, y: 4 },
+      { x: 1, y: 4 },
+    ];
+    for (const cell of draggedPath) {
+      expect(reachableCells.has(`${cell.x},${cell.y}`)).toBe(true);
+    }
+
+    const point = centreOf(draggedPath[draggedPath.length - 1]!);
+
+    const ctx: InputContext = {
+      projection,
+      playerId: 'player-1',
+      selectedSpellId: null,
+      occupantAt,
+      reachableCells,
+      activeCell,
+      currentMp: 3,
+      movementMode: 'dragging',
+      previewTarget: null,
+      previewPath: draggedPath,
+    };
+
+    const mapping = mapPointer(point.x, point.y, ctx);
+
+    expect(mapping).not.toBeNull();
+    expect(mapping!.cell).toEqual(draggedPath[draggedPath.length - 1]);
     expect(mapping!.command).toBeNull();
   });
 
@@ -272,6 +398,7 @@ describe('InputMapper movement - click-drag mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'dragging',
       previewTarget: null,
       previewPath: invalidDraggedPath,
@@ -303,6 +430,7 @@ describe('InputMapper movement - click-drag mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'dragging',
       previewTarget: null,
       previewPath: [],
@@ -338,6 +466,7 @@ describe('InputMapper movement - click-drag mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'dragging',
       previewTarget: null,
       previewPath: draggedPath,
@@ -381,6 +510,7 @@ describe('InputMapper movement - click-drag mode', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'dragging',
       previewTarget: null,
       previewPath: draggedPath,
@@ -418,6 +548,7 @@ describe('InputMapper movement - edge cases', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'idle',
       previewTarget: null,
       previewPath: [],
@@ -449,6 +580,7 @@ describe('InputMapper movement - edge cases', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'idle',
       previewTarget: null,
       previewPath: [],
@@ -480,6 +612,7 @@ describe('InputMapper movement - edge cases', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'idle',
       previewTarget: null,
       previewPath: [],
@@ -521,6 +654,7 @@ describe('InputMapper movement - edge cases', () => {
       occupantAt,
       reachableCells,
       activeCell,
+      currentMp: 3,
       movementMode: 'idle',
       previewTarget: null,
       previewPath: [],

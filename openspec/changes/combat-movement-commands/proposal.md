@@ -9,7 +9,7 @@ The player needs to move their character during combat using Movement Points (MP
 - **Modified Capability**: `combat-view` — add movement command support:
   - New `move` command type in the kernel command union (referencing the existing `spendMpToMoveInCombat` function)
   - Input mapper: click-drag or click-click to define a path, showing reachable cells and path preview
-  - HUD: display current MP, highlight reachable cells, show path cost
+  - HUD view model: expose current MP, reachable cells and the preview path cost
   - Game loop: apply `move` command through `spendMpToMoveInCombat`, update state, re-render
 - **Modified Capability**: `kernel-contract` — no new requirements; the `spendMpToMoveInCombat` function already exists with full validation. The delta spec will document the command binding so the call site is traceable.
 
@@ -26,7 +26,7 @@ The player needs to move their character during combat using Movement Points (MP
 
 ## Impact
 
-- **Code**: `packages/view/src/combat/` — input mapper, command types, HUD view model, reachable-set preview rendering, game-loop command dispatch.
+- **Code**: `packages/view/src/` — `input/` (commands, mapper), `hud/` (view model, log), `canvas/` (snapshot, controller), `game/` (game loop, log) and `main.tsx` wiring.
 - **APIs**: `CombatCommand` union gains `move` variant; `HUDViewModel` gains `currentMp`, `maxMp`, `reachableCells`, `previewPath`.
 - **Dependencies**: Uses existing `kernel-contract` (`spendMpToMoveInCombat`), `grid` (`reachable`, `astar`, `Cell`), `combat-view` (existing rendering and loop).
 - **Systems**: Combat view (input, HUD, loop), kernel (existing movement function).

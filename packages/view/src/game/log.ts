@@ -9,7 +9,7 @@
  * Pure: no clock, no randomness, no I/O, no mutation.
  */
 
-import type { CombatState } from '@sufob/kernel';
+import type { Cell, CombatState } from '@sufob/kernel';
 
 export type LogKind = 'cast' | 'move' | 'turn' | 'damage' | 'error' | 'outcome' | 'info';
 
@@ -45,11 +45,15 @@ function nameOf(state: CombatState, id: string | undefined): string {
  * - else any combatant's HP changed → `'damage'`,
  * - else the active combatant or the round changed → `'turn'`,
  * - else `'info'`.
+ *
+ * When `movePath` is provided (a successful `move`), the line also records the
+ * traversed path and its MP cost, e.g. `path (1,1)→(1,0) · cost 2 MP`.
  */
 export function describeTransition(
   before: CombatState,
   after: CombatState,
-  label: string
+  label: string,
+  movePath?: readonly Cell[]
 ): { readonly kind: LogKind; readonly text: string } {
   const facts: string[] = [];
   let hpChanged = false;
@@ -94,6 +98,12 @@ export function describeTransition(
         `${afterCombatant.character.name} MP ${beforeCombatant.currentMp} → ${afterCombatant.currentMp}`
       );
     }
+  }
+
+  if (movePath !== undefined && movePath.length > 0) {
+    const pathText = movePath.map((cell) => `(${cell.x},${cell.y})`).join('→');
+    facts.push(`path ${pathText}`);
+    facts.push(`cost ${movePath.length} MP`);
   }
 
   const activeBefore = before.turnOrder[before.activeIndex];

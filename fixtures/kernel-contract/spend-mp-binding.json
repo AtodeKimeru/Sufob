@@ -1,7 +1,7 @@
 {
   "fixtureVersion": 1,
   "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
-  "description": "View binding: the game loop applies a move command by calling spendMpToMoveInCombat(state, path). Success deducts the path length from Combatant.currentMp (never Character.currentMp), moves the active combatant to the last path cell, and appends one move log entry derived from the observable transition. A non-contiguous path returns invalid-path and an over-budget path returns insufficient-mp, both leaving the state unchanged.",
+  "description": "View binding: the game loop applies a move command by calling spendMpToMoveInCombat(state, path). Success deducts the path length from Combatant.currentMp (never Character.currentMp), moves the active combatant to the last path cell, and appends one move log entry derived from the observable transition, including the traversed path and MP cost. A non-contiguous path returns invalid-path and an over-budget path returns insufficient-mp, both leaving the state unchanged.",
   "cases": [
     {
       "id": "view-move-command-spends-mp-updates-position-logs-move",
@@ -56,7 +56,7 @@
         },
         "characterCurrentMp": 3,
         "logKind": "move",
-        "logText": "Player moves: Player MP 3 → 1"
+        "logText": "Player moves: Player MP 3 → 1 · path (3,1)→(4,1) · cost 2 MP"
       }
     },
     {

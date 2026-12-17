@@ -27,7 +27,7 @@ export type FightSetupResult =
   | { readonly ok: false; readonly error: string };
 
 /**
- * 6x6 combat map with two pillar cells so the wall tile colour is visible.
+ * 6x6 combat map with a single pillar at (2,2) so the wall tile colour is visible.
  * `blocksLoS` and `exits` are unused in this slice but part of `MapRules`.
  */
 function arenaMapRules(): MapRules {

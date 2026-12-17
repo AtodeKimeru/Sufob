@@ -93,7 +93,12 @@ export function applyCommand(input: LoopInput): LoopResult {
   }
 
   let state = commandResult.state;
-  const commandLine = describeTransition(before, state, labelFor(before, input.command));
+  const commandLine = describeTransition(
+    before,
+    state,
+    labelFor(before, input.command),
+    input.command.kind === 'move' ? input.command.path : undefined
+  );
   log = appendEntry(log, commandLine.kind, commandLine.text);
 
   // Enemy phase: bounded by a safe multiple of combatants.

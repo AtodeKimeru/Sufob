@@ -145,6 +145,43 @@ describe('buildHudViewModel movement fields', () => {
     expect(view.previewMpCost).toBe(0);
   });
 
+  it('returns an empty preview path and zero cost for a target beyond currentMp', () => {
+    // (4,4) is Manhattan distance 5 from (2,1), beyond currentMp 3.
+    const view = buildHudViewModel(movementState(), null, { x: 4, y: 4 });
+
+    expect(view.previewPath).toEqual([]);
+    expect(view.previewMpCost).toBe(0);
+  });
+
+  it('treats a defeated combatant as blocking occupancy for reachable cells and preview paths', () => {
+    const state = movementState();
+    const defeated: CombatState = {
+      ...state,
+      combatants: state.combatants.map((combatant) =>
+        combatant.id === 'enemy-a'
+          ? {
+              ...combatant,
+              character: { ...combatant.character, currentHp: 0 },
+            }
+          : combatant
+      ),
+    };
+
+    // Target (0,2): if (1,2) were passable the shortest path would use it
+    // ((1,2),(0,2)); with the defeated occupant blocking, the path detours.
+    const view = buildHudViewModel(defeated, null, { x: 0, y: 2 });
+
+    const reachableKeys = new Set(view.reachableCells.map((cell) => `${cell.x},${cell.y}`));
+    expect(reachableKeys.has('1,2')).toBe(false);
+    expect(view.previewPath).toEqual([
+      { x: 1, y: 1 },
+      { x: 0, y: 1 },
+      { x: 0, y: 2 },
+    ]);
+    expect(view.previewMpCost).toBe(3);
+    expect(view.previewPath).not.toContainEqual({ x: 1, y: 2 });
+  });
+
   it('does not mutate the input state and returns deeply equal models', () => {
     const state = movementState();
     const before = structuredClone(state);

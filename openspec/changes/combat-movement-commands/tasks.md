@@ -21,7 +21,7 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 - [x] **Task 1.2**: Create fixture for reachable-set computation under `fixtures/combat-view/reachable-set.json`
   - Cite `openspec/specs/combat-view/spec.md#hud-view-model-is-derived-solely-from-kernel-state`
   - Input: board 5x5, collision at (2,2), occupancy at (1,2) and (3,2), active at (2,1), currentMp=3
-  - Expected: reachable cells with Manhattan distance ≤ 3 from (2,1), excluding blocked/occupied cells and excluding the active combatant's own cell
+  - Expected: reachable cells with Manhattan distance ≤ 3 from (2,1), excluding blocked/occupied cells; the active combatant's own cell is included at cost 0 (kernel `reachable` semantics) and all other board occupants, living or defeated, are excluded from movement
 
 - [x] **Task 1.3**: Create fixture for path preview under `fixtures/combat-view/path-preview.json`
   - Cite `openspec/specs/combat-view/spec.md#hud-view-model-is-derived-solely-from-kernel-state`
@@ -50,10 +50,10 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 - [x] **Task 2.1**: Write failing tests for the `move` command shape in `packages/view/test/`
   - Run and record failing output in `reports/2026-12-17-failing-tests.md`
 
-- [x] **Task 2.2**: Write failing tests for reachable-set computation in `packages/view/test/view-model.test.ts`
+- [x] **Task 2.2**: Write failing tests for reachable-set computation in `packages/view/test/hud-movement-view-model.test.ts`
   - Run and record failing output
 
-- [x] **Task 2.3**: Write failing tests for path preview in `packages/view/test/view-model.test.ts`
+- [x] **Task 2.3**: Write failing tests for path preview in `packages/view/test/hud-movement-view-model.test.ts`
   - Run and record failing output
 
 - [x] **Task 2.4**: Write failing tests for two-click input mapping in `packages/view/test/input-mapper-movement.test.ts`
@@ -65,7 +65,7 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 - [x] **Task 2.6**: Write failing tests for canvas overlay data and rendering in `packages/view/test/canvas-controller.test.ts`
   - Run and record failing output
 
-- [x] **Task 2.7**: Write failing tests for game-loop `move` handling (success, invalid path, enemy turn) in `packages/view/test/game-loop.test.ts`
+- [x] **Task 2.7**: Write failing tests for game-loop `move` handling (success, invalid path, enemy turn) in `packages/view/test/game-loop-movement.test.ts`
   - Run and record failing output
 
 ## Step 3: Review and update existing tests
@@ -73,7 +73,7 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 - [x] **Task 3.1**: Update `commands` tests for the extended `CombatCommand` union
   - Record any deletions in `reports/2026-12-17-test-review.md`
 
-- [x] **Task 3.2**: Update input-mapper tests for the new input context fields (`reachableCells`, `activeCell`, `movementMode`, `previewTarget`, `previewPath`)
+- [x] **Task 3.2**: Update input-mapper tests for the new input context fields (`reachableCells`, `activeCell`, `movementMode`, `previewTarget`, `previewPath`, `currentMp`)
   - Record any deletions in `reports/2026-12-17-test-review.md`
 
 - [x] **Task 3.3**: Update view-model tests for extended `HudViewModel` fields
@@ -91,19 +91,19 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 
 - [x] **Task 4.1**: Extend `CombatCommand` and `KernelCombatCommand` in `packages/view/src/input/commands.ts` with the `move` variant (`{ kind: 'move'; path: readonly Cell[] }`)
 
-- [x] **Task 4.2**: Extend `InputContext` in `packages/view/src/input/InputMapper.ts` with `reachableCells: Set<Cell>`, `activeCell: Cell`, `movementMode`, `previewTarget: Cell | null`, `previewPath: Cell[]`
+- [x] **Task 4.2**: Extend `InputContext` in `packages/view/src/input/InputMapper.ts` with `reachableCells: Set<string>` (keys `"x,y"`), `activeCell: Cell`, `movementMode`, `previewTarget: Cell | null`, `previewPath: readonly Cell[]`, `currentMp: number`
 
-- [x] **Task 4.3**: Implement reachable-set computation for the input mapper using the kernel `reachable` function with grid rules from board collision/occupancy, excluding the active combatant
+- [x] **Task 4.3**: Implement reachable-set computation in the view model using the kernel `reachable` function with grid rules from board collision/occupancy, including the active combatant's own cell at cost 0 and treating every other board occupant, living or defeated, as blocking
 
 - [x] **Task 4.4**: Implement two-click logic in `mapPointer` (first click previews, second click on the same cell emits the move command, click elsewhere cancels or re-previews)
 
-- [x] **Task 4.5**: Implement click-drag logic in `mapPointer` (press on active cell starts drag, dragging over adjacent reachable cells extends the path, release validates contiguity and reachability before emitting `move`)
+- [x] **Task 4.5**: Implement click-drag logic in `mapPointer` (press on active cell starts drag, dragging over adjacent reachable cells extends the path, release validates contiguity, reachability and the `currentMp` length budget before emitting `move`)
 
 - [x] **Task 4.6**: Extend `HudViewModel` in `packages/view/src/hud/view-model.ts` with `reachableCells`, `previewPath`, `previewMpCost`, `maxMp`
 
 - [x] **Task 4.7**: Implement the reachable-set computation in the view-model builder using the kernel `reachable` function and the active combatant's `currentMp` budget
 
-- [x] **Task 4.8**: Implement preview-path computation in the view-model builder using the kernel `astar` when a preview target is set
+- [x] **Task 4.8**: Implement preview-path computation in the view-model builder using the kernel `astar` when a preview target is set, gated on the target being in `reachableCells` within `currentMp`
 
 - [x] **Task 4.9**: Extend `CanvasSnapshot` in `packages/view/src/canvas/snapshot.ts` with optional `reachableCells` and `previewPath`, and thread them through `buildCanvasSnapshot`
 
@@ -114,6 +114,16 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 - [x] **Task 4.12**: Add the movement log entry (path, MP cost) and the `move` log kind in `packages/view/src/game/log.ts` and the HUD log component
 
 - [x] **Task 4.13**: Wire reachable computation, preview/confirm handling and overlay rendering in the view entry point (`packages/view/src/main.tsx`)
+
+### Adversarial review fixes (blocking findings 1–7 of 2026-12-17)
+
+- [x] **Task 4.15**: Add `currentMp` to `InputContext` and enforce path length ≤ `currentMp` plus reachable-set membership on both two-click confirmation and click-drag release in `packages/view/src/input/InputMapper.ts`
+- [x] **Task 4.16**: Gate `computePreviewPath` in `packages/view/src/hud/view-model.ts` on the reachable set (empty path and cost 0 for unreachable/blocked/occupied/active targets) and include defeated board occupants in movement occupancy to match the kernel
+- [x] **Task 4.17**: Emit `pointermove` and `pointerup` events from `CanvasController` and wire the click-drag gesture (press on active cell → drag adjacent reachable cells within `currentMp` → release emits `move`) in `packages/view/src/main.tsx`
+- [x] **Task 4.18**: Draw reachable and preview overlays with a `zIndex` strictly above every tile and entity slot so overlays are visible over the board
+- [x] **Task 4.19**: Include the traversed path and MP cost in the movement log entry in `packages/view/src/game/log.ts`, and update its tests and fixture expectation
+- [x] **Task 4.20**: Render the starting reachable overlay on boot and ignore active-cell clicks and movement previews while a spell is selected in `packages/view/src/main.tsx`
+- [x] **Task 4.21**: Fix the stale `fight-setup.ts` arena comment so it matches the single pillar cell
 
 ### Kernel-contract binding documentation (delta only)
 
@@ -139,7 +149,7 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 
 ## Step 8: Manual playtest
 
-- [x] **Task 8.1**: Run the headless playtest script (`scripts/playtest-combat-movement.ts`) and record the command and output in `reports/2026-12-17-manual-playtest.md`
+- [x] **Task 8.1**: Run a headless simulated fight exercising the view game loop and input mapping, and record the reproducible command and output in `reports/2026-12-17-manual-playtest.md`
 - [x] **Task 8.2**: Confirm movement, MP deduction and enemy turns run headlessly (no human at the keyboard required)
 
 ## Step 9: Update technical documentation
@@ -149,6 +159,7 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 
 ## Deviations
 
-- Step 1 ordering: the implementation slices in `packages/view/src/**` were authored in an earlier session before the remaining fixtures and tests. The two initial fixtures were later found to be in the wrong location (`openspec/changes/.../fixtures/`) and in the wrong envelope, so Step 1 is being re-done against root `fixtures/**` with the ADR-000 envelope. Recorded in `reports/2026-12-17-failing-tests.md`; the stash-restore evidence run demonstrates the tests fail without the implementation.
+- Step 1 ordering: the implementation slices in `packages/view/src/**` were authored in an earlier session before the remaining fixtures and tests. The two initial fixtures were later found to be in the wrong location (`openspec/changes/.../fixtures/`) and in the wrong envelope, so Step 1 is being re-done against root `fixtures/**` with the ADR-000 envelope. Recorded in `reports/2026-12-17-failing-tests.md`; restoring the pre-implementation sources (`2c02268`) while keeping the new tests demonstrated the failures.
 - Step 6: previously marked "N/A: T5 pending". T5 has landed; `check:boundaries` now exists and is part of `pnpm verify`, so Step 6 is a real task.
-- Step 8: Playwright E2E is not run because Playwright is not installed in this repo and the mandatory-steps rule only requires it once the package exists. The headless playtest script is used instead; recorded in `reports/2026-12-17-manual-playtest.md`.
+- Adversarial review round 1: seven blocking findings were fixed after review (tasks 4.15–4.21); the spec deltas, design and tests were updated before the code fixes. Recorded in `reports/2026-12-17-adversarial-review.md`.
+- Step 8: Playwright E2E is not run because Playwright is not configured in this repo (no `playwright.config.*` and no browser-test dependency in `package.json`); the mandatory-steps phrasing ("only after that package exists") is ambiguous for a non-Playwright view. This deviation is recorded for the user to accept or reject: the headless playtest script is the playtest evidence in `reports/2026-12-17-manual-playtest.md`.

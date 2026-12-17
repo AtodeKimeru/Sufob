@@ -4,7 +4,7 @@
 
 ### Requirement: Screen input maps to typed kernel commands
 
-The view SHALL map pointer and keyboard input to typed combat commands through `projection.screenToGrid` and a pure input mapper. The input mapper SHALL NOT validate game rules; it only chooses a command from the current selection state and the picked cell. The command union SHALL include a `move` variant that carries a `Cell[]` path from the active combatant's current position to a target cell.
+The view SHALL map pointer and keyboard input to typed combat commands through `projection.screenToGrid` and a pure input mapper. The input mapper SHALL NOT decide game outcomes (AP, damage, turn ownership, line of sight) and never mutates kernel state; it chooses a command from the current selection state, the picked cell, and the precomputed movement context (`reachableCells`, `activeCell`, `currentMp`). Before emitting a `move` command the input mapper SHALL validate the structural path preconditions: contiguous 4-directional steps starting adjacent to the active cell, every step inside `reachableCells`, and path length no greater than `currentMp`. The command union SHALL include a `move` variant that carries a `Cell[]` path from the active combatant's current position to a target cell. The view entry point SHALL wire canvas `pointerdown`, `pointermove` and `pointerup` events so that a click-drag gesture from the active combatant's cell through adjacent reachable cells updates the preview path and emits a `move` command on release.
 
 #### Scenario: Clicking a grid cell picks that cell
 
@@ -41,6 +41,21 @@ The view SHALL map pointer and keyboard input to typed combat commands through `
 - **WHEN** the input mapper constructs a `move` command
 - **THEN** the path is a `Cell[]` where each step is adjacent (4-directional) to the previous, the first step is adjacent to the active combatant's current cell, all cells are in-bounds and not blocked by collision or occupancy, and the path length does not exceed the active combatant's `currentMp`
 
+#### Scenario: Confirming an unreachable or blocked preview target emits no command
+
+- **WHEN** the mapper is in preview mode and the player clicks a `previewTarget` whose preview path is empty, longer than `currentMp`, or whose target is not in `reachableCells`
+- **THEN** the input mapper returns no command and the preview is not confirmed
+
+#### Scenario: Click-drag path longer than current MP emits no command
+
+- **WHEN** the player drags through contiguous cells that are individually in `reachableCells` but the path visits more cells than the active combatant's `currentMp`
+- **THEN** the input mapper returns no command on release
+
+#### Scenario: Click-drag in the view updates the preview and emits on release
+
+- **WHEN** the player presses on the active combatant's cell, moves the pointer through adjacent reachable cells, and releases on the last reachable cell
+- **THEN** the entry point shows the dragged path as the preview while dragging and emits a `move` command carrying that dragged path on release
+
 ### Requirement: HUD view model is derived solely from kernel state
 
 The view SHALL derive a coarse HUD view model from the current `CombatState` with a pure function that performs no rendering and no mutation. The view model SHALL expose the active combatant's id, current AP, current MP, current and maximum HP, the round number, the list of known spells of the active combatant with their AP costs, and whether each spell is currently castable. The view model SHALL also expose the active combatant's `currentMp` and `maxMp` (always 3 for player), the set of reachable cells within current MP, and the currently previewed path (if any) with its MP cost.
@@ -67,12 +82,22 @@ The view SHALL derive a coarse HUD view model from the current `CombatState` wit
 
 #### Scenario: HUD view model includes preview path and its cost
 
-- **WHEN** the player has selected a target cell and a path preview is active
+- **WHEN** the player has selected a reachable target cell and a path preview is active
 - **THEN** the returned view model includes `previewPath: Cell[]` and `previewMpCost: number` equal to the path length
+
+#### Scenario: Preview target outside the reachable set yields an empty preview
+
+- **WHEN** the preview target is blocked, occupied by another combatant, the active combatant's own cell, or not reachable within the active combatant's `currentMp`
+- **THEN** the returned view model has `previewPath: []` and `previewMpCost: 0`
+
+#### Scenario: Reachability and preview occupancy match the kernel
+
+- **WHEN** a defeated combatant still occupies a board cell
+- **THEN** that cell is treated as occupied for both `reachableCells` and `previewPath` (matching `spendMpToMoveInCombat`, which rejects any non-active occupant)
 
 ### Requirement: Canvas rendering is a stateless function of kernel state
 
-The canvas controller SHALL render the combat grid and combatant display objects from a `CombatState` snapshot and the map dimensions, using the view `projection` module for all coordinate transforms, and SHALL hold no game state on display objects. Re-rendering from the same snapshot SHALL produce the same visual layout. The renderer SHALL also draw the reachable-set overlay and the path preview when present in the view model.
+The canvas controller SHALL render the combat grid and combatant display objects from a `CombatState` snapshot and the map dimensions, using the view `projection` module for all coordinate transforms, and SHALL hold no game state on display objects. Re-rendering from the same snapshot SHALL produce the same visual layout. The renderer SHALL also draw the reachable-set overlay and the path preview when present in the view model, layered above ground tiles and combatant sprites.
 
 #### Scenario: Grid is drawn to the state bounds
 
@@ -94,14 +119,24 @@ The canvas controller SHALL render the combat grid and combatant display objects
 - **WHEN** the view model contains a non-empty `reachableCells` set
 - **THEN** the renderer draws a semi-transparent highlight on each cell in `reachableCells` using `projection.gridToScreen` for positioning, distinct from ground tiles and combatant sprites
 
+#### Scenario: Overlays render above tiles and combatant sprites
+
+- **WHEN** the renderer draws the reachable-cell or preview-path overlays
+- **THEN** each overlay has a depth order strictly greater than every ground tile and every combatant sprite, so no tile with a higher cell index can cover an overlay
+
 #### Scenario: Preview path is drawn with step markers
 
 - **WHEN** the view model contains a non-empty `previewPath`
 - **THEN** the renderer draws a line connecting the centers of consecutive cells in `previewPath` and places a step-number marker at each cell, using `projection.gridToScreen` for positioning
 
+#### Scenario: Initial render shows the reachable overlay
+
+- **WHEN** the fight finishes booting with the starting state
+- **THEN** the first canvas render includes the starting state's `reachableCells` overlay rather than empty overlay arrays
+
 ### Requirement: Game loop applies commands and runs the enemy turn
 
-The view SHALL provide a game-loop transition that, given the current `CombatState` and one typed command, applies the command to the kernel, then if the fight is still ongoing and the active combatant is an enemy, applies one deterministic enemy-AI turn, and returns the resulting state, appended log entries, and an outcome of `ongoing`, `player-win` or `player-loss`. The loop SHALL append one log entry per applied kernel action. A rejected kernel command SHALL append an error log entry and leave the state unchanged. The command union handled by the loop includes `move`, `castSpell`, and `endTurn`. A `move` command is applied by calling the kernel's `spendMpToMoveInCombat` with the state, the path from the command, and the player's combatant id as the mover, so a `move` received while an enemy is active is rejected with `not-active-combatant-turn`.
+The view SHALL provide a game-loop transition that, given the current `CombatState` and one typed command, applies the command to the kernel, then if the fight is still ongoing and the active combatant is an enemy, applies one deterministic enemy-AI turn, and returns the resulting state, appended log entries, and an outcome of `ongoing`, `player-win` or `player-loss`. The loop SHALL append one log entry per applied kernel action. A rejected kernel command SHALL append an error log entry and leave the state unchanged. The command union handled by the loop includes `move`, `castSpell`, and `endTurn`. A `move` command is applied by calling the kernel's `spendMpToMoveInCombat` with the state, the path from the command, and the player's combatant id as the mover, so a `move` received while an enemy is active is rejected with `not-active-combatant-turn`. The movement log entry SHALL include the traversed path and the MP cost of the move.
 
 #### Scenario: Player cast reduces AP and records a log line
 

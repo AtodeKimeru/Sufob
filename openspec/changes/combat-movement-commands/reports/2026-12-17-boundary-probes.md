@@ -17,3 +17,7 @@
   - `fixtures/kernel-contract/spend-mp-binding.json` → change delta `specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat`
 
 **Note:** the earlier "N/A: T5 pending" deviation in `tasks.md` is resolved; T5 (`check:boundaries`) is present and executes the three probes above.
+
+## Review-round re-run
+
+After the adversarial-review fixes (updated `canvas-overlay.json`, `input-click-drag.json`, `input-two-click.json`, `spend-mp-binding.json`), `pnpm verify` ran `check:boundaries` again: DOM probe OK, lint probe OK, and 57 `Fixture probe OK` lines, including the 7 SUF-58 fixtures with their added cases.

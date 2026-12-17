@@ -1,7 +1,7 @@
 {
   "fixtureVersion": 1,
   "spec": "openspec/specs/combat-view/spec.md#screen-input-maps-to-typed-kernel-commands",
-  "description": "Two-click path selection in InputMapper (no spell selected). The first click on a reachable free cell returns command null and the caller enters preview mode using the view model's A* path; the second click on the same preview target emits a move command carrying that preview path. Clicking a different cell while previewing returns command null (cancel or re-preview).",
+  "description": "Two-click path selection in InputMapper (no spell selected). The first click on a reachable free cell returns command null and the caller enters preview mode using the view model's A* path; the second click on the same preview target emits a move command carrying that preview path only when the preview path is structurally valid (non-empty, contiguous, reachable, within currentMp). Clicking a different cell while previewing returns command null (cancel or re-preview), and confirming with an empty or invalid preview path returns command null.",
   "cases": [
     {
       "id": "two-click-preview-then-confirm",
@@ -173,6 +173,64 @@
             },
             "command": null,
             "callerCancelsOrRePreviews": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "two-click-empty-preview-path-not-confirmed",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "id": "player-1",
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3
+        },
+        "steps": [
+          {
+            "movementMode": "preview",
+            "clickedCell": {
+              "x": 4,
+              "y": 2
+            },
+            "previewTarget": {
+              "x": 4,
+              "y": 2
+            },
+            "previewPath": []
+          }
+        ]
+      },
+      "expected": {
+        "stepResults": [
+          {
+            "cell": {
+              "x": 4,
+              "y": 2
+            },
+            "command": null
           }
         ]
       }

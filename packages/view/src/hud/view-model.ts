@@ -94,9 +94,8 @@ function buildOccupancyMap(state: CombatState, activeId: string): Map<number, bo
 
   for (const combatant of onBoard) {
     if (combatant.id === activeId) continue; // Active combatant can move out of their cell
-    // Find the full combatant to check if defeated
-    const fullCombatant = state.combatants.find((c) => c.id === combatant.id);
-    if (fullCombatant && fullCombatant.character.currentHp <= 0) continue; // Defeated combatants don't block movement
+    // Every non-active occupant blocks, including defeated ones: the kernel
+    // `spendMpToMoveInCombat` rejects any non-active occupant.
     const index = cellIndex(combatant.cell, bounds);
     occupancy.set(index, true);
   }
@@ -264,13 +263,18 @@ export function buildHudViewModel(
 
   // Compute reachable cells using kernel's reachable function
   const reachableCells = computeReachableCells(state, activeCell, active.currentMp);
+  const reachableCellKeys = new Set(reachableCells.map((cell) => `${cell.x},${cell.y}`));
 
-  // Compute preview path if a target is provided
+  // Compute a preview path only when the target is reachable within the current
+  // MP budget; the A* result must be non-empty and within `currentMp` as well.
   let previewPath: Cell[] = [];
   let previewMpCost = 0;
-  if (_previewTarget !== null) {
-    previewPath = computePreviewPath(state, activeCell, _previewTarget);
-    previewMpCost = previewPath.length;
+  if (_previewTarget !== null && reachableCellKeys.has(`${_previewTarget.x},${_previewTarget.y}`)) {
+    const candidatePath = computePreviewPath(state, activeCell, _previewTarget);
+    if (candidatePath.length > 0 && candidatePath.length <= active.currentMp) {
+      previewPath = candidatePath;
+      previewMpCost = candidatePath.length;
+    }
   }
 
   return {
