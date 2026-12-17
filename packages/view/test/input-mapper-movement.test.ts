@@ -282,6 +282,116 @@ describe('InputMapper movement - click-drag mode', () => {
     expect(mapping).not.toBeNull();
     expect(mapping!.command).toBeNull();
   });
+
+  it('release with an empty dragged path → command null', () => {
+    const activeCell = PLAYER_CELL;
+    const rules = makeGridRules(activeCell);
+    const reachableResult = reachable(activeCell, 3, {
+      bounds: rules,
+      collision,
+      occupancy: new Map([[ENEMY_CELL.y * 6 + ENEMY_CELL.x, true]]),
+    });
+    const reachableCells = new Set(reachableResult.value!.cells.map((c) => `${c.x},${c.y}`));
+
+    const releaseCell: Cell = { x: 2, y: 1 };
+    const point = centreOf(releaseCell);
+
+    const ctx: InputContext = {
+      projection,
+      playerId: 'player-1',
+      selectedSpellId: null,
+      occupantAt,
+      reachableCells,
+      activeCell,
+      movementMode: 'dragging',
+      previewTarget: null,
+      previewPath: [],
+    };
+
+    const mapping = mapPointer(point.x, point.y, ctx);
+
+    expect(mapping).not.toBeNull();
+    expect(mapping!.cell).toEqual(releaseCell);
+    expect(mapping!.command).toBeNull();
+  });
+
+  it('release with a first step not adjacent to the active cell → command null', () => {
+    const activeCell = PLAYER_CELL;
+    const rules = makeGridRules(activeCell);
+    const reachableResult = reachable(activeCell, 3, {
+      bounds: rules,
+      collision,
+      occupancy: new Map([[ENEMY_CELL.y * 6 + ENEMY_CELL.x, true]]),
+    });
+    const reachableCells = new Set(reachableResult.value!.cells.map((c) => `${c.x},${c.y}`));
+
+    // (1,4) is reachable from (1,2) within 3 MP but is not adjacent to the active cell.
+    const draggedPath: Cell[] = [{ x: 1, y: 4 }];
+    expect(reachableCells.has('1,4')).toBe(true);
+
+    const point = centreOf(draggedPath[0]!);
+
+    const ctx: InputContext = {
+      projection,
+      playerId: 'player-1',
+      selectedSpellId: null,
+      occupantAt,
+      reachableCells,
+      activeCell,
+      movementMode: 'dragging',
+      previewTarget: null,
+      previewPath: draggedPath,
+    };
+
+    const mapping = mapPointer(point.x, point.y, ctx);
+
+    expect(mapping).not.toBeNull();
+    expect(mapping!.cell).toEqual(draggedPath[0]);
+    expect(mapping!.command).toBeNull();
+  });
+
+  it('release with a contiguous path whose last cell is outside reachableCells → command null', () => {
+    const activeCell = PLAYER_CELL;
+    const rules = makeGridRules(activeCell);
+    const reachableResult = reachable(activeCell, 3, {
+      bounds: rules,
+      collision,
+      occupancy: new Map([[ENEMY_CELL.y * 6 + ENEMY_CELL.x, true]]),
+    });
+    const reachableCells = new Set(reachableResult.value!.cells.map((c) => `${c.x},${c.y}`));
+
+    // Contiguous from (1,2), but the last cell is Manhattan distance 4 away (budget is 3).
+    const draggedPath: Cell[] = [
+      { x: 1, y: 3 },
+      { x: 0, y: 3 },
+      { x: 0, y: 4 },
+      { x: 0, y: 5 },
+    ];
+    expect(reachableCells.has('1,3')).toBe(true);
+    expect(reachableCells.has('0,3')).toBe(true);
+    expect(reachableCells.has('0,4')).toBe(true);
+    expect(reachableCells.has('0,5')).toBe(false);
+
+    const point = centreOf(draggedPath[draggedPath.length - 1]!);
+
+    const ctx: InputContext = {
+      projection,
+      playerId: 'player-1',
+      selectedSpellId: null,
+      occupantAt,
+      reachableCells,
+      activeCell,
+      movementMode: 'dragging',
+      previewTarget: null,
+      previewPath: draggedPath,
+    };
+
+    const mapping = mapPointer(point.x, point.y, ctx);
+
+    expect(mapping).not.toBeNull();
+    expect(mapping!.cell).toEqual(draggedPath[draggedPath.length - 1]);
+    expect(mapping!.command).toBeNull();
+  });
 });
 
 describe('InputMapper movement - edge cases', () => {

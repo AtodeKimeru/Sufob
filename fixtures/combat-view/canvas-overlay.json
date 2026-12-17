@@ -1,0 +1,92 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/combat-view/spec.md#canvas-rendering-is-a-stateless-function-of-kernel-state",
+  "description": "buildCanvasSnapshot carries reachableCells and previewPath into the render snapshot (empty arrays when omitted). CanvasController renders one semi-transparent highlight per reachable cell and, for a preview path, a line through the cell centres (points.length - 1 line segments) plus one numbered marker per path cell, all positioned through projection.gridToScreen.",
+  "cases": [
+    {
+      "id": "snapshot-carries-overlays",
+      "input": {
+        "reachableCells": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "previewPath": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      },
+      "expected": {
+        "snapshot": {
+          "reachableCells": [
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "previewPath": [
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ]
+        },
+        "overlay": {
+          "reachableHighlightCount": 3,
+          "previewStepMarkerCount": 3,
+          "previewLineSegments": 2
+        }
+      }
+    },
+    {
+      "id": "snapshot-defaults-empty-overlays",
+      "input": {},
+      "expected": {
+        "snapshot": {
+          "reachableCells": [],
+          "previewPath": []
+        },
+        "overlay": {
+          "reachableHighlightCount": 0,
+          "previewStepMarkerCount": 0,
+          "previewLineSegments": 0
+        }
+      }
+    }
+  ]
+}

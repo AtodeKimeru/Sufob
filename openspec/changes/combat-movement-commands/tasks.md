@@ -109,7 +109,7 @@ Fixture envelope follows ADR-000 section 2.6: `{ "fixtureVersion": 1, "spec": "o
 
 - [ ] **Task 4.10**: Extend `CanvasController.render` in `packages/view/src/canvas/CanvasController.ts` to draw reachable-cell highlights (semi-transparent, distinct from ground/entities) and the preview path (line plus numbered step markers) positioned through the projection
 
-- [ ] **Task 4.11**: Extend `applyKernelCommand` in `packages/view/src/game/game-loop.ts` to handle `move` by calling `spendMpToMoveInCombat(state, command.path)`
+- [ ] **Task 4.11**: Extend `applyKernelCommand` in `packages/view/src/game/game-loop.ts` to handle `move` by calling `spendMpToMoveInCombat(state, command.path, state.playerId)`, so a move received on an enemy turn returns `not-active-combatant-turn`
 
 - [ ] **Task 4.12**: Add the movement log entry (path, MP cost) and the `move` log kind in `packages/view/src/game/log.ts` and the HUD log component
 

@@ -1,0 +1,94 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/combat-view/spec.md#screen-input-maps-to-typed-kernel-commands",
+  "description": "The CombatCommand union's move variant carries a Cell[] path excluding the start cell. JSON round-trip preserves kind, order and length; the mapper bubbles the same array through unchanged.",
+  "cases": [
+    {
+      "id": "move-command-one-step",
+      "description": "A one-step path serializes as kind=move with the same path",
+      "input": {
+        "path": [
+          {
+            "x": 2,
+            "y": 1
+          }
+        ]
+      },
+      "expected": {
+        "kind": "move",
+        "path": [
+          {
+            "x": 2,
+            "y": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "move-command-two-steps",
+      "description": "The minimal two-step path from the task brief is preserved verbatim",
+      "input": {
+        "path": [
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          }
+        ]
+      },
+      "expected": {
+        "kind": "move",
+        "path": [
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "move-command-three-steps-preserves-order",
+      "description": "A three-step path keeps its order, so cost (= path length) equals the Manhattan distance of this monotone path",
+      "input": {
+        "path": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      },
+      "expected": {
+        "kind": "move",
+        "path": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      }
+    }
+  ]
+}

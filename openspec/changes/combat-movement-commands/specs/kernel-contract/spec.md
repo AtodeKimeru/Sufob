@@ -10,8 +10,8 @@ This requirement already exists in `kernel-contract`. This delta documents the v
 
 #### Scenario: View move command binds to spendMpToMoveInCombat
 
-- **WHEN** the view's game loop applies a `move` command carrying path `[{ x: 2, y: 1 }, { x: 3, y: 1 }]`
-- **THEN** `spendMpToMoveInCombat(state, path)` is called with that path, the player's position becomes `{ x: 3, y: 1 }`, and `currentMp` is reduced by 2
+- **WHEN** the view's game loop applies a `move` command carrying path `[{ x: 2, y: 1 }, { x: 3, y: 1 }]` while it is the player's turn
+- **THEN** `spendMpToMoveInCombat(state, path, playerId)` is called with that path and the player's combatant id, the player's position becomes `{ x: 3, y: 1 }`, and `currentMp` is reduced by 2
 
 #### Scenario: Invalid move path returns an error without mutating state
 

@@ -49,7 +49,7 @@ function applyKernelCommand(state: CombatState, command: KernelCombatCommand): K
     return result.ok ? { ok: true, state: result.value } : { ok: false, error: result.error };
   }
   if (command.kind === 'move') {
-    const result = spendMpToMoveInCombat(state, command.path);
+    const result = spendMpToMoveInCombat(state, command.path, state.playerId);
     return result.ok ? { ok: true, state: result.value } : { ok: false, error: result.error };
   }
   const result = endTurn(state);

@@ -1,0 +1,339 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/combat-view/spec.md#screen-input-maps-to-typed-kernel-commands",
+  "description": "Click-drag path selection in InputMapper (no spell selected). Pressing on the active cell and dragging through adjacent reachable free cells then releasing emits a move command carrying the contiguous dragged path. A non-contiguous dragged path or a contiguous path whose last cell is outside reachableCells emits no command.",
+  "cases": [
+    {
+      "id": "click-drag-contiguous-reachable-path",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "id": "player-1",
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3
+        },
+        "reachableCells": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "press": {
+          "x": 2,
+          "y": 1
+        },
+        "dragPath": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          }
+        ],
+        "release": {
+          "x": 4,
+          "y": 1
+        }
+      },
+      "expected": {
+        "command": {
+          "kind": "move",
+          "path": [
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "click-drag-non-contiguous-path-rejected",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "id": "player-1",
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3
+        },
+        "reachableCells": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "press": {
+          "x": 2,
+          "y": 1
+        },
+        "dragPath": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "release": {
+          "x": 4,
+          "y": 2
+        }
+      },
+      "expected": {
+        "command": null
+      }
+    },
+    {
+      "id": "click-drag-path-leaves-reachable-set-rejected",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "id": "player-1",
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3
+        },
+        "reachableCells": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "press": {
+          "x": 2,
+          "y": 1
+        },
+        "dragPath": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 3
+          }
+        ],
+        "release": {
+          "x": 4,
+          "y": 3
+        }
+      },
+      "expected": {
+        "command": null
+      }
+    }
+  ]
+}

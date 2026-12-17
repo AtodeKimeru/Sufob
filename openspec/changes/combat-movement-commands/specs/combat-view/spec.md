@@ -101,7 +101,7 @@ The canvas controller SHALL render the combat grid and combatant display objects
 
 ### Requirement: Game loop applies commands and runs the enemy turn
 
-The view SHALL provide a game-loop transition that, given the current `CombatState` and one typed command, applies the command to the kernel, then if the fight is still ongoing and the active combatant is an enemy, applies one deterministic enemy-AI turn, and returns the resulting state, appended log entries, and an outcome of `ongoing`, `player-win` or `player-loss`. The loop SHALL append one log entry per applied kernel action. The command union handled by the loop includes `move`, `castSpell`, and `endTurn`. A `move` command is applied by calling the kernel's `spendMpToMoveInCombat` with the state and the path from the command.
+The view SHALL provide a game-loop transition that, given the current `CombatState` and one typed command, applies the command to the kernel, then if the fight is still ongoing and the active combatant is an enemy, applies one deterministic enemy-AI turn, and returns the resulting state, appended log entries, and an outcome of `ongoing`, `player-win` or `player-loss`. The loop SHALL append one log entry per applied kernel action. A rejected kernel command SHALL append an error log entry and leave the state unchanged. The command union handled by the loop includes `move`, `castSpell`, and `endTurn`. A `move` command is applied by calling the kernel's `spendMpToMoveInCombat` with the state, the path from the command, and the player's combatant id as the mover, so a `move` received while an enemy is active is rejected with `not-active-combatant-turn`.
 
 #### Scenario: Player cast reduces AP and records a log line
 
@@ -131,7 +131,7 @@ The view SHALL provide a game-loop transition that, given the current `CombatSta
 #### Scenario: Invalid move command returns an error and does not mutate state
 
 - **WHEN** the loop applies a `move` command whose path is invalid (non-contiguous, out of bounds, blocked, occupied, or exceeds MP)
-- **THEN** `spendMpToMoveInCombat` returns an error, the state is unchanged, and the loop returns the original state with an error indicator (no log entry added)
+- **THEN** `spendMpToMoveInCombat` returns an error, the state is unchanged, the loop returns the original state with an error indicator, and the log gains an error entry
 
 #### Scenario: Move command is only accepted on the player's turn
 
