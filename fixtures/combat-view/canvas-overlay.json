@@ -1,0 +1,121 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/combat-view/spec.md#canvas-rendering-is-a-stateless-function-of-kernel-state",
+  "description": "buildCanvasSnapshot carries reachableCells and previewPath into the render snapshot (empty arrays when omitted). CanvasController renders one semi-transparent highlight per reachable cell and, for a preview path, a line through the cell centres (points.length - 1 line segments) plus one numbered marker per path cell, all positioned through projection.gridToScreen. Both overlays are assigned a zIndex strictly greater than every tile and entity slot: maxSlot = (width * height - 1) * 2 + 1, reachable = maxSlot + 1, preview = maxSlot + 2.",
+  "cases": [
+    {
+      "id": "snapshot-carries-overlays",
+      "input": {
+        "reachableCells": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          }
+        ],
+        "previewPath": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      },
+      "expected": {
+        "snapshot": {
+          "reachableCells": [
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "previewPath": [
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ]
+        },
+        "overlay": {
+          "reachableHighlightCount": 3,
+          "previewStepMarkerCount": 3,
+          "previewLineSegments": 2
+        }
+      }
+    },
+    {
+      "id": "snapshot-defaults-empty-overlays",
+      "input": {},
+      "expected": {
+        "snapshot": {
+          "reachableCells": [],
+          "previewPath": []
+        },
+        "overlay": {
+          "reachableHighlightCount": 0,
+          "previewStepMarkerCount": 0,
+          "previewLineSegments": 0
+        }
+      }
+    },
+    {
+      "id": "overlay-z-index-above-board",
+      "input": {
+        "width": 6,
+        "height": 6,
+        "reachableCells": [
+          {
+            "x": 1,
+            "y": 2
+          }
+        ],
+        "previewPath": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          }
+        ]
+      },
+      "expected": {
+        "maxBoardSlot": 71,
+        "reachableOverlayZIndex": 72,
+        "previewOverlayZIndex": 73,
+        "overlayAboveAllTilesAndEntities": true
+      }
+    }
+  ]
+}

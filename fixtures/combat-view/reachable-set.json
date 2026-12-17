@@ -1,0 +1,93 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/combat-view/spec.md#hud-view-model-is-derived-solely-from-kernel-state",
+  "description": "5x5 board, collision at (2,2), occupancy at (1,2) and (3,2), active combatant at (2,1) with currentMp 3. reachableCells are sorted by (cost, y, x). The active cell is included at cost 0 because kernel reachable includes the start cell; the active combatant is excluded only from the occupancy map (per the spec wording 'excluding the active combatant's own cell from occupancy'). Every listed cell has Manhattan distance <= 3 from (2,1), and (2,2), (1,2), (3,2) are excluded as blocked/occupied.",
+  "cases": [
+    {
+      "id": "reachable-set-with-budget-3",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3,
+          "maxMp": 3
+        }
+      },
+      "expected": {
+        "totalReachable": 12,
+        "reachableCells": [
+          {
+            "x": 2,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 1,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 0,
+            "y": 0
+          },
+          {
+            "x": 4,
+            "y": 0
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ]
+      }
+    }
+  ]
+}

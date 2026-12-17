@@ -26,6 +26,8 @@ export type CanvasSnapshot = {
   readonly width: number;
   readonly height: number;
   readonly combatants: readonly CanvasCombatant[];
+  readonly reachableCells: readonly Cell[];
+  readonly previewPath: readonly Cell[];
 };
 
 /**
@@ -34,7 +36,11 @@ export type CanvasSnapshot = {
  * order. A combatant without a board cell is skipped; `startCombat` guarantees
  * placement today.
  */
-export function buildCanvasSnapshot(state: CombatState): CanvasSnapshot {
+export function buildCanvasSnapshot(
+  state: CombatState,
+  reachableCells: readonly Cell[] = [],
+  previewPath: readonly Cell[] = []
+): CanvasSnapshot {
   const cellById = new Map<string, Cell>();
   for (const onBoard of combatantsOnBoard(state.board)) {
     cellById.set(onBoard.id, onBoard.cell);
@@ -67,6 +73,8 @@ export function buildCanvasSnapshot(state: CombatState): CanvasSnapshot {
     width: state.board.bounds.width,
     height: state.board.bounds.height,
     combatants,
+    reachableCells,
+    previewPath,
   };
 }
 

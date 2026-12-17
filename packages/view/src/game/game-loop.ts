@@ -16,6 +16,7 @@ import {
   evaluateCombat,
   getActiveCombatant,
   runEnemyTurn,
+  spendMpToMoveInCombat,
 } from '@sufob/kernel';
 import type { CombatOutcome, CombatState, CombatEvent } from '@sufob/kernel';
 import type { KernelCombatCommand } from '../input/commands';
@@ -47,6 +48,10 @@ function applyKernelCommand(state: CombatState, command: KernelCombatCommand): K
     const result = castSpell(state, command.spellId, command.targetId);
     return result.ok ? { ok: true, state: result.value } : { ok: false, error: result.error };
   }
+  if (command.kind === 'move') {
+    const result = spendMpToMoveInCombat(state, command.path, state.playerId);
+    return result.ok ? { ok: true, state: result.value } : { ok: false, error: result.error };
+  }
   const result = endTurn(state);
   return result.ok ? { ok: true, state: result.value } : { ok: false, error: result.error };
 }
@@ -54,9 +59,13 @@ function applyKernelCommand(state: CombatState, command: KernelCombatCommand): K
 function labelFor(state: CombatState, command: KernelCombatCommand): string {
   const active = getActiveCombatant(state);
   const name = active.ok ? active.value.character.name : 'Combatant';
-  return command.kind === 'castSpell'
-    ? `${name} casts ${command.spellId}`
-    : `${name} ends their turn`;
+  if (command.kind === 'castSpell') {
+    return `${name} casts ${command.spellId}`;
+  }
+  if (command.kind === 'move') {
+    return `${name} moves`;
+  }
+  return `${name} ends their turn`;
 }
 
 /** True if the enemy turn events indicate the turn was already ended (contains turn-end). */
@@ -84,7 +93,12 @@ export function applyCommand(input: LoopInput): LoopResult {
   }
 
   let state = commandResult.state;
-  const commandLine = describeTransition(before, state, labelFor(before, input.command));
+  const commandLine = describeTransition(
+    before,
+    state,
+    labelFor(before, input.command),
+    input.command.kind === 'move' ? input.command.path : undefined
+  );
   log = appendEntry(log, commandLine.kind, commandLine.text);
 
   // Enemy phase: bounded by a safe multiple of combatants.

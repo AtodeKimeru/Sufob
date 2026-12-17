@@ -1,0 +1,143 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/combat-view/spec.md#hud-view-model-is-derived-solely-from-kernel-state",
+  "description": "Same 5x5 board as reachable-set.json (collision at (2,2), occupancy at (1,2) and (3,2), active at (2,1)). Path preview uses kernel astar from the active cell and slices off the start cell, so previewPath is the step list after (2,1) and previewMpCost equals its length. A blocked target and the active cell itself yield an empty path and cost 0.",
+  "cases": [
+    {
+      "id": "preview-path-to-reachable-target",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3,
+          "maxMp": 3
+        },
+        "target": {
+          "x": 4,
+          "y": 2
+        }
+      },
+      "expected": {
+        "previewPath": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 2
+          }
+        ],
+        "previewMpCost": 3
+      }
+    },
+    {
+      "id": "preview-path-to-blocked-target-is-empty",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3,
+          "maxMp": 3
+        },
+        "target": {
+          "x": 2,
+          "y": 2
+        }
+      },
+      "expected": {
+        "previewPath": [],
+        "previewMpCost": 0
+      }
+    },
+    {
+      "id": "preview-path-to-active-cell-is-empty",
+      "input": {
+        "board": {
+          "width": 5,
+          "height": 5,
+          "collision": [
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "occupancy": [
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ]
+        },
+        "active": {
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentMp": 3,
+          "maxMp": 3
+        },
+        "target": {
+          "x": 2,
+          "y": 1
+        }
+      },
+      "expected": {
+        "previewPath": [],
+        "previewMpCost": 0
+      }
+    }
+  ]
+}

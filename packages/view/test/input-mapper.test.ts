@@ -29,6 +29,12 @@ function makeContext(selectedSpellId: string | null = null): InputContext {
     playerId: 'player-1',
     selectedSpellId,
     occupantAt,
+    reachableCells: new Set(),
+    activeCell: PLAYER_CELL,
+    currentMp: 3,
+    movementMode: 'idle',
+    previewTarget: null,
+    previewPath: [],
   };
 }
 

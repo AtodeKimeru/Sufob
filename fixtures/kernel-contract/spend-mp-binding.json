@@ -1,0 +1,167 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/kernel-contract/spec.md#combat-movement-operation-spendmptomoveincombat",
+  "description": "View binding: the game loop applies a move command by calling spendMpToMoveInCombat(state, path). Success deducts the path length from Combatant.currentMp (never Character.currentMp), moves the active combatant to the last path cell, and appends one move log entry derived from the observable transition, including the traversed path and MP cost. A non-contiguous path returns invalid-path and an over-budget path returns insufficient-mp, both leaving the state unchanged.",
+  "cases": [
+    {
+      "id": "view-move-command-spends-mp-updates-position-logs-move",
+      "input": {
+        "map": {
+          "width": 5,
+          "height": 5,
+          "blocked": []
+        },
+        "player": {
+          "id": "player",
+          "name": "Player",
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentHp": 10,
+          "currentMp": 3
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "name": "EnemyA",
+            "cell": {
+              "x": 4,
+              "y": 3
+            },
+            "currentHp": 8,
+            "currentMp": 1
+          }
+        ],
+        "command": {
+          "kind": "move",
+          "path": [
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "activeMp": 1,
+        "activeCell": {
+          "x": 4,
+          "y": 1
+        },
+        "characterCurrentMp": 3,
+        "logKind": "move",
+        "logText": "Player moves: Player MP 3 → 1 · path (3,1)→(4,1) · cost 2 MP"
+      }
+    },
+    {
+      "id": "view-move-command-non-adjacent-path-rejected",
+      "input": {
+        "map": {
+          "width": 5,
+          "height": 5,
+          "blocked": []
+        },
+        "player": {
+          "id": "player",
+          "name": "Player",
+          "cell": {
+            "x": 2,
+            "y": 1
+          },
+          "currentHp": 10,
+          "currentMp": 3
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "name": "EnemyA",
+            "cell": {
+              "x": 4,
+              "y": 3
+            },
+            "currentHp": 8,
+            "currentMp": 1
+          }
+        ],
+        "command": {
+          "kind": "move",
+          "path": [
+            {
+              "x": 4,
+              "y": 1
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-path",
+        "stateUnchanged": true
+      }
+    },
+    {
+      "id": "view-move-command-exceeds-mp-rejected",
+      "input": {
+        "map": {
+          "width": 5,
+          "height": 5,
+          "blocked": []
+        },
+        "player": {
+          "id": "player",
+          "name": "Player",
+          "cell": {
+            "x": 1,
+            "y": 1
+          },
+          "currentHp": 10,
+          "currentMp": 3
+        },
+        "enemies": [
+          {
+            "id": "enemy-a",
+            "name": "EnemyA",
+            "cell": {
+              "x": 4,
+              "y": 3
+            },
+            "currentHp": 8,
+            "currentMp": 1
+          }
+        ],
+        "command": {
+          "kind": "move",
+          "path": [
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "error": "insufficient-mp",
+        "stateUnchanged": true
+      }
+    }
+  ]
+}

@@ -980,6 +980,16 @@ The kernel SHALL provide `spendMpToMoveInCombat(state, path)` returning a new `C
 - **WHEN** `spendMpToMoveInCombat(state, [{ x: 2, y: 1 }])` succeeds
 - **THEN** the combatant's `currentMp` is 2, and `character.currentMp` is still 3
 
+#### Scenario: View move command binds to spendMpToMoveInCombat
+
+- **WHEN** the view's game loop applies a `move` command carrying path `[{ x: 2, y: 1 }, { x: 3, y: 1 }]` while it is the player's turn
+- **THEN** `spendMpToMoveInCombat(state, path, playerId)` is called with that path and the player's combatant id, the player's position becomes `{ x: 3, y: 1 }`, and `currentMp` is reduced by 2
+
+#### Scenario: Invalid move path returns an error without mutating state
+
+- **WHEN** the view's game loop applies a `move` command whose path exceeds the active combatant's `currentMp`
+- **THEN** `spendMpToMoveInCombat` returns `{ ok: false, error: "insufficient-mp" }` and the input state is unchanged
+
 ### Requirement: startCombat called by overworld phase with encounter-derived data
 The `startCombat` function SHALL be called by the overworld phase's `engageMonster` function with `mapRules` from the selected combat map, the player character from `OverworldState.player`, and enemies from `MonsterGroup.enemies`. The call site is deterministic: combat map selected by prefix match or registry order, player placed on first free team A spawn, enemies placed on team B spawns in ascending id order. This requirement documents the call contract for traceability; it does not change `startCombat` behavior.
 
