@@ -2,7 +2,7 @@
 
 ## Why
 
-SUF-56 "Combat Movement: View/UX" provides the view-layer user experience for combat movement: range preview highlight, path preview with step markers, MP cost display in the HUD, and keyboard support. All core view/UX features are already implemented and tested (557 tests, 43 files pass). Subtasks SUF-67 through SUF-71 track the individual slices but have no descriptions, no acceptance criteria, and no OpenSpec change. This change formalizes SUF-56 at story level through the OpenSpec lifecycle.
+SUF-56 "Combat Movement: View/UX" provides the view-layer user experience for combat movement: range preview highlight, path preview with step markers, MP cost display in the HUD, and keyboard support. All core view/UX features are already implemented and tested (557 tests, 43 files pass). Subtasks SUF-67 through SUF-71 track the individual slices but had no descriptions or acceptance criteria in Jira; `SUF-56-enriched.md` (part of this change) supplies testable acceptance criteria for them. This change formalizes SUF-56 at story level through the OpenSpec lifecycle.
 
 ## What Changes
 
