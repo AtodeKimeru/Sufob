@@ -2,12 +2,12 @@
 
 ## 1. Verification and Lifecycle
 
-- [ ] 1.1 Confirm feature branch `feature/SUF-55-combat-movement` exists and is clean (Step 0 — already done)
+- [x] 1.1 Confirm feature branch `feature/SUF-55-combat-movement` exists and is clean (Step 0 — already done)
 - [ ] 1.2 Confirm subtask change `suf-63-66-combat-move-subtasks` is archived as `2026-12-31-suf-63-66-combat-move-subtasks` (reference for SUF-55 implementation)
-- [ ] 1.3 Run `pnpm verify` first time — format:check, lint, typecheck, test, check:boundaries all pass (Step 4)
-- [ ] 1.4 Run `pnpm verify` second time — confirms idempotent gate (Step 4)
-- [ ] 1.5 Run `pnpm spec:validate` — change valid with skip_specs: true (Step 4)
-- [ ] 1.6 Save verify report to `openspec/changes/suf-55-combat-movement/reports/2026-12-31-verify.md` (Step 4)
+- [x] 1.3 Run `pnpm verify` first time — format:check, lint, typecheck, test, check:boundaries all pass (Step 4)
+- [x] 1.4 Run `pnpm verify` second time — confirms idempotent gate (Step 4)
+- [x] 1.5 Run `pnpm spec:validate` — change valid with skip_specs: true (Step 4)
+- [x] 1.6 Save verify report to `openspec/changes/suf-55-combat-movement/reports/2026-12-31-verify.md` (Step 4)
 - [ ] 1.7 Launch `adversarial-reviewer` with commit range and change name (Step 6)
 - [ ] 1.8 Fix any blocking findings or record user acceptance (Step 6)
 - [ ] 1.9 Archive change via `openspec-archive-change` skill; sync specs; `pnpm spec:validate`; `git mv` to archive (archive follow-up)
