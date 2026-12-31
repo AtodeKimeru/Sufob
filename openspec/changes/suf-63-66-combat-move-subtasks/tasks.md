@@ -7,8 +7,8 @@
 - [x] 1.3 Run `pnpm verify` second time — confirms idempotent gate (Step 4)
 - [x] 1.4 Run `pnpm spec:validate` — change valid with skip_specs: true (Step 4)
 - [x] 1.5 Save verify report to `openspec/changes/suf-63-66-combat-move-subtasks/reports/2026-12-31-verify.md` (Step 4)
-- [ ] 1.6 Launch `adversarial-reviewer` with commit range and change name (Step 6)
-- [ ] 1.7 Fix any blocking findings or record user acceptance (Step 6)
+- [x] 1.6 Launch `adversarial-reviewer` with commit range and change name (Step 6)
+- [x] 1.7 Fix any blocking findings or record user acceptance (Step 6) — B-1 pre-existing out-of-scope, B-2 resolved; no blocking findings remain
 - [ ] 1.8 Archive change via `openspec-archive-change` skill; sync specs; `pnpm spec:validate`; `git mv` to archive (archive follow-up)
 - [ ] 1.9 Commit conventional message with SUF keys; push; create PR; move Jira SUF-63/64/65/66 to review with PR link (workflow follow-up)
 
