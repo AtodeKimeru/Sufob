@@ -2,6 +2,12 @@ export { floorDivide } from './floor-divide';
 export type { FloorDivisionResult } from './floor-divide';
 export { createCharacter } from './character/creation';
 export { awardXp } from './progression/progression';
+export { allocateStatPoints } from './progression/allocate-stats';
+export type {
+  AllocatableStat,
+  StatAllocationError,
+  StatAllocationResult,
+} from './progression/allocate-stats';
 export type { CharacterResult } from './character/character';
 export type { CharacterName } from './character/character';
 export type { Character } from './character/character';

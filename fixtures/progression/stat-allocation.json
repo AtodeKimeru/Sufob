@@ -1,0 +1,810 @@
+{
+  "fixtureVersion": 1,
+  "spec": "openspec/specs/progression/spec.md#allocate-stat-points-to-base-stats",
+  "cases": [
+    {
+      "id": "allocate-1-point-vitality",
+      "description": "Allocate 1 point to vitality increases vitality, maxHp, and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "vitality",
+        "points": 1
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 4,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 11,
+          "maxHp": 11,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-1-point-attack",
+      "description": "Allocate 1 point to attack increases attack and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 1
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 4,
+          "attack": 11,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-1-point-defense",
+      "description": "Allocate 1 point to defense increases defense and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "defense",
+        "points": 1
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 4,
+          "attack": 10,
+          "defense": 11,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-1-point-speed",
+      "description": "Allocate 1 point to speed increases speed and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "speed",
+        "points": 1
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 4,
+          "attack": 10,
+          "defense": 10,
+          "speed": 11,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-multiple-points-vitality",
+      "description": "Allocate 4 points to vitality increases vitality, maxHp, and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 10,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 5,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "vitality",
+        "points": 4
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 6,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 14,
+          "maxHp": 14,
+          "currentHp": 5,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-multiple-points-attack",
+      "description": "Allocate 5 points to attack increases attack and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 10,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 5
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 5,
+          "attack": 15,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-multiple-points-defense",
+      "description": "Allocate 3 points to defense increases defense and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 10,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "defense",
+        "points": 3
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 7,
+          "attack": 10,
+          "defense": 13,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-multiple-points-speed",
+      "description": "Allocate 2 points to speed increases speed and decreases availableStatPoints",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 10,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "speed",
+        "points": 2
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 3,
+          "experience": 300,
+          "availableStatPoints": 8,
+          "attack": 10,
+          "defense": 10,
+          "speed": 12,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 10,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-exhaust-all-points",
+      "description": "Exhaust all available points by allocating 5 points to attack",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 5
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 0,
+          "attack": 15,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        }
+      }
+    },
+    {
+      "id": "allocate-preserves-unrelated-fields",
+      "description": "Allocate points preserves all unrelated character fields including equipment and inventory",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 50,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike", "spell-spark"],
+          "equipment": {
+            "weapon": "item-sword"
+          },
+          "inventory": ["item-vest"]
+        },
+        "stat": "vitality",
+        "points": 2
+      },
+      "expected": {
+        "ok": true,
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 50,
+          "availableStatPoints": 3,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 12,
+          "maxHp": 12,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 2,
+          "spells": ["spell-strike", "spell-spark"],
+          "equipment": {
+            "weapon": "item-sword"
+          },
+          "inventory": ["item-vest"]
+        }
+      }
+    },
+    {
+      "id": "error-invalid-stat-name-unknown",
+      "description": "Error on invalid stat name 'wisdom'",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "wisdom",
+        "points": 1
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-name"
+      }
+    },
+    {
+      "id": "error-invalid-stat-name-empty",
+      "description": "Error on empty string stat name",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "",
+        "points": 1
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-name"
+      }
+    },
+    {
+      "id": "error-zero-points",
+      "description": "Error on zero points",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 0
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-points-amount"
+      }
+    },
+    {
+      "id": "error-negative-points",
+      "description": "Error on negative points",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": -1
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-points-amount"
+      }
+    },
+    {
+      "id": "error-float-points",
+      "description": "Error on floating point amount",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 1.5
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-points-amount"
+      }
+    },
+    {
+      "id": "error-insufficient-points",
+      "description": "Error on insufficient available points",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 6
+      },
+      "expected": {
+        "ok": false,
+        "error": "insufficient-stat-points"
+      }
+    },
+    {
+      "id": "error-zero-available-points",
+      "description": "Error when available points is zero",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 1
+      },
+      "expected": {
+        "ok": false,
+        "error": "insufficient-stat-points"
+      }
+    },
+    {
+      "id": "precedence-invalid-stat-over-invalid-points",
+      "description": "Validation order: invalid stat name takes precedence over invalid points amount",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "unknown-stat",
+        "points": 0
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-name"
+      }
+    },
+    {
+      "id": "precedence-invalid-stat-over-insufficient-points",
+      "description": "Validation order: invalid stat name takes precedence over insufficient points",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "intelligence",
+        "points": 10
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-name"
+      }
+    },
+    {
+      "id": "precedence-invalid-points-over-insufficient-points",
+      "description": "Validation order: invalid points amount takes precedence over insufficient points",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 0,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": -1
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-points-amount"
+      }
+    },
+    {
+      "id": "error-unsafe-integer-points",
+      "description": "Error on unsafe integer points amount (2^53)",
+      "input": {
+        "character": {
+          "id": "char-0001",
+          "name": "Aeliana",
+          "level": 2,
+          "experience": 100,
+          "availableStatPoints": 5,
+          "attack": 10,
+          "defense": 10,
+          "speed": 10,
+          "vitality": 10,
+          "maxHp": 10,
+          "currentHp": 7,
+          "maxMp": 3,
+          "currentMp": 3,
+          "spells": ["spell-strike"],
+          "equipment": {},
+          "inventory": []
+        },
+        "stat": "attack",
+        "points": 9007199254740992
+      },
+      "expected": {
+        "ok": false,
+        "error": "invalid-stat-points-amount"
+      }
+    }
+  ]
+}
